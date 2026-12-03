@@ -1,5 +1,6 @@
 // @vitest-environment node
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import type * as SkillIconStorage from '@/lib/skill-icons/storage';
 
 const mocks = vi.hoisted(() => ({
 	getServerSession: vi.fn(),
@@ -16,7 +17,8 @@ const mocks = vi.hoisted(() => ({
 
 vi.mock('@/db', () => ({ db: mocks }));
 vi.mock('@/lib/server-session', () => ({ getServerSession: mocks.getServerSession }));
-vi.mock('@/lib/skill-icons/storage', () => ({
+vi.mock('@/lib/skill-icons/storage', async (importOriginal) => ({
+	...(await importOriginal<typeof SkillIconStorage>()),
 	uploadSkillIcon: mocks.uploadSkillIcon,
 	deleteSkillIcon: mocks.deleteSkillIcon,
 }));
@@ -91,12 +93,13 @@ const oldIconUrl =
 	'https://icons.public.blob.vercel-storage.com/skill-icons/11111111-1111-4111-8111-111111111111.svg';
 const newIconUrl =
 	'https://icons.public.blob.vercel-storage.com/skill-icons/22222222-2222-4222-8222-222222222222.svg';
+const validSvg = '<svg viewBox="0 0 24 24"><path d="M0 0h24v24z"/></svg>';
 
 function customForm(withFile = true) {
 	const data = skillFormData(false);
 	data.set('useCustomIcon', 'on');
 	if (withFile)
-		data.set('customIcon', new File(['<svg/>'], 'icon.svg', { type: 'image/svg+xml' }));
+		data.set('customIcon', new File([validSvg], 'icon.svg', { type: 'image/svg+xml' }));
 	return data;
 }
 
@@ -138,6 +141,18 @@ describe('custom skill icon lifecycle', () => {
 			error: expect.stringContaining('Selecciona'),
 		});
 		expect(mocks.insert).not.toHaveBeenCalled();
+	});
+
+	it.each([
+		{ label: 'an invalid SVG', file: new File(['<svg/>'], 'icon.svg') },
+		{ label: 'an oversized filename', file: new File([validSvg], `${'x'.repeat(397)}.svg`) },
+	])('rejects $label before looking up the skill or uploading', async ({ file }) => {
+		const data = customForm(false);
+		data.set('customIcon', file);
+
+		expect((await updateSkill(7, { error: null }, data)).error).toEqual(expect.any(String));
+		expect(mocks.select).not.toHaveBeenCalled();
+		expect(mocks.uploadSkillIcon).not.toHaveBeenCalled();
 	});
 
 	it('persists the Blob URL on creation without storing the transient switch', async () => {

@@ -12,7 +12,12 @@ vi.mock('@/lib/admin', () => ({ requireAdmin: mocks.requireAdmin }));
 vi.mock('@vercel/blob', () => ({ put: mocks.put, del: mocks.del }));
 vi.mock('next/cache', () => ({ cacheLife: mocks.cacheLife, cacheTag: vi.fn() }));
 
-import { uploadSkillIcon, loadSkillIcon, deleteSkillIcon } from '@/lib/skill-icons/storage';
+import {
+	deleteSkillIcon,
+	loadSkillIcon,
+	prepareSkillIconUpload,
+	uploadSkillIcon,
+} from '@/lib/skill-icons/storage';
 
 const origin = 'https://icons.public.blob.vercel-storage.com';
 const url = `${origin}/skill-icons/11111111-1111-4111-8111-111111111111.svg`;
@@ -57,9 +62,11 @@ describe('skill icon storage', () => {
 	});
 
 	it('uploads only the normalized SVG using a unique managed pathname', async () => {
-		expect(await uploadSkillIcon(new File([svg], 'logo.svg', { type: 'image/svg+xml' }))).toBe(
-			url,
+		const prepared = await prepareSkillIconUpload(
+			new File([svg], 'logo.svg', { type: 'image/svg+xml' }),
 		);
+		expect(mocks.put).not.toHaveBeenCalled();
+		expect(await uploadSkillIcon(prepared)).toBe(url);
 		expect(mocks.put).toHaveBeenCalledWith(
 			expect.stringMatching(/^skill-icons\/[\da-f-]{36}\.svg$/),
 			expect.stringContaining('fill="currentColor"'),

@@ -34,12 +34,14 @@ function validateProjectId(id: number) {
 }
 
 function parseProject(formData: FormData) {
+	if (!(formData instanceof FormData)) throw new Error('Invalid project data.');
+
 	const result = projectSchema.safeParse({
-		title: formData.get('title'),
-		description: formData.get('description'),
-		url: formData.get('url') ?? '',
-		repoUrl: formData.get('repoUrl') ?? '',
-		status: formData.get('status'),
+		title: formData.get('title') ?? undefined,
+		description: formData.get('description') ?? undefined,
+		url: formData.get('url') ?? undefined,
+		repoUrl: formData.get('repoUrl') ?? undefined,
+		status: formData.get('status') ?? undefined,
 		skillIds: formData.getAll('skillIds'),
 	});
 	if (!result.success) throw new Error('Invalid project data.');
@@ -81,8 +83,8 @@ export async function createProject(formData: FormData) {
 				.values({
 					title,
 					description,
-					url: url || null,
-					repoUrl: repoUrl || null,
+					url: url ?? null,
+					repoUrl: repoUrl ?? null,
 					status,
 					order: newOrder,
 				})
@@ -137,8 +139,8 @@ export async function updateProject(id: number, formData: FormData) {
 				.set({
 					title,
 					description,
-					url: url || null,
-					repoUrl: repoUrl || null,
+					url: url ?? null,
+					repoUrl: repoUrl ?? null,
 					status,
 				})
 				.where(eq(projects.id, id));

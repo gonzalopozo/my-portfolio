@@ -13,6 +13,12 @@ describe('skill icon upload metadata', () => {
 		expect(getSkillIconFileError({ name: 'logo.svg', type: '', size: 1 })).toBeNull();
 	});
 
+	it('limits the entire filename, including the extension, to 400 characters', () => {
+		const file = { type: 'image/svg+xml', size: 1 };
+		expect(getSkillIconFileError({ ...file, name: `${'x'.repeat(396)}.svg` })).toBeNull();
+		expect(getSkillIconFileError({ ...file, name: `${'x'.repeat(397)}.svg` })).toContain('400');
+	});
+
 	it.each([
 		{ name: 'logo.svg.png', type: 'image/svg+xml', size: 1 },
 		{ name: 'logo.svg', type: 'image/png', size: 1 },

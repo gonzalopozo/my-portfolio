@@ -1,8 +1,8 @@
 import { z } from '@/lib/zod';
-import { optionalWebUrlSchema } from './common';
+import { formSwitchSchema, optionalTextSchema, optionalWebUrlSchema } from './common';
 
 export const settingsSchema = z.object({
-	isEmployed: z.boolean(),
+	isEmployed: formSwitchSchema,
 	resumeUrl: optionalWebUrlSchema,
-	statusMessage: z.string().trim().max(500),
+	statusMessage: optionalTextSchema(500),
 });

@@ -165,10 +165,10 @@ Every action follows the **4-step pattern**: authenticate and authorize → vali
 ### Rules
 
 - **Step 1 is mandatory** — `requireAdmin()` before validation, queries, or storage writes
-- **Step 2 uses Zod `.safeParse()`** — never trust `formData.get()` directly
+- **Step 2 uses Zod `.safeParse()`** for action inputs before queries, writes, or uploads.
 - **Step 3 uses Drizzle ORM** — never concatenate strings into SQL
 - **Never expose internal errors** — return user-friendly messages, log internals server-side
-- **`formData.get()` returns `FormDataEntryValue | null`** — handle `null` before Zod
+- **Normalize missing form fields before Zod** with `formData.get('field') ?? undefined`. Follow the [FormData handling pattern](./AGENTS-PATTERNS.md#formdata-handling) for the runtime type guard, repeated fields, and switch values.
 - **Remove all `console.log` statements** from production code
 
 ### Revalidate vs Redirect (Step 4)
@@ -185,13 +185,13 @@ Every action follows the **4-step pattern**: authenticate and authorize → vali
 
 ## Input Validation with Zod
 
-Schemas in `lib/schemas/` — see [AGENTS-PATTERNS.md § Zod Schemas](./AGENTS-PATTERNS.md#2-server-action-hardening-strategy-like).
+Keep schemas in `lib/schemas/` and use the shared [FormData handling pattern](./AGENTS-PATTERNS.md#formdata-handling).
 
 - **Validate on the server** — client-side validation is UX only; the Server Action is the security boundary
 - **Use `.safeParse()`** — graceful error handling without try-catch
 - **Set max lengths** — prevent DoS via long inputs; match DB column constraints
-- **Use `.or(z.literal(""))` for optional URL fields** — empty form strings aren't valid URLs
-- **Transform empty strings to `undefined`** via `.transform()`
+- **Use the shared optional URL schemas** to accept blanks as `undefined` and validate nonempty values.
+- **Transform empty and whitespace-only optional text to `undefined`** after trimming. Map it to the column’s clear value when persisting a form edit.
 
 ---
 

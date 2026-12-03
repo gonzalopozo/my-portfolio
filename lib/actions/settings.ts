@@ -11,11 +11,12 @@ import { settingsSchema } from '@/lib/schemas/settings';
 
 export async function updateSiteSettings(formData: FormData) {
 	await requireAdmin();
+	if (!(formData instanceof FormData)) throw new Error('Invalid settings data.');
 
 	const result = settingsSchema.safeParse({
-		isEmployed: formData.get('isEmployed') === 'on',
-		resumeUrl: formData.get('resumeUrl') ?? '',
-		statusMessage: formData.get('statusMessage') ?? '',
+		isEmployed: formData.get('isEmployed') ?? undefined,
+		resumeUrl: formData.get('resumeUrl') ?? undefined,
+		statusMessage: formData.get('statusMessage') ?? undefined,
 	});
 	if (!result.success) throw new Error('Invalid settings data.');
 	const { isEmployed, resumeUrl, statusMessage } = result.data;
@@ -25,18 +26,18 @@ export async function updateSiteSettings(formData: FormData) {
 			const [existingSettings] = await tx.select().from(siteSettings).limit(1);
 
 			if (!existingSettings) throw new Error('Settings not found.');
-			if (existingSettings.isEmployed !== Boolean(isEmployed)) {
+			if (existingSettings.isEmployed !== isEmployed) {
 				await tx.insert(employmentHistory).values({
-					isEmployed: Boolean(isEmployed),
+					isEmployed,
 				});
 			}
 
 			await tx
 				.update(siteSettings)
 				.set({
-					isEmployed: Boolean(isEmployed),
-					resumeUrl,
-					statusMessage,
+					isEmployed,
+					resumeUrl: resumeUrl ?? '',
+					statusMessage: statusMessage ?? null,
 				})
 				.where(eq(siteSettings.id, existingSettings.id));
 		}),
