@@ -221,7 +221,11 @@ Is the component interactive (onClick, onChange, state, effects)?
 
 Review application operation durations in Vercel Runtime Logs and the platform's
 available duration/usage views. Browser tests and Lighthouse provide synthetic
-performance evidence. Real-user Web Vitals collection is not configured.
+performance evidence. Vercel Speed Insights collects real-user Web Vitals from
+full page visits to the live public portfolio. The Hobby dashboard shows the
+aggregate Real Experience Score for 24 hours or 7 days. See the
+[operations guide](./docs/operations/services.md#public-performance-monitoring)
+for the collection settings, usage limit, and release verification.
 
 ---
 
@@ -255,8 +259,9 @@ performance evidence. Real-user Web Vitals collection is not configured.
 ## Production telemetry and cache ownership
 
 `observeOperation` retains classified timing logs with bounded operation names.
-Compare representative durations by operation and release. Playwright timing is
-synthetic evidence; the application does not collect real-user percentiles.
+Compare representative durations by operation and release. Use Speed Insights for
+the public portfolio's real-user performance and Playwright for controlled browser
+timings.
 
 CI and Vercel build-cache controls are separate from Cache Components, ISR/data
 caches and CDN behavior. Never disable legitimate runtime caching to comply with

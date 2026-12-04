@@ -1,8 +1,9 @@
 'use client';
 
-import { Analytics, type BeforeSendEvent } from '@vercel/analytics/next';
+import { Analytics } from '@vercel/analytics/next';
+import { SpeedInsights } from '@vercel/speed-insights/next';
 
-function filterPageView(event: BeforeSendEvent): BeforeSendEvent | null {
+function filterPortfolioEvent<Event extends { url: string }>(event: Event): Event | null {
 	let url: URL;
 	try {
 		url = new URL(event.url);
@@ -17,5 +18,10 @@ function filterPageView(event: BeforeSendEvent): BeforeSendEvent | null {
 }
 
 export function PortfolioAnalytics() {
-	return <Analytics beforeSend={filterPageView} />;
+	return (
+		<>
+			<Analytics beforeSend={filterPortfolioEvent} />
+			<SpeedInsights beforeSend={filterPortfolioEvent} softNavs={false} />
+		</>
+	);
 }

@@ -158,10 +158,31 @@ Bearer-protected `GET /api/ready` checks database/schema/migration readiness.
 Release candidate and canonical smoke probes use these endpoints; keep the
 readiness credential private.
 
-Browser error reporting, request tracing, real-user Web Vitals collection,
-continuous external uptime monitoring and application-error alerts are not
-configured. The release workflow checks availability during release operations;
-it does not continuously monitor the live site.
+Browser error reporting, request tracing, continuous external uptime monitoring
+and application-error alerts are not configured. The release workflow checks
+availability during release operations.
+
+## Public performance monitoring
+
+Speed Insights samples all eligible full page visits to the live public portfolio
+at `https://www.gonzalopozo.dev`. It disables soft navigation collection and strips
+query strings and fragments from reported URLs. Local, Preview, and administrative
+pages omit the collector. The origin filter drops events from staged production
+candidates. [Vercel SDK configuration](https://vercel.com/docs/speed-insights/package)
+
+On Hobby, open the project's Speed Insights view and select Production to review
+the Real Experience Score over 24 hours or 7 days. Individual metric charts
+require Speed Insights Plus. Check **Usage → Speed Insights** for the team's
+10,000-event allowance over a rolling 30 days. Collection pauses at the limit
+without an overage charge. [Vercel limits and pricing](https://vercel.com/docs/speed-insights/limits-and-pricing)
+
+During staged release acceptance, confirm the candidate sends no Speed Insights
+`vitals` requests, including after switching tabs. After promotion, load the
+canonical homepage with a query string and fragment and switch tabs. Confirm a
+successful same-origin `vitals` request whose reported page URL contains neither.
+Confirm the login and dashboard omit the collector. To stop collection, remove
+the Speed Insights component and release through the existing workflow.
+[Release workflow](./releases.md) · [Vercel troubleshooting](https://vercel.com/docs/speed-insights/troubleshooting)
 
 ## Signals, dashboards and limitations
 
