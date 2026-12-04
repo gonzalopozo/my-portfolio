@@ -4,7 +4,10 @@ export const MAX_SKILL_ICON_BYTES = 256 * 1024;
 export const SKILL_ICON_ACCEPT = '.svg,image/svg+xml';
 
 const skillIconFileSchema = z.object({
-	name: z.string().regex(/\.svg$/i, 'Selecciona un archivo SVG (.svg).'),
+	name: z
+		.string()
+		.max(400, 'El nombre del archivo no puede superar los 400 caracteres.')
+		.regex(/\.svg$/i, 'Selecciona un archivo SVG (.svg).'),
 	type: z.enum(['image/svg+xml', ''], 'Selecciona un archivo SVG (.svg).'),
 	size: z
 		.number()

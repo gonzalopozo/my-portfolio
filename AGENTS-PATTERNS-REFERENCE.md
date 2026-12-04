@@ -671,14 +671,15 @@ export async function getProjectsWithSkills() {
 
 ```typescript
 // lib/schemas/projects.ts
-import { z } from 'zod';
+import { z } from '@/lib/zod';
+import { optionalHttpsUrlSchema, optionalWebUrlSchema, skillIdsSchema } from './common';
 
 export const projectSchema = z.object({
-	title: z.string().min(1, 'Title is required').max(200),
-	description: z.string().min(1, 'Description is required').max(2000),
-	url: z.string().url('Invalid URL').optional().or(z.literal('')),
-	repoUrl: z.string().url('Invalid URL').optional().or(z.literal('')),
+	title: z.string().trim().min(1).max(200),
+	description: z.string().trim().min(1).max(10000),
+	url: optionalHttpsUrlSchema,
+	repoUrl: optionalWebUrlSchema,
 	status: z.enum(['active', 'archived', 'in-progress']),
-	skillIds: z.array(z.number().int().positive()).default([]),
+	skillIds: skillIdsSchema,
 });
 ```

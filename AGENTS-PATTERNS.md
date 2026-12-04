@@ -77,7 +77,7 @@ export default async function ProjectsPage() {
 
 ## 2. Server Action Hardening (Strategy-like)
 
-Every Server Action follows a **4-step strategy**: authenticate → validate → execute → revalidate. Each entity defines its own Zod schema in `lib/schemas/`, but the structure is identical.
+Server Actions follow four steps in order. Authenticate and authorize, validate, execute, then revalidate or redirect. Define each entity’s Zod schema in `lib/schemas/`.
 
 ### 4-Step Template
 
@@ -86,7 +86,6 @@ Every Server Action follows a **4-step strategy**: authenticate → validate →
 
 import { requireAdmin } from '@/lib/admin';
 import { redirect } from 'next/navigation';
-import { revalidatePath } from 'next/cache';
 import { db } from '@/db';
 import { entitySchema } from '@/lib/schemas/entity';
 
@@ -95,14 +94,16 @@ export async function createEntity(formData: FormData) {
 	await requireAdmin();
 
 	// 2. VALIDATE
+	if (!(formData instanceof FormData)) return { error: 'Invalid form data.' };
 	const parsed = entitySchema.safeParse({
-		name: formData.get('name'),
+		name: formData.get('name') ?? undefined,
+		website: formData.get('website') ?? undefined,
 	});
-	if (!parsed.success) return { error: parsed.error.flatten().fieldErrors };
+	if (!parsed.success) return { error: 'Check the submitted fields.' };
 
 	// 3. EXECUTE
 	try {
-		await db.insert(table).values(parsed.data);
+		await db.insert(table).values({ ...parsed.data, website: parsed.data.website ?? null });
 	} catch {
 		return { error: 'Failed to create entity.' };
 	}
@@ -120,12 +121,19 @@ type ActionResult = { error: string } | { error: Record<string, string[]> } | vo
 
 ### Rules
 
-- **Every action starts with `getServerSession()`** — no exceptions; redirect to `/login` if `null`
-- **Every action validates with Zod `.safeParse()`** — never trust `formData.get()` directly
+- **Start with `requireAdmin()`** to verify the session and administrator access.
+- **Validate every action input with Zod `.safeParse()`** before queries, writes, or uploads. Actions with no input skip this step.
 - **Wrap DB operations in try-catch** — return user-friendly messages, never expose raw errors
 - **Remove all `console.log` statements** from actions
-- **Transform empty strings to `undefined`** — forms submit `""` for empty optional fields; use `.or(z.literal(""))` or `.transform()`
 - **Zod schemas live in `lib/schemas/`** — one file per entity (projects.ts, experiences.ts, skills.ts, social-links.ts, settings.ts)
+
+### FormData Handling
+
+- Confirm the input is a `FormData` instance after authorization. Pass `formData.get('field') ?? undefined` to the schema for single-value fields and `formData.getAll('field')` for repeated values. This preserves unexpected values, including files in text fields, for Zod to reject.
+- Use `formSwitchSchema` for switches. It validates `on` or an omitted field before returning a boolean.
+- Use `optionalTextSchema`, `optionalWebUrlSchema`, or `optionalHttpsUrlSchema` to trim optional text and transform empty or whitespace-only strings to `undefined`. Keep required fields required in the schema.
+- Use parsed values for persistence. Write the column’s clear value explicitly when a blank field should clear an existing value. Use `null` for nullable columns and `''` for non-null text columns whose empty value is meaningful. Drizzle skips `undefined` in updates.
+- Validate replacement files before queries or uploads. When an omitted replacement can keep a saved file, check for that saved file during execution.
 
 ### Migration Order (per entity)
 

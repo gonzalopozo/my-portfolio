@@ -14,11 +14,13 @@ import { entityIdSchema } from '@/lib/schemas/common';
 export type SocialLinkActionState = { error: string | null };
 
 function parseSocialLink(formData: FormData) {
+	if (!(formData instanceof FormData)) return;
+
 	return socialLinkSchema.safeParse({
-		name: formData.get('name'),
-		url: formData.get('url'),
-		icon: formData.get('icon') ?? '',
-		color: formData.get('color'),
+		name: formData.get('name') ?? undefined,
+		url: formData.get('url') ?? undefined,
+		icon: formData.get('icon') ?? undefined,
+		color: formData.get('color') ?? undefined,
 	});
 }
 
@@ -29,7 +31,7 @@ export async function createSocialLink(
 	await requireAdmin();
 
 	const parsed = parseSocialLink(formData);
-	if (!parsed.success)
+	if (!parsed?.success)
 		return { error: 'Revisa los datos del enlace y selecciona un color válido.' };
 
 	try {
@@ -40,7 +42,8 @@ export async function createSocialLink(
 
 		await db.insert(socialLinks).values({
 			...parsed.data,
-			icon: parsed.data.icon || null,
+			url: parsed.data.url ?? '',
+			icon: parsed.data.icon ?? null,
 			order,
 		});
 	} catch {
@@ -61,13 +64,13 @@ export async function updateSocialLink(
 	if (!entityIdSchema.safeParse(id).success) return { error: 'El enlace no es válido.' };
 
 	const parsed = parseSocialLink(formData);
-	if (!parsed.success)
+	if (!parsed?.success)
 		return { error: 'Revisa los datos del enlace y selecciona un color válido.' };
 
 	try {
 		await db
 			.update(socialLinks)
-			.set({ ...parsed.data, icon: parsed.data.icon || null })
+			.set({ ...parsed.data, url: parsed.data.url ?? '', icon: parsed.data.icon ?? null })
 			.where(eq(socialLinks.id, id));
 	} catch {
 		return { error: 'No se pudo guardar el enlace. Inténtalo de nuevo.' };
@@ -105,10 +108,8 @@ export async function updateSocialLinkOrder(
 	await requireAdmin();
 
 	if (
-		!Number.isSafeInteger(socialLinkId) ||
-		socialLinkId < 1 ||
-		!Number.isSafeInteger(newOrder) ||
-		newOrder < 1
+		!entityIdSchema.safeParse(socialLinkId).success ||
+		!entityIdSchema.safeParse(newOrder).success
 	)
 		throw new Error('El enlace y la posición deben ser enteros positivos.');
 

@@ -21,15 +21,17 @@ function validateExperienceId(id: number) {
 }
 
 function parseExperience(formData: FormData) {
+	if (!(formData instanceof FormData)) throw new Error('Invalid experience data.');
+
 	const result = experienceSchema.safeParse({
-		role: formData.get('role'),
-		company: formData.get('company'),
-		companyUrl: formData.get('companyUrl') ?? '',
-		companyLogo: formData.get('companyLogo') ?? '',
-		description: formData.get('description'),
-		startDate: formData.get('startDate') ?? '',
-		endDate: formData.get('endDate') ?? '',
-		location: formData.get('location') ?? '',
+		role: formData.get('role') ?? undefined,
+		company: formData.get('company') ?? undefined,
+		companyUrl: formData.get('companyUrl') ?? undefined,
+		companyLogo: formData.get('companyLogo') ?? undefined,
+		description: formData.get('description') ?? undefined,
+		startDate: formData.get('startDate') ?? undefined,
+		endDate: formData.get('endDate') ?? undefined,
+		location: formData.get('location') ?? undefined,
 		skillIds: formData.getAll('skillIds'),
 	});
 	if (!result.success) throw new Error('Invalid experience data.');
@@ -65,12 +67,12 @@ export async function createExperience(formData: FormData) {
 				.values({
 					role,
 					company,
-					companyUrl: companyUrl || null,
-					companyLogo: companyLogo || null,
+					companyUrl: companyUrl ?? null,
+					companyLogo: companyLogo ?? null,
 					description,
-					startDate,
-					endDate,
-					location,
+					startDate: startDate ?? null,
+					endDate: endDate ?? null,
+					location: location ?? null,
 					order: newOrder,
 				})
 				.returning({ insertedId: experiences.id });
@@ -113,12 +115,12 @@ export async function updateExperience(id: number, formData: FormData) {
 				.set({
 					role,
 					company,
-					companyUrl: companyUrl || null,
-					companyLogo: companyLogo || null,
+					companyUrl: companyUrl ?? null,
+					companyLogo: companyLogo ?? null,
 					description,
-					startDate,
-					endDate,
-					location,
+					startDate: startDate ?? null,
+					endDate: endDate ?? null,
+					location: location ?? null,
 				})
 				.where(eq(experiences.id, id))
 				.returning({ insertedId: experiences.id });

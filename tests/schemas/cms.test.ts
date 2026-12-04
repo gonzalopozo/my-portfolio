@@ -59,17 +59,25 @@ describe('CMS mutation validation', () => {
 				.success,
 		).toBe(false);
 	});
+	it('normalizes empty and whitespace-only optional fields to undefined', () => {
+		expect(projectSchema.parse({ ...project, url: '  ' }).url).toBeUndefined();
+		expect(projectSchema.parse(project).repoUrl).toBeUndefined();
+		const parsedExperience = experienceSchema.parse({ ...experience, location: '  ' });
+		expect(parsedExperience.endDate).toBeUndefined();
+		expect(parsedExperience.location).toBeUndefined();
+	});
+	it.each(['off', '', new Blob(['on'])])('rejects malformed switch input %s', (value) => {
+		expect(settingsSchema.safeParse({ isEmployed: value }).success).toBe(false);
+	});
 	it('prevents unsafe resume links while retaining plain text', () => {
 		expect(
 			settingsSchema.safeParse({
-				isEmployed: false,
 				resumeUrl: 'javascript:alert(1)',
 				statusMessage: '',
 			}).success,
 		).toBe(false);
 		expect(
 			settingsSchema.parse({
-				isEmployed: false,
 				resumeUrl: '',
 				statusMessage: '<script>test</script>',
 			}).statusMessage,

@@ -32,17 +32,32 @@ function isSkillIconUrl(value: string): boolean {
 	}
 }
 
-export async function uploadSkillIcon(file: File): Promise<string> {
-	await requireAdmin();
+const sanitizedSvg = Symbol('sanitizedSvg');
+type PreparedSkillIcon = { readonly [sanitizedSvg]: string };
+
+/** Validate and normalize the replacement before the action reads or writes a skill. */
+export async function prepareSkillIconUpload(file: File): Promise<PreparedSkillIcon> {
 	const error = getSkillIconFileError(file);
 	if (error) throw new SkillIconValidationError(error);
-	const source = new TextDecoder('utf-8', { fatal: true }).decode(await file.arrayBuffer());
+	const bytes = await file.arrayBuffer();
+	let source: string;
+	try {
+		source = new TextDecoder('utf-8', { fatal: true }).decode(bytes);
+	} catch {
+		throw new SkillIconValidationError();
+	}
 	const svg = serializeSkillIconSvg(normalizeSkillIconSvg(source));
 	if (Buffer.byteLength(svg, 'utf8') > MAX_SKILL_ICON_BYTES)
 		throw new SkillIconValidationError(
 			'El SVG normalizado supera los 256 KiB. Simplifica sus trazados.',
 		);
-	const blob = await put(`skill-icons/${randomUUID()}.svg`, svg, {
+	return { [sanitizedSvg]: svg };
+}
+
+export async function uploadSkillIcon(icon: File | PreparedSkillIcon): Promise<string> {
+	await requireAdmin();
+	const prepared = icon instanceof File ? await prepareSkillIconUpload(icon) : icon;
+	const blob = await put(`skill-icons/${randomUUID()}.svg`, prepared[sanitizedSvg], {
 		access: 'public',
 		contentType: 'image/svg+xml',
 		addRandomSuffix: false,

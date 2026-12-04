@@ -1,5 +1,5 @@
 import { z } from '@/lib/zod';
-import { optionalWebUrlSchema } from './common';
+import { formSwitchSchema, optionalTextSchema, optionalWebUrlSchema } from './common';
 
 export const DEFAULT_SKILL_COLOR = '#66696d';
 
@@ -21,13 +21,13 @@ export const skillSchema = z
 			'tools',
 			'other',
 		]),
-		icon: z.string().trim().max(160),
-		useCustomIcon: z.boolean().default(false),
+		icon: optionalTextSchema(160),
+		useCustomIcon: formSwitchSchema,
 		url: optionalWebUrlSchema,
-		useColor: z.boolean(),
-		customColor: z.union([hexColor, z.null()]),
+		useColor: formSwitchSchema,
+		customColor: optionalTextSchema(7).pipe(hexColor.optional()),
 	})
-	.refine((skill) => !skill.useColor || skill.customColor !== null, {
+	.refine((skill) => !skill.useColor || skill.customColor !== undefined, {
 		path: ['customColor'],
 		message: 'Selecciona un color válido.',
 	});

@@ -1,4 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import type * as SkillIconStorage from '@/lib/skill-icons/storage';
 import type { openDatabase } from '../../db/client';
 import { temporaryDatabase } from '../fixtures/database';
 import {
@@ -51,7 +52,8 @@ vi.mock('@/lib/og-image', () => ({
 	})),
 	deleteOldImageInVercelBlob: vi.fn(async () => ({ ok: true })),
 }));
-vi.mock('@/lib/skill-icons/storage', () => ({
+vi.mock('@/lib/skill-icons/storage', async (importOriginal) => ({
+	...(await importOriginal<typeof SkillIconStorage>()),
 	uploadSkillIcon: vi.fn(),
 	deleteSkillIcon: vi.fn(async () => {}),
 }));
@@ -217,6 +219,10 @@ describe('CMS actions against complete migrated databases', () => {
 		await expect(updateSiteSettings(data)).rejects.toThrow();
 		expect(await fixture.db.select().from(employmentHistory)).toHaveLength(1);
 		expect((await getSiteSettings())?.isEmployed).toBe(false);
+	});
+	it('clears saved settings when optional fields are blank', async () => {
+		await updateSiteSettings(form({ resumeUrl: ' ', statusMessage: '' }));
+		expect(await getSiteSettings()).toMatchObject({ resumeUrl: '', statusMessage: null });
 	});
 	it('creates, edits and deletes skills; deleting a skill clears both relation tables', async () => {
 		const data = form({ name: 'New skill', type: 'frontend', icon: 'SiReact' });

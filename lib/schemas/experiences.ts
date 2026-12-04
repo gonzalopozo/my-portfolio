@@ -1,12 +1,17 @@
 import { z } from '@/lib/zod';
-import { optionalHttpsUrlSchema, optionalWebUrlSchema, skillIdsSchema } from './common';
+import {
+	optionalHttpsUrlSchema,
+	optionalTextSchema,
+	optionalWebUrlSchema,
+	skillIdsSchema,
+} from './common';
 
-const optionalDate = z
-	.union([
-		z.iso.date().transform((value) => new Date(value)),
-		z.literal('').transform(() => null),
-	])
-	.nullable();
+const optionalDate = optionalTextSchema(10).pipe(
+	z.iso
+		.date()
+		.transform((value) => new Date(value))
+		.optional(),
+);
 
 export const experienceSchema = z
 	.object({
@@ -17,7 +22,7 @@ export const experienceSchema = z
 		description: z.string().trim().min(1).max(10000),
 		startDate: optionalDate,
 		endDate: optionalDate,
-		location: z.string().trim().max(200),
+		location: optionalTextSchema(200),
 		skillIds: skillIdsSchema,
 	})
 	.refine((data) => !data.startDate || !data.endDate || data.endDate >= data.startDate, {
