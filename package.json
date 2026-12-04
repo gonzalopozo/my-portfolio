@@ -79,6 +79,7 @@
 		"@teritorio/openmaptiles-gl-language": "^1.5.4",
 		"@vercel/analytics": "^2.0.1",
 		"@vercel/blob": "^2.3.2",
+		"@vercel/speed-insights": "^2.1.1",
 		"better-auth": "^1.7.21",
 		"cheerio": "^1.2.0",
 		"class-variance-authority": "^0.7.1",
