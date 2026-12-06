@@ -275,6 +275,8 @@ export async function reconcileProjectImages() {
 		}
 		try {
 			if (operation.state === 'pending') {
+				// Process entries in queue order under one shared time budget.
+				// eslint-disable-next-line react-doctor/async-await-in-loop
 				await budget.run(3000, () =>
 					db
 						.update(operations)

@@ -8,7 +8,7 @@ if (vitestPackage.version !== coveragePackage.version) {
 	);
 }
 
-for (const command of ['format:check', 'lint', 'typecheck', 'spellcheck', 'knip']) {
+for (const command of ['format:check', 'lint', 'typecheck', 'spellcheck', 'knip', 'react:doctor']) {
 	const result = spawnSync('pnpm', [command], { stdio: 'inherit' });
 	if (result.status !== 0) throw new Error(`Quality check failed: ${command}`);
 }

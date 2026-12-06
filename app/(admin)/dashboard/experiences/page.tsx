@@ -121,6 +121,7 @@ export default async function ExperiencesDashboardPage() {
 														href={safeWebUrl(experience.companyUrl)}
 														target="_blank"
 														rel="noopener noreferrer"
+														aria-label={`Visitar el sitio de ${experience.company}`}
 														className="text-primary hover:text-primary/80"
 													>
 														<ExternalLink className="size-3" />
