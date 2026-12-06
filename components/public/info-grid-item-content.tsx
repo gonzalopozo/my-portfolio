@@ -127,6 +127,7 @@ export function InfoGridItemContent({ infoAboutMe }: InfoGridItemContentProps) {
 							</a>
 						)}
 
+						{/* eslint-disable react-doctor/no-noninteractive-tabindex -- Long status text must support keyboard scrolling. */}
 						<div
 							role="status"
 							tabIndex={0}
@@ -148,6 +149,7 @@ export function InfoGridItemContent({ infoAboutMe }: InfoGridItemContentProps) {
 								{statusLabel}
 							</span>
 						</div>
+						{/* eslint-enable react-doctor/no-noninteractive-tabindex */}
 					</div>
 
 					<div className="flex min-h-0 min-w-0 flex-col justify-center gap-2 overflow-hidden">

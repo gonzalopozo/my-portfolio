@@ -302,6 +302,8 @@ function PortfolioGridContent({
 							No {section.toLowerCase()} to show yet.
 						</p>
 					) : null}
+					{/* The child links fire the captured click for both keyboard and pointer activation. */}
+					{/* eslint-disable-next-line react-doctor/click-events-have-key-events */}
 					<div
 						ref={containerRef}
 						data-portfolio-grid
