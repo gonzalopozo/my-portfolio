@@ -10,6 +10,7 @@ import {
 	useCallback,
 	useContext,
 	useEffect,
+	useEffectEvent,
 	useId,
 	useImperativeHandle,
 	useMemo,
@@ -103,6 +104,11 @@ function useMap() {
 	return context;
 }
 
+function getMapDocument(map: MapLibreGL.Map | null) {
+	if (!map) throw new Error('Map overlays require a mounted Map');
+	return map.getContainer().ownerDocument;
+}
+
 /** Map viewport state */
 type MapViewport = {
 	/** Center coordinates [longitude, latitude] */
@@ -172,7 +178,7 @@ function getViewport(map: MapLibreGL.Map): MapViewport {
 	};
 }
 
-const Map = forwardRef<MapRef, MapProps>(function Map(
+const Map = forwardRef<MapRef, MapProps>(function MapView(
 	{
 		children,
 		className,
@@ -334,6 +340,8 @@ const Map = forwardRef<MapRef, MapProps>(function Map(
 		clearStyleTimeout();
 		currentStyleRef.current = newStyle;
 		pendingThemeStyleRef.current = resolvedTheme;
+		// Loading follows the map's style event after it accepts the new style.
+		// eslint-disable-next-line react-doctor/no-adjust-state-on-prop-change, react-doctor/no-chain-state-updates
 		setIsStyleLoaded(false);
 
 		mapInstance.setStyle(newStyle, { diff: true });
@@ -432,8 +440,8 @@ function MapMarker({
 	}, [onClick, onMouseEnter, onMouseLeave, onDragStart, onDrag, onDragEnd]);
 
 	const marker = useMemo(() => {
-		const element = document.createElement(asButton ? 'button' : 'div');
-		if (element instanceof HTMLButtonElement) {
+		const element = getMapDocument(map).createElement(asButton ? 'button' : 'div');
+		if ('type' in element) {
 			element.type = 'button';
 			element.className =
 				'rounded-full focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ring';
@@ -526,7 +534,8 @@ function MapMarker({
 		}
 	}, [marker, longitude, latitude, draggable, markerOptions]);
 
-	return <MarkerContext.Provider value={{ marker, map }}>{children}</MarkerContext.Provider>;
+	const contextValue = useMemo(() => ({ marker, map }), [marker, map]);
+	return <MarkerContext.Provider value={contextValue}>{children}</MarkerContext.Provider>;
 }
 
 type MarkerContentProps = {
@@ -578,7 +587,10 @@ function MarkerPopup({
 	...popupOptions
 }: MarkerPopupProps) {
 	const { marker, map } = useMarkerContext();
-	const container = useMemo(() => document.createElement('div'), []);
+	const container = useMemo(
+		() => marker.getElement().ownerDocument.createElement('div'),
+		[marker],
+	);
 	const prevPopupOptions = useRef(popupOptions);
 	const onOpenRef = useRef(onOpen);
 	const onCloseRef = useRef(onClose);
@@ -671,7 +683,10 @@ type MarkerTooltipProps = {
 
 function MarkerTooltip({ children, className, ...popupOptions }: MarkerTooltipProps) {
 	const { marker, map } = useMarkerContext();
-	const container = useMemo(() => document.createElement('div'), []);
+	const container = useMemo(
+		() => marker.getElement().ownerDocument.createElement('div'),
+		[marker],
+	);
 	const prevTooltipOptions = useRef(popupOptions);
 
 	const tooltip = useMemo(() => {
@@ -696,12 +711,13 @@ function MarkerTooltip({ children, className, ...popupOptions }: MarkerTooltipPr
 		};
 		const handleMouseLeave = () => tooltip.remove();
 
-		marker.getElement()?.addEventListener('mouseenter', handleMouseEnter);
-		marker.getElement()?.addEventListener('mouseleave', handleMouseLeave);
+		const element = marker.getElement();
+		element.addEventListener('mouseenter', handleMouseEnter);
+		element.addEventListener('mouseleave', handleMouseLeave);
 
 		return () => {
-			marker.getElement()?.removeEventListener('mouseenter', handleMouseEnter);
-			marker.getElement()?.removeEventListener('mouseleave', handleMouseLeave);
+			element.removeEventListener('mouseenter', handleMouseEnter);
+			element.removeEventListener('mouseleave', handleMouseLeave);
 			tooltip.remove();
 		};
 		// eslint-disable-next-line react-hooks/exhaustive-deps
@@ -1002,7 +1018,7 @@ function MapPopup({
 	useEffect(() => {
 		onCloseRef.current = onClose;
 	}, [onClose]);
-	const container = useMemo(() => document.createElement('div'), []);
+	const container = useMemo(() => getMapDocument(map).createElement('div'), [map]);
 
 	const popup = useMemo(() => {
 		const popupInstance = new MapLibreGL.Popup({
@@ -1184,20 +1200,24 @@ function MapRoute({
 		}
 	}, [isLoaded, map, layerId, color, width, opacity, dashArray]);
 
+	const notifyClick = useEffectEvent(() => onClick?.());
+	const notifyMouseEnter = useEffectEvent(() => onMouseEnter?.());
+	const notifyMouseLeave = useEffectEvent(() => onMouseLeave?.());
+
 	// Handle click and hover events
 	useEffect(() => {
 		if (!isLoaded || !map || !interactive) return;
 
 		const handleClick = () => {
-			onClick?.();
+			notifyClick();
 		};
 		const handleMouseEnter = () => {
 			map.getCanvas().style.cursor = 'pointer';
-			onMouseEnter?.();
+			notifyMouseEnter();
 		};
 		const handleMouseLeave = () => {
 			map.getCanvas().style.cursor = '';
-			onMouseLeave?.();
+			notifyMouseLeave();
 		};
 
 		map.on('click', layerId, handleClick);
@@ -1209,7 +1229,7 @@ function MapRoute({
 			map.off('mouseenter', layerId, handleMouseEnter);
 			map.off('mouseleave', layerId, handleMouseLeave);
 		};
-	}, [isLoaded, map, layerId, onClick, onMouseEnter, onMouseLeave, interactive]);
+	}, [isLoaded, map, layerId, interactive]);
 
 	return null;
 }
@@ -1402,6 +1422,20 @@ function MapClusterLayer<P extends GeoJSON.GeoJsonProperties = GeoJSON.GeoJsonPr
 		pointColor,
 	]);
 
+	const hasPointClick = onPointClick !== undefined;
+	const notifyClusterClick = useEffectEvent(
+		(clusterId: number, coordinates: [number, number], pointCount: number) => {
+			if (!onClusterClick) return false;
+			onClusterClick(clusterId, coordinates, pointCount);
+			return true;
+		},
+	);
+	const notifyPointClick = useEffectEvent(
+		(feature: GeoJSON.Feature<GeoJSON.Point, P>, coordinates: [number, number]) => {
+			onPointClick?.(feature, coordinates);
+		},
+	);
+
 	// Handle click events
 	useEffect(() => {
 		if (!isLoaded || !map) return;
@@ -1422,17 +1456,11 @@ function MapClusterLayer<P extends GeoJSON.GeoJsonProperties = GeoJSON.GeoJsonPr
 			const pointCount = feature.properties?.point_count as number;
 			const coordinates = (feature.geometry as GeoJSON.Point).coordinates as [number, number];
 
-			if (onClusterClick) {
-				onClusterClick(clusterId, coordinates, pointCount);
-			} else {
-				// Default behavior: zoom to cluster expansion zoom
-				const source = map.getSource(sourceId) as MapLibreGL.GeoJSONSource;
-				const zoom = await source.getClusterExpansionZoom(clusterId);
-				map.easeTo({
-					center: coordinates,
-					zoom,
-				});
-			}
+			if (notifyClusterClick(clusterId, coordinates, pointCount)) return;
+
+			const source = map.getSource(sourceId) as MapLibreGL.GeoJSONSource;
+			const zoom = await source.getClusterExpansionZoom(clusterId);
+			map.easeTo({ center: coordinates, zoom });
 		};
 
 		// Unclustered point click handler
@@ -1441,7 +1469,7 @@ function MapClusterLayer<P extends GeoJSON.GeoJsonProperties = GeoJSON.GeoJsonPr
 				features?: MapLibreGL.MapGeoJSONFeature[];
 			},
 		) => {
-			if (!onPointClick || !e.features?.length) return;
+			if (!hasPointClick || !e.features?.length) return;
 
 			const feature = e.features[0];
 			const coordinates = (feature.geometry as GeoJSON.Point).coordinates.slice() as [
@@ -1454,7 +1482,7 @@ function MapClusterLayer<P extends GeoJSON.GeoJsonProperties = GeoJSON.GeoJsonPr
 				coordinates[0] += e.lngLat.lng > coordinates[0] ? 360 : -360;
 			}
 
-			onPointClick(feature as unknown as GeoJSON.Feature<GeoJSON.Point, P>, coordinates);
+			notifyPointClick(feature as unknown as GeoJSON.Feature<GeoJSON.Point, P>, coordinates);
 		};
 
 		// Cursor style handlers
@@ -1465,7 +1493,7 @@ function MapClusterLayer<P extends GeoJSON.GeoJsonProperties = GeoJSON.GeoJsonPr
 			map.getCanvas().style.cursor = '';
 		};
 		const handleMouseEnterPoint = () => {
-			if (onPointClick) {
+			if (hasPointClick) {
 				map.getCanvas().style.cursor = 'pointer';
 			}
 		};
@@ -1488,7 +1516,7 @@ function MapClusterLayer<P extends GeoJSON.GeoJsonProperties = GeoJSON.GeoJsonPr
 			map.off('mouseenter', unclusteredLayerId, handleMouseEnterPoint);
 			map.off('mouseleave', unclusteredLayerId, handleMouseLeavePoint);
 		};
-	}, [isLoaded, map, clusterLayerId, unclusteredLayerId, sourceId, onClusterClick, onPointClick]);
+	}, [isLoaded, map, clusterLayerId, unclusteredLayerId, sourceId, hasPointClick]);
 
 	return null;
 }

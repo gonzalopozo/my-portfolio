@@ -1,6 +1,16 @@
 'use client';
 
-import { createContext, Suspense, use, useEffect, useRef, useState, type ReactNode } from 'react';
+import {
+	createContext,
+	Suspense,
+	use,
+	useCallback,
+	useEffect,
+	useMemo,
+	useRef,
+	useState,
+	type ReactNode,
+} from 'react';
 import { useQueryState } from 'nuqs';
 import {
 	portfolioSectionParser,
@@ -47,6 +57,8 @@ function PortfolioSectionUrlSync({
 			void setSection(request.section);
 		} else if (section === readSectionFromLocation()) {
 			// Next's query adapter can report an older transition after Back/Forward.
+			// The URL bridge must relay external updates across the Suspense boundary.
+			// eslint-disable-next-line react-doctor/no-pass-data-to-parent
 			onUrlChange(section);
 		}
 	}, [request, section, setSection, onUrlChange]);
@@ -58,13 +70,17 @@ export function PortfolioSectionProvider({ children }: { children: ReactNode }) 
 	const [section, setSection] = useState<PortfolioSection | null>(null);
 	const [request, setRequest] = useState<SectionRequest | null>(null);
 
-	function selectSection(nextSection: PortfolioSection | null) {
+	const selectSection = useCallback((nextSection: PortfolioSection | null) => {
 		setSection(nextSection);
 		setRequest((previous) => ({ section: nextSection, version: (previous?.version ?? 0) + 1 }));
-	}
+	}, []);
+	const contextValue = useMemo(
+		() => ({ section, setSection: selectSection }),
+		[section, selectSection],
+	);
 
 	return (
-		<PortfolioSectionContext value={{ section, setSection: selectSection }}>
+		<PortfolioSectionContext value={contextValue}>
 			<Suspense fallback={null}>
 				<PortfolioSectionUrlSync request={request} onUrlChange={setSection} />
 			</Suspense>

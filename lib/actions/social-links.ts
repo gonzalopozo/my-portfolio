@@ -130,6 +130,8 @@ export async function updateSocialLinkOrder(
 			for (const [index, link] of links.entries()) {
 				const order = index + 1;
 				if (link.order === order) continue;
+				// Keep writes ordered on the same database transaction.
+				// eslint-disable-next-line react-doctor/async-await-in-loop
 				await tx.update(socialLinks).set({ order }).where(eq(socialLinks.id, link.id));
 			}
 
