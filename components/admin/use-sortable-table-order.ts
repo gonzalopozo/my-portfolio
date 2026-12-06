@@ -80,6 +80,8 @@ export function useSortableTableOrder<T extends OrderedItem>({
 		setIsSaving(true);
 		setOrderDraft({ serverItemsKey, itemOrder: reordered.map((item) => item.id) });
 
+		// Always release the drag lock, even if an update or its follow-up fails.
+		// react-doctor-disable-next-line react-hooks-js/todo
 		try {
 			const newOrder = newIndex + 1;
 			const name = await updateOrder(moved.id, newOrder);
