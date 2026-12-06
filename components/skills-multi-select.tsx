@@ -39,6 +39,7 @@ export function SkillsMultiSelect({
 	const [open, setOpen] = useState(false);
 	const [selectedIdsOverride, setSelectedIdsOverride] = useState<number[] | null>(null);
 	const selectedIds = selectedIdsOverride ?? defaultValue;
+	const selectedIdSet = new Set(selectedIds);
 
 	const handleSelect = (skillId: number) => {
 		setSelectedIdsOverride((current) => {
@@ -55,7 +56,7 @@ export function SkillsMultiSelect({
 		setSelectedIdsOverride([]);
 	};
 
-	const selectedSkills = skills.filter((skill) => selectedIds.includes(skill.id));
+	const selectedSkills = skills.filter((skill) => selectedIdSet.has(skill.id));
 
 	return (
 		<>
@@ -146,12 +147,12 @@ export function SkillsMultiSelect({
 										key={skill.id}
 										value={skill.name}
 										onSelect={() => handleSelect(skill.id)}
-										aria-selected={selectedIds.includes(skill.id)}
+										aria-selected={selectedIdSet.has(skill.id)}
 									>
 										<Check
 											className={cn(
 												'mr-2 size-4',
-												selectedIds.includes(skill.id)
+												selectedIdSet.has(skill.id)
 													? 'opacity-100'
 													: 'opacity-0',
 											)}
