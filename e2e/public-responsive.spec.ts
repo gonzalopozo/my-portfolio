@@ -1,4 +1,4 @@
-import { expect, test } from './fixtures';
+import { expect, expectNoAxeViolations, test } from './fixtures';
 
 test.describe('server-rendered portfolio', () => {
 	test.describe.configure({ mode: 'parallel' });
@@ -143,7 +143,11 @@ test.describe('mobile section navigation', () => {
 		await page.goto('/?section=Projects');
 		const grid = page.locator('[data-portfolio-grid]');
 		await expect(grid).toHaveAttribute('data-layout', 'mobile');
+		await expect(grid).toHaveAttribute('data-grid-ready', 'true');
 		await expect(grid.locator('[data-portfolio-card="info"]')).toHaveCount(0);
+		const projectCards = grid.locator('[data-portfolio-card][data-category="project"]:visible');
+		await expect(projectCards.first()).toBeVisible();
+		await expectNoAxeViolations(page, 'the mobile Projects section');
 		await page.setViewportSize({ width: 768, height: 844 });
 		await expect(grid).toHaveAttribute('data-layout', 'bento');
 		await expect(grid.locator('[data-portfolio-card="info"]')).toBeVisible();
@@ -154,18 +158,18 @@ test.describe('mobile section navigation', () => {
 
 	test('opens the map story by keyboard and returns focus after closing it', async ({ page }) => {
 		await page.goto('/?section=About+me');
-		await expect(page.locator('[data-portfolio-grid]')).toHaveAttribute(
-			'data-layout',
-			'mobile',
-		);
+		const grid = page.locator('[data-portfolio-grid]');
+		await expect(grid).toHaveAttribute('data-layout', 'mobile');
+		await expect(grid).toHaveAttribute('data-grid-ready', 'true');
 		const marker = page.getByRole('button', { name: 'Map marker', exact: true });
 		await marker.focus();
 		await marker.press('Enter');
-		const dialog = page.getByRole('dialog');
+		const dialog = page.getByRole('dialog', { name: 'Arroyomolinos, Madrid' });
 		await expect(dialog).toBeVisible();
 		await expect(
 			dialog.getByRole('heading', { name: 'Arroyomolinos, Madrid', level: 3 }),
 		).toHaveCSS('font-size', '20px');
+		await expectNoAxeViolations(page, 'the open map story dialog', '[role="dialog"]');
 		await page.keyboard.press('Escape');
 		await expect(dialog).toBeHidden();
 		await expect(marker).toBeFocused();

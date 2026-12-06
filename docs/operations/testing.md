@@ -98,8 +98,8 @@ production E2E suite retains Chromium, Firefox, WebKit, mobile Chromium and the
 API project, eight shared workers, one diagnostic retry and `failOnFlakyTests`. Missing
 required auth/CSP prerequisites fail; do not add skips or retries to hide failures.
 Global/project `fullyParallel` remains false; audited specs/describes explicitly opt
-into parallel execution. The source inventory contains 192 project executions:
-API 4, CMS 68, CSP 20, public accessibility/navigation 12 and responsive behavior 88.
+into parallel execution. The source inventory contains 200 project executions:
+API 4, CMS 68, CSP 20, public accessibility/navigation 20 and responsive behavior 88.
 This is the expected discovery count, not a new recorded execution result.
 
 ### Browser component gallery
