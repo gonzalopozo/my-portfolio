@@ -1,5 +1,6 @@
 // cspell:ignore pageerror requestfailed
-import { test as base, expect } from '@playwright/test';
+import AxeBuilder from '@axe-core/playwright';
+import { test as base, expect, type Page } from '@playwright/test';
 import { getTestClientHeaders } from './fixture-support';
 
 // Keep config imports available to browser-free analysis; reject actual test discovery here.
@@ -104,5 +105,18 @@ export const test = base.extend<{ clientHeaders: Record<string, string> }>({
 		await provideFixture(context);
 	},
 });
+
+export async function expectNoAxeViolations(page: Page, description: string, selector?: string) {
+	const axe = new AxeBuilder({ page }).withTags([
+		'wcag2a',
+		'wcag2aa',
+		'wcag21a',
+		'wcag21aa',
+		'wcag22aa',
+	]);
+	if (selector) axe.include(selector);
+	const { violations } = await axe.analyze();
+	expect(violations, `Accessibility violations in ${description}`).toEqual([]);
+}
 
 export { expect };
