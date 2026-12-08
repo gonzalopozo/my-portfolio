@@ -29,6 +29,12 @@ const STATUS_LABELS: Record<MusicStatus, string> = {
 	degraded: 'Con incidencias',
 	unavailable: 'No disponible',
 };
+
+const checkedAtFormatter = new Intl.DateTimeFormat('es-ES', {
+	dateStyle: 'medium',
+	timeStyle: 'medium',
+	timeZone: 'Europe/Madrid',
+});
 const OPERATION_LABELS: Record<MusicOperationStatus, string> = {
 	success: 'Correcto',
 	empty: 'Sin resultados',
@@ -63,11 +69,7 @@ export function MusicStatusPanel({ diagnostics }: { diagnostics: MusicDiagnostic
 	const error = result.serverError;
 	const needsAttention =
 		diagnostics.status === 'unavailable' || diagnostics.status === 'degraded';
-	const checkedAt = new Intl.DateTimeFormat('es-ES', {
-		dateStyle: 'medium',
-		timeStyle: 'medium',
-		timeZone: 'Europe/Madrid',
-	}).format(new Date(diagnostics.checkedAt));
+	const checkedAt = checkedAtFormatter.format(new Date(diagnostics.checkedAt));
 
 	return (
 		<section aria-labelledby="music-status-heading" lang="es">

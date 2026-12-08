@@ -27,11 +27,13 @@ function TechMarquee({ skills }: { skills: UsedSkill[] }) {
 					style={{ animationDuration: `${Math.max(8, visibleLoop.length * 0.8)}s` }}
 				>
 					{[...visibleLoop, ...visibleLoop].map((skill, index) => {
+						const copy = Math.floor(index / skills.length);
+						const itemKey = `${skill.id}-${copy}`;
 						const hasColor =
 							skill.useColor && /^#[0-9a-f]{6}$/i.test(skill.customColor ?? '');
 						const url = safeWebUrl(skill.url);
 						const linkLabel = `Explore ${skill.name}`;
-						const isRepeatedCopy = index >= skills.length;
+						const isRepeatedCopy = copy > 0;
 						const itemClassName =
 							'relative flex size-11 shrink-0 items-center justify-center rounded-md text-muted-foreground';
 						const icon = (
@@ -52,7 +54,7 @@ function TechMarquee({ skills }: { skills: UsedSkill[] }) {
 						} as CSSProperties;
 
 						return url ? (
-							<Tooltip key={`${skill.id}-${index}`}>
+							<Tooltip key={itemKey}>
 								<TooltipTrigger asChild>
 									<a
 										data-tech-marquee-item
@@ -80,7 +82,7 @@ function TechMarquee({ skills }: { skills: UsedSkill[] }) {
 							</Tooltip>
 						) : (
 							<span
-								key={`${skill.id}-${index}`}
+								key={itemKey}
 								data-tech-marquee-item
 								aria-hidden={isRepeatedCopy || undefined}
 								className={cn(itemClassName, 'cursor-default')}

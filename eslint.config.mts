@@ -1,8 +1,9 @@
-import { defineConfig, globalIgnores } from 'eslint/config';
+import { defineConfig, globalIgnores, type Config } from 'eslint/config';
 import eslintConfigPrettier from 'eslint-config-prettier';
 import nextVitals from 'eslint-config-next/core-web-vitals';
 import nextTs from 'eslint-config-next/typescript';
 import betterTailwindcss from 'eslint-plugin-better-tailwindcss';
+import reactDoctor from 'eslint-plugin-react-doctor';
 import vitest from '@vitest/eslint-plugin';
 import globals from 'globals';
 
@@ -19,6 +20,9 @@ export default defineConfig([
 	// Next includes the recommended React Hooks rules, including React Compiler diagnostics.
 	...nextVitals,
 	...nextTs,
+	// React Doctor emits empty rule schemas but declares them as unknown[].
+	reactDoctor.configs.recommended as unknown as Config,
+	reactDoctor.configs.next as unknown as Config,
 
 	// Lightweight TS style rules (no type-aware project service — keeps lint fast).
 	{

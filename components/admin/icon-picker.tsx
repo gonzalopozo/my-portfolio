@@ -74,15 +74,19 @@ function IconPreview({ iconName, iconPackage, className }: IconPreviewProps) {
 		const loader = PACK_LOADERS[iconPackage];
 		if (!loader) return;
 
-		loader().then((mod) => {
-			if (cancelled) return;
-			const resolved = mod[iconName];
-			setLoaded({
-				name: iconName,
-				pack: iconPackage,
-				Icon: typeof resolved === 'function' ? (resolved as IconType) : null,
+		void loader()
+			.then((mod) => {
+				if (cancelled) return;
+				const resolved = mod[iconName];
+				setLoaded({
+					name: iconName,
+					pack: iconPackage,
+					Icon: typeof resolved === 'function' ? (resolved as IconType) : null,
+				});
+			})
+			.catch(() => {
+				if (!cancelled) setLoaded({ name: iconName, pack: iconPackage, Icon: null });
 			});
-		});
 
 		return () => {
 			cancelled = true;

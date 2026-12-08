@@ -1,16 +1,21 @@
-import AxeBuilder from '@axe-core/playwright';
-import { test, expect } from './fixtures';
+import { expect, expectNoAxeViolations, test } from './fixtures';
 
 test.describe.configure({ mode: 'parallel' });
 
-test('public and login pages have no automated WCAG A/AA violations', async ({ page }) => {
-	for (const path of ['/', '/login']) {
-		await page.goto(path);
-		const results = await new AxeBuilder({ page })
-			.withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa'])
-			.analyze();
-		expect(results.violations).toEqual([]);
-	}
+for (const colorScheme of ['light', 'dark'] as const) {
+	test(`homepage passes axe checks in ${colorScheme} mode`, async ({ page }) => {
+		await page.emulateMedia({ colorScheme, reducedMotion: 'reduce' });
+		await page.goto('/');
+		const grid = page.locator('[data-portfolio-grid]');
+		await expect(page.locator('html')).toContainClass(colorScheme);
+		await expect(grid).toHaveAttribute('data-grid-ready', 'true');
+		await expectNoAxeViolations(page, `the homepage in ${colorScheme} mode`);
+	});
+}
+
+test('login page has no automated WCAG A/AA violations', async ({ page }) => {
+	await page.goto('/login');
+	await expectNoAxeViolations(page, 'the login page');
 });
 
 test('navigation errors remain recoverable', async ({ page }) => {
