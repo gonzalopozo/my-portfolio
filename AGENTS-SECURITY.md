@@ -164,10 +164,10 @@ Every action follows the **4-step pattern**: authenticate and authorize → vali
 
 ### Rules
 
-- **Step 1 is mandatory** — `requireAdmin()` before validation, queries, or storage writes
-- **Step 2 uses Zod `.safeParse()`** for action inputs before queries, writes, or uploads.
+- **Step 1 is mandatory** — call `await requireAdmin()` in every action before input validation, CMS queries, or storage writes.
+- **Step 2 validates action inputs and record IDs with Zod** before queries, writes, or uploads. Use `formDataInput()` for multipart form submissions.
 - **Step 3 uses Drizzle ORM** — never concatenate strings into SQL
-- **Never expose internal errors** — return user-friendly messages, log internals server-side
+- **Unexpected errors use the shared failure handler** — let Next.js control-flow signals propagate and report ordinary failures with a sanitized classification and opaque reference. Return a generic message for unexpected mutation failures.
 - **Normalize missing form fields before Zod** with `formData.get('field') ?? undefined`. Follow the [FormData handling pattern](./AGENTS-PATTERNS.md#formdata-handling) for the runtime type guard, repeated fields, and switch values.
 - **Remove all `console.log` statements** from production code
 
@@ -188,7 +188,7 @@ Every action follows the **4-step pattern**: authenticate and authorize → vali
 Keep schemas in `lib/schemas/` and use the shared [FormData handling pattern](./AGENTS-PATTERNS.md#formdata-handling).
 
 - **Validate on the server** — client-side validation is UX only; the Server Action is the security boundary
-- **Use `.safeParse()`** — graceful error handling without try-catch
+- **Return expected validation errors** with their field paths and Spanish messages so the dashboard can present them inline.
 - **Set max lengths** — prevent DoS via long inputs; match DB column constraints
 - **Use the shared optional URL schemas** to accept blanks as `undefined` and validate nonempty values.
 - **Transform empty and whitespace-only optional text to `undefined`** after trimming. Map it to the column’s clear value when persisting a form edit.
