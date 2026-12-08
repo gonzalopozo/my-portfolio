@@ -1,3 +1,4 @@
+import { DeleteRecordButton } from '@/components/admin/delete-record-button';
 import { safeWebUrl } from '@/lib/security/urls';
 import { requireAdminPage } from '@/lib/admin';
 import { Button } from '@/components/ui/button';
@@ -14,7 +15,7 @@ import { Badge } from '@/components/ui/badge';
 import { getExperiences } from '@/lib/queries/experiences';
 import { deleteExperience } from '@/lib/actions/experiences';
 import { type ExperienceData } from '@/lib/types';
-import { Plus, Pencil, Trash, Briefcase, ExternalLink, MapPin, Calendar } from 'lucide-react';
+import { Plus, Pencil, Briefcase, ExternalLink, MapPin, Calendar } from 'lucide-react';
 import Link from 'next/link';
 
 export default async function ExperiencesDashboardPage() {
@@ -186,18 +187,10 @@ export default async function ExperiencesDashboardPage() {
 														Editar
 													</Link>
 												</Button>
-												<Button
-													onClick={deleteExperience.bind(
-														null,
-														experience.id,
-													)}
-													variant="destructive"
-													size="sm"
-													className="gap-1.5"
-												>
-													<Trash className="size-3.5" />
-													Eliminar
-												</Button>
+												<DeleteRecordButton
+													action={deleteExperience}
+													id={experience.id}
+												/>
 											</div>
 										</TableCell>
 									</TableRow>

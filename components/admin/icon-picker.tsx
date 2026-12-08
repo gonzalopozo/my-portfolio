@@ -147,6 +147,7 @@ export function IconPicker({ fullName }: IconPickerProps) {
 			<Popover open={open} onOpenChange={setOpen}>
 				<PopoverTrigger asChild>
 					<Button
+						data-action-field="icon"
 						disabled={!hydrated}
 						variant="outline"
 						role="combobox"

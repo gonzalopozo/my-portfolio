@@ -13,6 +13,7 @@ import {
 } from '@/lib/music-status';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
+import { useHydrated } from '@/lib/use-hydrated';
 import {
 	Card,
 	CardContent,
@@ -57,10 +58,9 @@ function integrationDescription(result: MusicIntegrationStatus, status: MusicSta
 }
 
 export function MusicStatusPanel({ diagnostics }: { diagnostics: MusicDiagnostics }) {
-	const [state, formAction, pending] = useActionState(refreshMusicStatus, {
-		error: null,
-		message: null,
-	});
+	const hydrated = useHydrated();
+	const [result, formAction, pending] = useActionState(refreshMusicStatus, {});
+	const error = result.serverError;
 	const needsAttention =
 		diagnostics.status === 'unavailable' || diagnostics.status === 'degraded';
 	const checkedAt = new Intl.DateTimeFormat('es-ES', {
@@ -150,18 +150,17 @@ export function MusicStatusPanel({ diagnostics }: { diagnostics: MusicDiagnostic
 						className="flex w-full flex-col items-start gap-3"
 						onSubmit={(event) => {
 							// Keep the button focused during retries while blocking duplicate submits.
-							if (pending) event.preventDefault();
+							if (!hydrated || pending) event.preventDefault();
 						}}
 					>
 						<Button
 							type="submit"
 							variant="outline"
+							disabled={!hydrated}
 							aria-disabled={pending}
 							aria-busy={pending}
 							aria-describedby={
-								!pending && state.error
-									? 'music-refresh-error'
-									: 'music-refresh-status'
+								!pending && error ? 'music-refresh-error' : 'music-refresh-status'
 							}
 							className="min-h-11"
 						>
@@ -174,11 +173,11 @@ export function MusicStatusPanel({ diagnostics }: { diagnostics: MusicDiagnostic
 							aria-atomic="true"
 							className="text-sm"
 						>
-							{pending ? 'Actualizando estado…' : state.message}
+							{pending ? 'Actualizando estado…' : result.data?.message}
 						</p>
-						{!pending && state.error && (
+						{!pending && error && (
 							<p id="music-refresh-error" role="alert" className="text-sm">
-								{state.error}
+								{error}
 							</p>
 						)}
 					</form>

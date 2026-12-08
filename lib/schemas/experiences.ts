@@ -13,6 +13,12 @@ const optionalDate = optionalTextSchema(10).pipe(
 		.optional(),
 );
 
+// The date comparison can run after valid dates are parsed, even if another field fails.
+const parsedExperienceDates = z.object({
+	startDate: z.date().optional(),
+	endDate: z.date().optional(),
+});
+
 export const experienceSchema = z
 	.object({
 		role: z.string().trim().min(1).max(200),
@@ -27,5 +33,6 @@ export const experienceSchema = z
 	})
 	.refine((data) => !data.startDate || !data.endDate || data.endDate >= data.startDate, {
 		path: ['endDate'],
-		message: 'End date must not precede start date.',
+		message: 'Debe ser igual o posterior a la fecha de inicio.',
+		when: ({ value }) => parsedExperienceDates.safeParse(value).success,
 	});

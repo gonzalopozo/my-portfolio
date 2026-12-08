@@ -1,3 +1,4 @@
+import type { AdminActionResult } from '@/lib/actions/result';
 import { act, cleanup, fireEvent, render, screen, within } from '@testing-library/react';
 import { Activity, StrictMode, useLayoutEffect, type MouseEvent } from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
@@ -83,8 +84,8 @@ const initialFeedback: ProjectImageFeedback = {
 		reference: '11111111-1111-4111-8111-111111111111',
 	},
 };
-const refresh = vi.fn<(id: number) => Promise<ProjectImageActionResult>>();
-const onDelete = vi.fn<(id: number) => Promise<ProjectImageActionResult>>();
+const refresh = vi.fn<(id: number) => Promise<AdminActionResult<ProjectImageActionResult>>>();
+const onDelete = vi.fn<(id: number) => Promise<AdminActionResult<ProjectImageActionResult>>>();
 
 beforeEach(() => {
 	vi.resetAllMocks();
@@ -97,8 +98,8 @@ beforeEach(() => {
 		});
 	}
 	toasts.dismiss.mockImplementation((id: string | number) => toasts.visible.delete(id));
-	refresh.mockResolvedValue({ ok: true });
-	onDelete.mockResolvedValue({ ok: true });
+	refresh.mockResolvedValue({ data: { ok: true } });
+	onDelete.mockResolvedValue({ data: { ok: true } });
 	window.history.replaceState(null, '', '/dashboard/projects');
 });
 afterEach(async () => {
@@ -241,7 +242,7 @@ describe('operation toast lifecycle', () => {
 	});
 	it('updates the same ID from delayed loading to a persistent error', async () => {
 		vi.useFakeTimers();
-		const pending = Promise.withResolvers<ProjectImageActionResult>();
+		const pending = Promise.withResolvers<AdminActionResult<ProjectImageActionResult>>();
 		refresh.mockReturnValueOnce(pending.promise);
 		render(dashboard());
 		await click(/Actualizar imagen/);
@@ -255,7 +256,7 @@ describe('operation toast lifecycle', () => {
 		const id = activeToast().options.id;
 		expect(activeToast()).toMatchObject({ kind: 'loading', options: { duration: Infinity } });
 		await act(async () => {
-			pending.resolve({ ok: false, error: initialFeedback.error });
+			pending.resolve({ data: { ok: false, error: initialFeedback.error } });
 		});
 		expect(activeToast()).toMatchObject({
 			kind: 'error',
@@ -283,7 +284,7 @@ describe('operation toast lifecycle', () => {
 		expect(screen.queryByRole('alert')).toBeNull();
 	});
 	it('replaces an existing error with loading immediately when retrying', async () => {
-		const pending = Promise.withResolvers<ProjectImageActionResult>();
+		const pending = Promise.withResolvers<AdminActionResult<ProjectImageActionResult>>();
 		refresh.mockReturnValueOnce(pending.promise);
 		render(dashboard(initialFeedback));
 		const id = activeToast().options.id;
@@ -293,7 +294,7 @@ describe('operation toast lifecycle', () => {
 			options: { id, closeButton: false },
 		});
 		await act(async () => {
-			pending.resolve({ ok: true });
+			pending.resolve({ data: { ok: true } });
 		});
 		expect(activeToast()).toMatchObject({ kind: 'success', options: { id } });
 	});
@@ -309,8 +310,7 @@ describe('operation toast lifecycle', () => {
 	});
 	it('updates an existing toast on failed retries too', async () => {
 		refresh.mockResolvedValue({
-			ok: false,
-			error: { ...initialFeedback.error, code: 'missing-image' },
+			data: { ok: false, error: { ...initialFeedback.error, code: 'missing-image' } },
 		});
 		render(dashboard(initialFeedback));
 		const id = activeToast().options.id;
@@ -344,7 +344,7 @@ describe('operation toast lifecycle', () => {
 		expect(screen.queryByRole('alert')).toBeNull();
 	});
 	it('prevents duplicate actions while pending', async () => {
-		const pending = Promise.withResolvers<ProjectImageActionResult>();
+		const pending = Promise.withResolvers<AdminActionResult<ProjectImageActionResult>>();
 		refresh.mockReturnValueOnce(pending.promise);
 		render(dashboard());
 		await click(/Actualizar imagen/);
@@ -354,7 +354,7 @@ describe('operation toast lifecycle', () => {
 		await click(/Actualizar imagen/);
 		expect(refresh).toHaveBeenCalledExactlyOnceWith(7);
 		await act(async () => {
-			pending.resolve({ ok: true });
+			pending.resolve({ data: { ok: true } });
 		});
 		expect(
 			screen.getByRole<HTMLButtonElement>('button', { name: /Actualizar imagen/ }).disabled,
@@ -362,8 +362,10 @@ describe('operation toast lifecycle', () => {
 	});
 	it('keeps successful cleanup warnings separate from failures and retains a deleted project name', async () => {
 		onDelete.mockResolvedValue({
-			ok: true,
-			warning: { ...initialFeedback.error, code: 'delete-failed', stage: 'cleanup' },
+			data: {
+				ok: true,
+				warning: { ...initialFeedback.error, code: 'delete-failed', stage: 'cleanup' },
+			},
 		});
 		const view = render(dashboard());
 		await click('Eliminar Portfolio');
@@ -412,7 +414,7 @@ describe('uncertain outcomes', () => {
 		render(dashboard({ ...initialFeedback, error: uncertain }));
 		expect(activeToast()).toMatchObject({ kind: 'warning', options: { duration: Infinity } });
 		expect(screen.getByRole('alert').textContent).toContain('Proyecto guardado;');
-		refresh.mockResolvedValue({ ok: false, error: uncertain });
+		refresh.mockResolvedValue({ data: { ok: false, error: uncertain } });
 		await click(/Actualizar imagen/);
 		expect(activeToast()).toMatchObject({ kind: 'warning', options: { duration: Infinity } });
 		expect(screen.getByRole('alert').textContent).toContain('No se pudo confirmar');
@@ -422,7 +424,7 @@ describe('uncertain outcomes', () => {
 describe('navigation and stale responses', () => {
 	it('clears loading timers and ignores rejected responses after unmount', async () => {
 		vi.useFakeTimers();
-		const pending = Promise.withResolvers<ProjectImageActionResult>();
+		const pending = Promise.withResolvers<AdminActionResult<ProjectImageActionResult>>();
 		refresh.mockReturnValueOnce(pending.promise);
 		const view = render(dashboard());
 		await click(/Actualizar imagen/);
@@ -438,7 +440,7 @@ describe('navigation and stale responses', () => {
 	});
 	it('dismisses visible loading on unmount and ignores a late success', async () => {
 		vi.useFakeTimers();
-		const pending = Promise.withResolvers<ProjectImageActionResult>();
+		const pending = Promise.withResolvers<AdminActionResult<ProjectImageActionResult>>();
 		refresh.mockReturnValueOnce(pending.promise);
 		const view = render(dashboard());
 		await click(/Actualizar imagen/);
@@ -451,13 +453,13 @@ describe('navigation and stale responses', () => {
 		});
 		expect(toasts.dismiss).toHaveBeenCalledWith(id);
 		await act(async () => {
-			pending.resolve({ ok: true });
+			pending.resolve({ data: { ok: true } });
 		});
 		expect(toasts.success).not.toHaveBeenCalled();
 		expect(toasts.visible.size).toBe(0);
 	});
 	it('dismisses a persistent error when leaving the dashboard', async () => {
-		refresh.mockResolvedValue({ ok: false, error: initialFeedback.error });
+		refresh.mockResolvedValue({ data: { ok: false, error: initialFeedback.error } });
 		const view = render(dashboard());
 		await click(/Actualizar imagen/);
 		const id = activeToast().options.id;
@@ -479,7 +481,7 @@ describe('navigation and stale responses', () => {
 		expect(screen.queryByRole('alert')).toBeNull();
 	});
 	it('allows a fresh action after returning to a cached page with an abandoned request', async () => {
-		const old = Promise.withResolvers<ProjectImageActionResult>();
+		const old = Promise.withResolvers<AdminActionResult<ProjectImageActionResult>>();
 		refresh.mockReturnValueOnce(old.promise);
 		const view = render(<Activity mode="visible">{dashboard()}</Activity>);
 		await click(/Actualizar imagen/);
@@ -493,12 +495,12 @@ describe('navigation and stale responses', () => {
 		await click(/Actualizar imagen/);
 		expect(activeToast().kind).toBe('success');
 		await act(async () => {
-			old.resolve({ ok: false, error: initialFeedback.error });
+			old.resolve({ data: { ok: false, error: initialFeedback.error } });
 		});
 		expect(activeToast().kind).toBe('success');
 	});
 	it('ignores an old attempt after accepting a newer redirect reference and completing a new attempt', async () => {
-		const old = Promise.withResolvers<ProjectImageActionResult>();
+		const old = Promise.withResolvers<AdminActionResult<ProjectImageActionResult>>();
 		refresh.mockReturnValueOnce(old.promise);
 		const view = render(dashboard());
 		await click(/Actualizar imagen/);
@@ -506,7 +508,7 @@ describe('navigation and stale responses', () => {
 		await click('Reintentar imagen');
 		expect(activeToast().kind).toBe('success');
 		await act(async () => {
-			old.resolve({ ok: false, error: initialFeedback.error });
+			old.resolve({ data: { ok: false, error: initialFeedback.error } });
 		});
 		expect(activeToast().kind).toBe('success');
 		expect(screen.queryByRole('alert')).toBeNull();

@@ -1,6 +1,10 @@
-import { cleanup, fireEvent, render, screen } from '@testing-library/react';
+import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { SkillForm } from '@/components/admin/skill-form';
+
+const toasts = vi.hoisted(() => ({ error: vi.fn(), dismiss: vi.fn() }));
+vi.mock('sonner', () => ({ toast: toasts }));
 
 vi.mock('next/dynamic', () => ({
 	default:
@@ -11,6 +15,7 @@ vi.mock('next/dynamic', () => ({
 }));
 
 beforeEach(() => {
+	vi.clearAllMocks();
 	vi.stubGlobal(
 		'ResizeObserver',
 		class {
@@ -19,6 +24,58 @@ beforeEach(() => {
 			disconnect() {}
 		},
 	);
+});
+
+it('reports server SVG validation inline while keeping the chosen file', async () => {
+	const save = vi.fn(async () => ({
+		validationErrors: { customIcon: { _errors: ['Selecciona un archivo SVG (.svg).'] } },
+	}));
+	render(<SkillForm action={save} />);
+	const user = userEvent.setup();
+	await user.type(screen.getByRole('textbox', { name: 'Nombre' }), 'React');
+	await user.click(screen.getByRole('switch', { name: 'Usar icono personalizado' }));
+	const input = screen.getByLabelText<HTMLInputElement>('Archivo del icono');
+	const file = new File(['<svg/>'], 'icon.svg', { type: 'image/svg+xml' });
+	await user.upload(input, file);
+	await user.click(screen.getByRole('button', { name: 'Crear habilidad' }));
+
+	expect(await screen.findByRole('alert')).toHaveTextContent(
+		'Archivo del icono. Selecciona un archivo SVG (.svg).',
+	);
+	expect(input.files?.[0]).toBe(file);
+	expect(input).toHaveAttribute('aria-invalid', 'true');
+	expect(input).toHaveAccessibleDescription(/Solo SVG.*Selecciona un archivo SVG/);
+	expect(toasts.error).not.toHaveBeenCalled();
+});
+
+it.each([
+	'La habilidad ha cambiado. Recarga la página e inténtalo de nuevo.',
+	'La habilidad ya no existe.',
+])('shows the skill edit rejection message as a toast: %s', async (message) => {
+	const save = vi.fn(async () => ({ serverError: message }));
+	render(
+		<SkillForm
+			action={save}
+			initialValues={{
+				name: 'React',
+				type: 'frontend',
+				icon: null,
+				url: null,
+				useColor: false,
+				customColor: null,
+			}}
+		/>,
+	);
+	await userEvent.setup().click(screen.getByRole('button', { name: 'Guardar cambios' }));
+
+	await waitFor(() => {
+		expect(toasts.error).toHaveBeenCalledExactlyOnceWith(message, {
+			id: expect.any(String),
+			closeButton: true,
+			duration: Infinity,
+		});
+	});
+	expect(screen.queryByRole('alert')).toBeNull();
 });
 
 describe('SkillForm custom icon control', () => {
@@ -120,7 +177,7 @@ afterEach(() => {
 	vi.unstubAllGlobals();
 });
 
-const action = async () => ({ error: null });
+const action = async () => ({});
 
 describe('SkillForm color control', () => {
 	it('reveals the picker with its default HEX when switched on', () => {

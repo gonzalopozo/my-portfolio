@@ -1,3 +1,4 @@
+import type * as NextNavigation from 'next/navigation';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 const mocks = vi.hoisted(() => ({
@@ -14,7 +15,10 @@ vi.mock('server-only', () => ({}));
 vi.mock('@/db', () => ({ db: mocks }));
 vi.mock('@/lib/server-session', () => ({ getServerSession: mocks.getServerSession }));
 vi.mock('next/cache', () => ({ updateTag: mocks.updateTag, revalidatePath: mocks.revalidatePath }));
-vi.mock('next/navigation', () => ({ redirect: mocks.redirect }));
+vi.mock('next/navigation', async (importOriginal) => ({
+	...(await importOriginal<typeof NextNavigation>()),
+	redirect: mocks.redirect,
+}));
 
 import { createSocialLink, updateSocialLink } from '@/lib/actions/social-links';
 
@@ -38,8 +42,10 @@ beforeEach(() => {
 
 describe('social link color persistence', () => {
 	it('rejects malformed colors before any database write', async () => {
-		const result = await createSocialLink({ error: null }, socialLinkFormData('red'));
-		expect(result.error).toMatch(/color válido/);
+		const result = await createSocialLink(socialLinkFormData('red'));
+		expect(result.validationErrors).toMatchObject({
+			color: { _errors: [expect.any(String)] },
+		});
 		expect(mocks.select).not.toHaveBeenCalled();
 		expect(mocks.insert).not.toHaveBeenCalled();
 		expect(mocks.revalidatePath).not.toHaveBeenCalled();
@@ -50,9 +56,7 @@ describe('social link color persistence', () => {
 		mocks.select.mockReturnValue({ from: vi.fn().mockResolvedValue([{ maxOrder: 2 }]) });
 		mocks.insert.mockReturnValue({ values });
 
-		await expect(
-			createSocialLink({ error: null }, socialLinkFormData('#A1B2C3')),
-		).rejects.toThrow('redirect');
+		await expect(createSocialLink(socialLinkFormData('#A1B2C3'))).rejects.toThrow('redirect');
 		expect(values).toHaveBeenCalledWith(
 			expect.objectContaining({ color: '#a1b2c3', order: 3 }),
 		);
@@ -65,9 +69,9 @@ describe('social link color persistence', () => {
 		const set = vi.fn().mockReturnValue({ where });
 		mocks.update.mockReturnValue({ set });
 
-		await expect(
-			updateSocialLink(7, { error: null }, socialLinkFormData('#123ABC')),
-		).rejects.toThrow('redirect');
+		await expect(updateSocialLink(7, socialLinkFormData('#123ABC'))).rejects.toThrow(
+			'redirect',
+		);
 		expect(set).toHaveBeenCalledWith(expect.objectContaining({ color: '#123abc' }));
 		expect(where).toHaveBeenCalled();
 		expect(mocks.revalidatePath).toHaveBeenCalledWith('/');

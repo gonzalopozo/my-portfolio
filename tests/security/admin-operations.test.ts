@@ -1,5 +1,6 @@
 // @vitest-environment node
 import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { notFound, redirect } from 'next/navigation';
 
 const mocks = vi.hoisted(() => ({
 	requireAdmin: vi.fn(),
@@ -13,12 +14,18 @@ const mocks = vi.hoisted(() => ({
 	put: vi.fn(),
 	del: vi.fn(),
 	updateTag: vi.fn(),
+	getMusicSnapshot: vi.fn(),
+	reportCaughtFailure: vi.fn(),
 }));
 vi.mock('server-only', () => ({}));
 vi.mock('@/lib/admin', () => ({
 	requireAdmin: mocks.requireAdmin,
 	requireAdminPage: mocks.requireAdminPage,
 }));
+vi.mock('@/lib/observability/caught', () => ({
+	reportCaughtFailure: mocks.reportCaughtFailure,
+}));
+vi.mock('@/lib/queries/last-fm', () => ({ getMusicSnapshot: mocks.getMusicSnapshot }));
 vi.mock('@/db', () => ({
 	db: {
 		select: mocks.select,
@@ -47,7 +54,16 @@ import {
 	refreshProjectOgImage,
 } from '@/lib/actions/projects';
 import { createExperience, updateExperience, deleteExperience } from '@/lib/actions/experiences';
+import { createSkill, updateSkill, deleteSkill } from '@/lib/actions/skills';
+import {
+	createSocialLink,
+	updateSocialLink,
+	deleteSocialLink,
+	updateSocialLinkOrder,
+} from '@/lib/actions/social-links';
 import { updateSiteSettings } from '@/lib/actions/settings';
+import { refreshMusicStatus } from '@/lib/actions/music-status';
+import { unexpectedActionFailure } from '@/lib/actions/errors';
 import { getProjects, getProjectById } from '@/lib/queries/projects';
 import { getSiteSettings } from '@/lib/queries/settings';
 
@@ -58,20 +74,29 @@ beforeEach(() => {
 });
 
 describe('administrative operation boundaries', () => {
-	it('rejects every project/experience/settings mutation before database or Blob access', async () => {
-		const form = new FormData();
-		for (const operation of [
+	function mutationCalls(form: FormData) {
+		return [
 			() => createProject(form),
 			() => updateProject(1, form),
 			() => deleteProject(1),
-			() => updateProjectOrder(1, 1),
+			() => updateProjectOrder({ projectId: 1, newOrder: 1 }),
 			() => refreshProjectOgImage(1),
 			() => createExperience(form),
 			() => updateExperience(1, form),
 			() => deleteExperience(1),
+			() => createSkill(form),
+			() => updateSkill(1, form),
+			() => deleteSkill(1),
+			() => createSocialLink(form),
+			() => updateSocialLink(1, form),
+			() => deleteSocialLink(1),
+			() => updateSocialLinkOrder({ socialLinkId: 1, newOrder: 1 }),
 			() => updateSiteSettings(form),
-		])
-			await expect(operation()).rejects.toThrow('Access denied.');
+			() => refreshMusicStatus(),
+		];
+	}
+
+	function expectNoSideEffects() {
 		for (const dependency of [
 			mocks.select,
 			mocks.insert,
@@ -80,9 +105,58 @@ describe('administrative operation boundaries', () => {
 			mocks.put,
 			mocks.del,
 			mocks.updateTag,
+			mocks.getMusicSnapshot,
 		]) {
 			expect(dependency).not.toHaveBeenCalled();
 		}
+	}
+
+	it('rejects all non-admin mutations before form validation or side effects', async () => {
+		const form = new FormData();
+		const readField = vi.spyOn(form, 'get');
+		const operations = mutationCalls(form);
+		for (const operation of operations) {
+			await expect(operation()).resolves.toEqual({
+				serverError: 'No se pudo completar la operación. Inténtalo de nuevo.',
+			});
+		}
+		expect(mocks.requireAdmin).toHaveBeenCalledTimes(operations.length);
+		expect(readField).not.toHaveBeenCalled();
+		expectNoSideEffects();
+	});
+
+	it('redirects every unauthenticated mutation to login before validation and side effects', async () => {
+		mocks.requireAdmin.mockImplementation(async () => redirect('/login'));
+		const form = new FormData();
+		const readField = vi.spyOn(form, 'get');
+		for (const operation of mutationCalls(form)) {
+			await expect(operation()).rejects.toMatchObject({
+				digest: expect.stringContaining('/login'),
+			});
+		}
+		expect(readField).not.toHaveBeenCalled();
+		expect(mocks.reportCaughtFailure).not.toHaveBeenCalled();
+		expectNoSideEffects();
+	});
+
+	it('reports unexpected failures without disclosing their details', () => {
+		expect(unexpectedActionFailure(new Error('private database details'))).toEqual({
+			serverError: 'No se pudo completar la operación. Inténtalo de nuevo.',
+		});
+		expect(mocks.reportCaughtFailure).toHaveBeenCalledExactlyOnceWith(
+			'cms.action',
+			'unexpected_error',
+			expect.any(String),
+		);
+	});
+
+	it('lets Next.js handle not-found signals without reporting them as failures', async () => {
+		mocks.requireAdmin.mockImplementation(async () => notFound());
+		await expect(deleteProject(1)).rejects.toMatchObject({
+			digest: expect.stringContaining('404'),
+		});
+		expect(mocks.reportCaughtFailure).not.toHaveBeenCalled();
+		expectNoSideEffects();
 	});
 	it('rejects private query entrypoints independently of page guards', async () => {
 		for (const operation of [
@@ -97,13 +171,41 @@ describe('administrative operation boundaries', () => {
 	});
 	it('rejects invalid authorized form data before querying or writing', async () => {
 		mocks.requireAdmin.mockResolvedValue({ user: { id: 'admin' } });
-		await expect(createProject(new FormData())).rejects.toThrow('Invalid project data.');
-		await expect(createExperience(new FormData())).rejects.toThrow('Invalid experience data.');
+		expect((await createProject(new FormData())).validationErrors).toBeDefined();
+		expect((await createExperience(new FormData())).validationErrors).toBeDefined();
 		const settings = new FormData();
 		settings.set('resumeUrl', 'javascript:alert(1)');
-		await expect(updateSiteSettings(settings)).rejects.toThrow('Invalid settings data.');
+		expect((await updateSiteSettings(settings)).validationErrors).toBeDefined();
 		expect(mocks.select).not.toHaveBeenCalled();
 		expect(mocks.insert).not.toHaveBeenCalled();
 		expect(mocks.update).not.toHaveBeenCalled();
+	});
+
+	it('reports multiple validation issues and rejects invalid bound IDs before writes', async () => {
+		mocks.requireAdmin.mockResolvedValue({ user: { id: 'admin' } });
+		const experience = new FormData();
+		experience.set('role', 'Developer');
+		experience.set('company', 'Example');
+		experience.set('description', 'Experience fixture');
+		experience.set('companyLogo', 'http://example.test/logo.svg');
+		experience.set('startDate', '2025-02-01');
+		experience.set('endDate', '2025-01-01');
+
+		expect((await createExperience(experience)).validationErrors).toMatchObject({
+			companyLogo: { _errors: ['Usa una URL que empiece por https://.'] },
+			endDate: { _errors: ['Debe ser igual o posterior a la fecha de inicio.'] },
+		});
+		expect((await updateExperience(-1, experience)).validationErrors).toMatchObject({
+			endDate: { _errors: ['Debe ser igual o posterior a la fecha de inicio.'] },
+		});
+		experience.delete('companyLogo');
+		experience.set('endDate', '2025-03-01');
+		expect((await updateExperience(-1, experience)).serverError).toBe(
+			'No se pudo completar la operación. Inténtalo de nuevo.',
+		);
+		expect(mocks.select).not.toHaveBeenCalled();
+		expect(mocks.insert).not.toHaveBeenCalled();
+		expect(mocks.update).not.toHaveBeenCalled();
+		expect(mocks.updateTag).not.toHaveBeenCalled();
 	});
 });

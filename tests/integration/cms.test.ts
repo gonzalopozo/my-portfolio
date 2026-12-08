@@ -1,3 +1,4 @@
+import type * as NextNavigation from 'next/navigation';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type * as SkillIconStorage from '@/lib/skill-icons/storage';
 import type { openDatabase } from '../../db/client';
@@ -40,7 +41,8 @@ vi.mock('next/cache', () => ({
 	cacheTag: vi.fn(),
 	cacheLife: vi.fn(),
 }));
-vi.mock('next/navigation', () => ({
+vi.mock('next/navigation', async (importOriginal) => ({
+	...(await importOriginal<typeof NextNavigation>()),
 	redirect: (path: string) => {
 		throw new Error(`REDIRECT:${path}`);
 	},
@@ -146,11 +148,11 @@ describe('CMS actions against complete migrated databases', () => {
 	it('rolls back project creation and editing when a referenced skill is missing', async () => {
 		await expect(
 			projectActions.createProject(projectForm({ skillIds: ['999'] })),
-		).rejects.toThrow();
+		).resolves.toMatchObject({ serverError: expect.any(String) });
 		expect(await fixture.db.select().from(projects)).toHaveLength(1);
 		await expect(
 			projectActions.updateProject(1, projectForm({ skillIds: ['999'] })),
-		).rejects.toThrow();
+		).resolves.toMatchObject({ serverError: expect.any(String) });
 		expect((await getProjectById(1))?.title).toBe('Synthetic portfolio project');
 		expect(context.updateTag).not.toHaveBeenCalled();
 	});
@@ -159,15 +161,25 @@ describe('CMS actions against complete migrated databases', () => {
 		await fixture.db
 			.insert(projects)
 			.values({ id: 2, title: 'Second', description: 'Fixture', order: 10 });
-		expect(await projectActions.updateProjectOrder(2, 1)).toBe('Second');
+		const reordered = await projectActions.updateProjectOrder({ projectId: 2, newOrder: 1 });
+		expect(reordered.data).toBe('Second');
 		expect((await getPublicProjects()).map((row) => [row.id, row.order])).toEqual([
 			[2, 1],
 			[1, 2],
 		]);
-		expect(await projectActions.updateProjectOrder(2, 1)).toBe('');
-		await expect(projectActions.updateProjectOrder(2, 3)).rejects.toThrow();
-		await expect(projectActions.updateProjectOrder(999, 1)).rejects.toThrow();
-		await expect(projectActions.updateProjectOrder(-1, 1)).rejects.toThrow();
+		const unchanged = await projectActions.updateProjectOrder({ projectId: 2, newOrder: 1 });
+		expect(unchanged.data).toBe('');
+		await expect(
+			projectActions.updateProjectOrder({ projectId: 2, newOrder: 3 }),
+		).resolves.toMatchObject({ serverError: expect.any(String) });
+		await expect(
+			projectActions.updateProjectOrder({ projectId: 999, newOrder: 1 }),
+		).resolves.toMatchObject({ serverError: expect.any(String) });
+		const invalidOrder = await projectActions.updateProjectOrder({
+			projectId: -1,
+			newOrder: 1,
+		});
+		expect(invalidOrder.validationErrors).toBeDefined();
 	});
 	it('creates, edits and removes experiences with actual relations', async () => {
 		await expect(experienceActions.createExperience(experienceForm())).rejects.toThrow(
@@ -196,15 +208,17 @@ describe('CMS actions against complete migrated databases', () => {
 	it('rolls back experience data when association replacement fails', async () => {
 		await expect(
 			experienceActions.createExperience(experienceForm({ skillIds: ['999'] })),
-		).rejects.toThrow();
+		).resolves.toMatchObject({ serverError: expect.any(String) });
 		await expect(
 			experienceActions.updateExperience(1, experienceForm({ skillIds: ['999'] })),
-		).rejects.toThrow();
+		).resolves.toMatchObject({ serverError: expect.any(String) });
 		expect((await getExperienceById(1))?.role).toBe('Fixture Developer');
 		expect(await fixture.db.select().from(experiences)).toHaveLength(1);
-		await expect(experienceActions.updateExperience(999, experienceForm())).rejects.toThrow(
-			'not found',
-		);
+		await expect(
+			experienceActions.updateExperience(999, experienceForm()),
+		).resolves.toMatchObject({
+			serverError: expect.any(String),
+		});
 	});
 	it('writes employment history exactly once per transition and rolls it back on failure', async () => {
 		const data = form({ resumeUrl: 'https://example.test/new.pdf', statusMessage: 'Updated' });
@@ -216,7 +230,9 @@ describe('CMS actions against complete migrated databases', () => {
 			"CREATE TRIGGER reject_settings BEFORE UPDATE ON site_settings BEGIN SELECT RAISE(ABORT, 'fixture failure'); END;",
 		);
 		data.set('isEmployed', 'on');
-		await expect(updateSiteSettings(data)).rejects.toThrow();
+		await expect(updateSiteSettings(data)).resolves.toMatchObject({
+			serverError: expect.any(String),
+		});
 		expect(await fixture.db.select().from(employmentHistory)).toHaveLength(1);
 		expect((await getSiteSettings())?.isEmployed).toBe(false);
 	});
@@ -226,14 +242,12 @@ describe('CMS actions against complete migrated databases', () => {
 	});
 	it('creates, edits and deletes skills; deleting a skill clears both relation tables', async () => {
 		const data = form({ name: 'New skill', type: 'frontend', icon: 'SiReact' });
-		await expect(skillActions.createSkill({ error: null }, data)).rejects.toThrow('REDIRECT:');
+		await expect(skillActions.createSkill(data)).rejects.toThrow('REDIRECT:');
 		const row = await fixture.db.query.skills.findFirst({
 			where: eq(skills.name, 'New skill'),
 		});
 		data.set('name', 'Updated skill');
-		await expect(skillActions.updateSkill(row!.id, { error: null }, data)).rejects.toThrow(
-			'REDIRECT:',
-		);
+		await expect(skillActions.updateSkill(row!.id, data)).rejects.toThrow('REDIRECT:');
 		expect((await getSkillById(row!.id))?.name).toBe('Updated skill');
 		await skillActions.deleteSkill(1);
 		expect(await fixture.db.select().from(projectSkills)).toEqual([]);
@@ -243,17 +257,13 @@ describe('CMS actions against complete migrated databases', () => {
 	});
 	it('creates, edits, orders and deletes social links', async () => {
 		const data = form({ name: 'New link', url: 'https://example.test/new', color: '#123456' });
-		await expect(socialActions.createSocialLink({ error: null }, data)).rejects.toThrow(
-			'REDIRECT:',
-		);
+		await expect(socialActions.createSocialLink(data)).rejects.toThrow('REDIRECT:');
 		const row = await fixture.db.query.socialLinks.findFirst({
 			where: eq(socialLinks.name, 'New link'),
 		});
 		data.set('name', 'Updated link');
-		await expect(
-			socialActions.updateSocialLink(row!.id, { error: null }, data),
-		).rejects.toThrow('REDIRECT:');
-		await socialActions.updateSocialLinkOrder(row!.id, 1);
+		await expect(socialActions.updateSocialLink(row!.id, data)).rejects.toThrow('REDIRECT:');
+		await socialActions.updateSocialLinkOrder({ socialLinkId: row!.id, newOrder: 1 });
 		expect((await getPublicSocialLinks())[0].name).toBe('Updated link');
 		await socialActions.deleteSocialLink(row!.id);
 		expect(await getSocialLinkById(row!.id)).toBeUndefined();
@@ -282,13 +292,16 @@ describe('CMS actions against complete migrated databases', () => {
 			() => getSiteSettings(),
 			() => getInfoAboutMe(),
 			() => getSocialLinks(),
+		])
+			await expect(operation()).rejects.toThrow('Access denied.');
+		for (const operation of [
 			() => projectActions.createProject(projectForm()),
 			() => experienceActions.deleteExperience(1),
 			() => skillActions.deleteSkill(1),
 			() => socialActions.deleteSocialLink(1),
 			() => updateSiteSettings(new FormData()),
 		])
-			await expect(operation()).rejects.toThrow('Access denied.');
+			await expect(operation()).resolves.toMatchObject({ serverError: expect.any(String) });
 		expect(await fixture.db.select().from(projects)).toHaveLength(1);
 		expect(await fixture.db.select().from(siteSettings)).toHaveLength(1);
 		expect(context.updateTag).not.toHaveBeenCalled();

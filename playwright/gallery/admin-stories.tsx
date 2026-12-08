@@ -33,7 +33,9 @@ export function SortableTableStory() {
 	const [saved, setSaved] = useState('');
 	const { items, handleDragEnd, isSaving } = useSortableTableOrder({
 		items: sortableRows,
-		updateOrder: async (id) => sortableRows.find((row) => row.id === id)?.label ?? '',
+		updateOrder: async (id) => ({
+			data: sortableRows.find((row) => row.id === id)?.label ?? '',
+		}),
 		onSuccess: (label, order) => setSaved(`${label} moved to position ${order}`),
 	});
 

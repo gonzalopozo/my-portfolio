@@ -9,6 +9,7 @@ import { refreshMusicStatus } from '@/lib/actions/music-status';
 import { requireAdmin } from '@/lib/admin';
 import { getMusicSnapshot } from '@/lib/queries/last-fm';
 import { updateTag, revalidatePath } from 'next/cache';
+import { redirect } from 'next/navigation';
 import type { MusicSnapshot } from '@/lib/music-status';
 
 const snapshot: MusicSnapshot = {
@@ -31,9 +32,10 @@ afterEach(() => {
 
 describe('refresh music status', () => {
 	it('propagates authorization rejection before cache invalidation or external requests', async () => {
-		const rejection = new Error('Access denied.');
-		vi.mocked(requireAdmin).mockRejectedValue(rejection);
-		await expect(refreshMusicStatus()).rejects.toBe(rejection);
+		vi.mocked(requireAdmin).mockImplementation(async () => redirect('/login'));
+		await expect(refreshMusicStatus()).rejects.toMatchObject({
+			digest: expect.stringContaining('/login'),
+		});
 		expect(updateTag).not.toHaveBeenCalled();
 		expect(getMusicSnapshot).not.toHaveBeenCalled();
 		expect(revalidatePath).not.toHaveBeenCalled();
@@ -42,8 +44,7 @@ describe('refresh music status', () => {
 
 	it('expires the shared tag before reloading and refreshing the music status page', async () => {
 		await expect(refreshMusicStatus()).resolves.toMatchObject({
-			error: null,
-			message: 'Estado actualizado.',
+			data: { message: 'Estado actualizado.' },
 		});
 		expect(updateTag).toHaveBeenCalledWith('track');
 		expect(getMusicSnapshot).toHaveBeenCalledOnce();
@@ -61,8 +62,7 @@ describe('refresh music status', () => {
 	it('reports remaining integration incidents after a completed retry', async () => {
 		vi.mocked(getMusicSnapshot).mockResolvedValue({ ...snapshot, status: 'unavailable' });
 		const result = await refreshMusicStatus();
-		expect(result.error).toBeNull();
-		expect(result.message).toContain('Hay incidencias');
+		expect(result.data?.message).toContain('Hay incidencias');
 		expect(revalidatePath).toHaveBeenCalledWith('/dashboard/music-status');
 	});
 
@@ -71,8 +71,8 @@ describe('refresh music status', () => {
 			throw new Error('secret cache detail');
 		});
 		const result = await refreshMusicStatus();
-		expect(result.error).toBe('No se pudo actualizar el estado. Vuelve a intentarlo.');
-		expect(result.message).toBeNull();
+		expect(result.serverError).toBe('No se pudo actualizar el estado. Vuelve a intentarlo.');
+		expect(result.data).toBeUndefined();
 		expect(getMusicSnapshot).not.toHaveBeenCalled();
 		expect(console.error).toHaveBeenCalledOnce();
 		expect(JSON.stringify(vi.mocked(console.error).mock.calls)).not.toContain(

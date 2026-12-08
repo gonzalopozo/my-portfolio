@@ -1,3 +1,5 @@
+import { AdminActionForm } from '@/components/admin/admin-action-form';
+import { PROJECT_FIELDS } from '@/components/admin/admin-form-fields';
 import { requireAdminPage } from '@/lib/admin';
 import { SkillsMultiSelect } from '@/components/skills-multi-select';
 import { Button } from '@/components/ui/button';
@@ -38,7 +40,22 @@ export default async function NewProjectDashboardPage() {
 					<CardDescription>Completa los datos del nuevo proyecto</CardDescription>
 				</CardHeader>
 				<CardContent>
-					<form action={createProject} className="space-y-6">
+					<AdminActionForm
+						action={createProject}
+						buttons={
+							<div className="flex items-center gap-3 pt-4">
+								<Button type="submit" className="gap-2">
+									<Plus className="size-4" />
+									Crear proyecto
+								</Button>
+								<Button type="button" variant="outline" asChild>
+									<Link href="/dashboard/projects">Cancelar</Link>
+								</Button>
+							</div>
+						}
+						fieldLabels={PROJECT_FIELDS}
+						fieldsetClassName="flex min-w-0 flex-col gap-6"
+					>
 						{/* Title Field */}
 						<div className="space-y-2">
 							<Label htmlFor="title">Título</Label>
@@ -112,18 +129,7 @@ export default async function NewProjectDashboardPage() {
 								<option value="archived">Archivado</option>
 							</select>
 						</div>
-
-						{/* Actions */}
-						<div className="flex items-center gap-3 pt-4">
-							<Button type="submit" className="gap-2">
-								<Plus className="size-4" />
-								Crear proyecto
-							</Button>
-							<Button type="button" variant="outline" asChild>
-								<Link href="/dashboard/projects">Cancelar</Link>
-							</Button>
-						</div>
-					</form>
+					</AdminActionForm>
 				</CardContent>
 			</Card>
 		</div>

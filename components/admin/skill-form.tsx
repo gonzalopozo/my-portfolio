@@ -1,6 +1,6 @@
 'use client';
 
-import { useActionState, useState, type ReactNode } from 'react';
+import { useState, type ReactNode } from 'react';
 import dynamic from 'next/dynamic';
 import Link from 'next/link';
 import { Plus, Save } from 'lucide-react';
@@ -10,7 +10,7 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Switch } from '@/components/ui/switch';
-import type { SkillActionState } from '@/lib/actions/skills';
+import { AdminActionForm, type AdminFormAction } from '@/components/admin/admin-action-form';
 import { DEFAULT_SKILL_COLOR } from '@/lib/schemas/skills';
 import { getSkillIconFileError, SKILL_ICON_ACCEPT } from '@/lib/schemas/skill-icon';
 import type { SkillType } from '@/lib/types';
@@ -20,8 +20,19 @@ const IconPicker = dynamic(
 	{ loading: () => <IconPickerSkeleton /> },
 );
 
+const SKILL_FIELDS = {
+	name: 'Nombre',
+	type: 'Categoría',
+	useCustomIcon: 'Icono personalizado',
+	icon: 'Icono',
+	customIcon: 'Archivo del icono',
+	url: 'URL',
+	useColor: 'Usar color personalizado',
+	customColor: 'Color del icono',
+};
+
 interface SkillFormProps {
-	action: (state: SkillActionState, formData: FormData) => Promise<SkillActionState>;
+	action: AdminFormAction;
 	customIconPreview?: ReactNode;
 	initialValues?: {
 		name: string;
@@ -85,7 +96,6 @@ function CustomIconUpload({ disabled, savedIconUrl, preview, onError }: CustomIc
 }
 
 export function SkillForm({ action, initialValues, customIconPreview }: SkillFormProps) {
-	const [state, formAction, pending] = useActionState(action, { error: null });
 	const [useColor, setUseColor] = useState(initialValues?.useColor ?? false);
 	const [useCustomIcon, setUseCustomIcon] = useState(Boolean(initialValues?.customIconUrl));
 	const [fileError, setFileError] = useState<string | null>(null);
@@ -98,7 +108,26 @@ export function SkillForm({ action, initialValues, customIconPreview }: SkillFor
 	const editing = Boolean(initialValues);
 
 	return (
-		<form action={formAction} className="flex flex-col gap-6">
+		<AdminActionForm
+			action={action}
+			buttons={
+				<div className="flex items-center gap-3 pt-4">
+					<Button type="submit" disabled={useCustomIcon && Boolean(fileError)}>
+						{editing ? (
+							<Save data-icon="inline-start" />
+						) : (
+							<Plus data-icon="inline-start" />
+						)}
+						{editing ? 'Guardar cambios' : 'Crear habilidad'}
+					</Button>
+					<Button type="button" variant="outline" asChild>
+						<Link href="/dashboard/skills">Cancelar</Link>
+					</Button>
+				</div>
+			}
+			fieldLabels={SKILL_FIELDS}
+			fieldsetClassName="flex min-w-0 flex-col gap-6"
+		>
 			<div className="flex flex-col gap-2">
 				<Label htmlFor="name">Nombre</Label>
 				<Input
@@ -145,7 +174,6 @@ export function SkillForm({ action, initialValues, customIconPreview }: SkillFor
 					checked={useCustomIcon}
 					onCheckedChange={setUseCustomIcon}
 					aria-describedby="customIconDescription"
-					disabled={pending}
 				/>
 			</div>
 
@@ -158,7 +186,7 @@ export function SkillForm({ action, initialValues, customIconPreview }: SkillFor
 
 			<div hidden={!useCustomIcon}>
 				<CustomIconUpload
-					disabled={!useCustomIcon || pending}
+					disabled={!useCustomIcon}
 					savedIconUrl={initialValues?.customIconUrl}
 					preview={customIconPreview}
 					onError={setFileError}
@@ -206,26 +234,6 @@ export function SkillForm({ action, initialValues, customIconPreview }: SkillFor
 					/>
 				</div>
 			) : null}
-
-			{state.error ? (
-				<p role="alert" className="text-sm text-destructive">
-					{state.error}
-				</p>
-			) : null}
-
-			<div className="flex items-center gap-3 pt-4">
-				<Button type="submit" disabled={pending || (useCustomIcon && Boolean(fileError))}>
-					{editing ? (
-						<Save data-icon="inline-start" />
-					) : (
-						<Plus data-icon="inline-start" />
-					)}
-					{editing ? 'Guardar cambios' : 'Crear habilidad'}
-				</Button>
-				<Button type="button" variant="outline" asChild>
-					<Link href="/dashboard/skills">Cancelar</Link>
-				</Button>
-			</div>
-		</form>
+		</AdminActionForm>
 	);
 }

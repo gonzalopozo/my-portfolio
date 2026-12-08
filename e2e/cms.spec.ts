@@ -221,6 +221,134 @@ test('invalid login has accessible feedback and restores the submit button', asy
 	await expect(page.getByRole('button', { name: 'Login!' })).toBeEnabled();
 });
 
+test('experience validation keeps edits and lists both corrections inline', async ({
+	page,
+}, testInfo) => {
+	await login(page);
+	const role = `Experience validation ${getTestNamespace(testInfo)}`;
+	try {
+		await page.goto('/dashboard/experiences/new');
+		const roleField = page.getByLabel('Puesto / Cargo');
+		const logo = page.getByLabel('Logo de la empresa', { exact: true });
+		const endDate = page.getByLabel('Fecha de fin');
+		const submit = page.getByRole('button', { name: 'Crear experiencia', exact: true });
+		await roleField.fill(role);
+		await page.getByLabel('Empresa', { exact: true }).fill('Browser Company');
+		await page.getByLabel('Descripción', { exact: true }).fill('Experience validation fixture');
+		await page.getByLabel('Fecha de inicio').fill('2025-02-01');
+		await endDate.fill('2025-01-01');
+		await logo.fill('http://example.test/logo.svg');
+		await submit.click();
+
+		const form = page.locator('form').filter({ has: submit });
+		const alert = form.getByRole('alert');
+		await expect(alert).toHaveCount(1);
+		await expect(alert).toBeVisible();
+		await expect(alert).toContainText(
+			'Logo de la empresa. Usa una URL que empiece por https://.',
+		);
+		await expect(alert).toContainText(
+			'Fecha de fin. Debe ser igual o posterior a la fecha de inicio.',
+		);
+		await expect(page).toHaveURL(/\/dashboard\/experiences\/new$/);
+		await expect(roleField).toHaveValue(role);
+		await expect(logo).toHaveValue('http://example.test/logo.svg');
+		await expect(endDate).toHaveValue('2025-01-01');
+		await expect(logo).toHaveAttribute('aria-invalid', 'true');
+		await expect(endDate).toHaveAttribute('aria-invalid', 'true');
+		await expect(logo).toHaveAccessibleDescription(/Usa una URL que empiece por https/);
+		await expect(endDate).toHaveAccessibleDescription(/Debe ser igual o posterior/);
+		await expect(page.locator('[data-sonner-toast]')).toHaveCount(0);
+
+		await logo.clear();
+		await endDate.fill('2025-03-01');
+		await submit.click();
+		await expect(page).toHaveURL(/\/dashboard\/experiences$/);
+		await expect(page.getByRole('row').filter({ hasText: role })).toBeVisible();
+		await expect(alert).toHaveCount(0);
+	} finally {
+		await deleteOwnedRows(page, 'experiences', [role]);
+	}
+});
+
+test('valid experience forms and table deletes show safe operation failure toasts', async ({
+	page,
+}, testInfo) => {
+	await login(page);
+	const role = `Experience failure ${getTestNamespace(testInfo)}`;
+	const message = 'No se pudo completar la operación. Inténtalo de nuevo.';
+	try {
+		await page.goto('/dashboard/experiences/new');
+		const roleField = page.getByLabel('Puesto / Cargo');
+		const submit = page.getByRole('button', { name: 'Crear experiencia', exact: true });
+		await roleField.fill(role);
+		await page.getByLabel('Empresa', { exact: true }).fill('Browser Company');
+		await page.getByLabel('Descripción', { exact: true }).fill('Experience failure fixture');
+		await writeFixtureScenario(
+			'query.json',
+			JSON.stringify({ operation: 'cms.experiences.mutate', fail: true }),
+		);
+		await submit.click();
+
+		const toast = page.locator('[data-sonner-toast]');
+		await expect(toast).toHaveCount(1);
+		await expect(toast).toHaveText(message);
+		await expect(page.locator('form').filter({ has: submit }).getByRole('alert')).toHaveCount(
+			0,
+		);
+		await expect(roleField).toHaveValue(role);
+		await expect(page).toHaveURL(/\/dashboard\/experiences\/new$/);
+
+		await writeFixtureScenario('query.json', '{}');
+		await submit.click();
+		await expect(page).toHaveURL(/\/dashboard\/experiences$/);
+		const row = page.getByRole('row').filter({ hasText: role });
+		await expect(row).toBeVisible();
+		await writeFixtureScenario(
+			'query.json',
+			JSON.stringify({ operation: 'cms.experiences.delete', fail: true }),
+		);
+		await row.getByRole('button', { name: 'Eliminar', exact: true }).click();
+		await expect(toast.filter({ hasText: 'No se pudo eliminar el registro' })).toContainText(
+			message,
+		);
+		await expect(row).toBeVisible();
+	} finally {
+		await writeFixtureScenario('query.json', '{}');
+		await deleteOwnedRows(page, 'experiences', [role]);
+	}
+});
+
+test('a skill deleted while its edit form is open shows a missing-record toast', async ({
+	page,
+}, testInfo) => {
+	await login(page);
+	const name = `Missing skill ${getTestNamespace(testInfo)}`;
+	const listPage = await page.context().newPage();
+	try {
+		await page.goto('/dashboard/skills/new');
+		await page.getByLabel('Nombre', { exact: true }).fill(name);
+		await page.getByRole('button', { name: 'Crear habilidad', exact: true }).click();
+		await expect(page).toHaveURL(/\/dashboard\/skills$/);
+		const row = page.getByRole('row').filter({ hasText: name });
+		await row.getByRole('link', { name: 'Editar', exact: true }).click();
+		const save = page.getByRole('button', { name: 'Guardar cambios', exact: true });
+		await expect(save).toBeEnabled();
+		await deleteOwnedRows(listPage, 'skills', [name]);
+		await save.click();
+
+		await expect(page.locator('[data-sonner-toast]')).toHaveText('La habilidad ya no existe.');
+		await expect(page.getByLabel('Nombre', { exact: true })).toHaveValue(name);
+		await expect(page).toHaveURL(/\/dashboard\/skills\/\d+\/edit$/);
+	} finally {
+		try {
+			await deleteOwnedRows(listPage, 'skills', [name]);
+		} finally {
+			await listPage.close();
+		}
+	}
+});
+
 for (const entity of [
 	{
 		path: 'projects',
@@ -263,8 +391,15 @@ for (const entity of [
 			const name = `${entity.name} ${testInfo.project.name} ${getTestNamespace(testInfo)}`;
 			try {
 				await page.goto(`/dashboard/${entity.path}/new`);
-				await page.getByRole('button', { name: entity.create, exact: true }).click();
+				const submit = page.getByRole('button', { name: entity.create, exact: true });
+				await expect(submit).toBeEnabled();
+				await submit.click();
 				await expect(page.getByLabel(entity.field, { exact: true })).toBeFocused();
+				const form = page.locator('form').filter({ has: submit });
+				await expect(form.getByRole('alert')).toContainText(
+					`${entity.field}. Completa este campo.`,
+				);
+				await expect(page.locator('[data-sonner-toast]')).toHaveCount(0);
 				await page.getByLabel(entity.field, { exact: true }).fill(name);
 				for (const [label, value] of Object.entries(entity.fields))
 					await page.getByLabel(label, { exact: true }).fill(value);
@@ -400,6 +535,8 @@ test(
 			});
 			await page.getByRole('button', { name: 'Crear habilidad', exact: true }).click();
 			await expect(page.getByRole('alert').filter({ hasText: /SVG/ })).toBeVisible();
+			await expect(page.locator('[data-sonner-toast]')).toHaveCount(0);
+			await expect(page.getByLabel('Nombre', { exact: true })).toHaveValue(name);
 			expect((await readdir(directory)).sort()).toEqual(existing);
 			await page.getByLabel('Nombre', { exact: true }).fill(name);
 			await page.getByLabel('Archivo del icono').setInputFiles({
