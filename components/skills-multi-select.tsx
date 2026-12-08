@@ -69,6 +69,7 @@ export function SkillsMultiSelect({
 				<PopoverTrigger asChild>
 					<div
 						role="combobox"
+						data-action-field={name}
 						aria-expanded={open}
 						aria-haspopup="listbox"
 						aria-controls="skills-select-options"

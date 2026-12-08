@@ -7,7 +7,6 @@ const mocks = vi.hoisted(() => ({
 	getServerSession: vi.fn(),
 	updateTag: vi.fn(),
 	revalidatePath: vi.fn(),
-	redirect: vi.fn(),
 }));
 
 vi.mock('server-only', () => ({}));
@@ -18,7 +17,6 @@ vi.mock('next/cache', () => ({
 	cacheLife: vi.fn(),
 	cacheTag: vi.fn(),
 }));
-vi.mock('next/navigation', () => ({ redirect: mocks.redirect }));
 vi.mock('@/db', async () => {
 	const { createClient } = await import('@libsql/client');
 	const { drizzle } = await import('drizzle-orm/libsql');
@@ -73,9 +71,6 @@ beforeEach(async () => {
 	vi.clearAllMocks();
 	vi.stubEnv('ADMIN_USER_IDS', 'admin');
 	mocks.getServerSession.mockResolvedValue({ user: { id: 'admin' } });
-	mocks.redirect.mockImplementation(() => {
-		throw new Error('redirect');
-	});
 	await db.run(sql.raw('DROP TRIGGER IF EXISTS reject_order'));
 	await db.delete(socialLinks);
 	await db.insert(socialLinks).values(
@@ -104,7 +99,8 @@ describe('social link order persistence', () => {
 	])(
 		'moves link $id to position $position and refreshes both views',
 		async ({ id, position, name, expectedIds }) => {
-			expect(await updateSocialLinkOrder(id, position)).toBe(name);
+			const result = await updateSocialLinkOrder({ socialLinkId: id, newOrder: position });
+			expect(result.data).toBe(name);
 			expect(await readPositions()).toEqual(
 				expectedIds.map((id, index) => ({ id, order: index + 1 })),
 			);
@@ -117,7 +113,7 @@ describe('social link order persistence', () => {
 
 	it('closes gaps left by deleting a link', async () => {
 		await db.delete(socialLinks).where(eq(socialLinks.id, 30));
-		await updateSocialLinkOrder(40, 1);
+		await updateSocialLinkOrder({ socialLinkId: 40, newOrder: 1 });
 
 		expect(await readPositions()).toEqual([
 			{ id: 40, order: 1 },
@@ -130,7 +126,7 @@ describe('social link order persistence', () => {
 		await db.update(socialLinks).set({ order: 0 });
 		expect((await getSocialLinks()).map((link) => link.id)).toEqual([10, 20, 30, 40]);
 		expect((await getPublicSocialLinks()).map((link) => link.id)).toEqual([10, 20, 30, 40]);
-		await updateSocialLinkOrder(30, 1);
+		await updateSocialLinkOrder({ socialLinkId: 30, newOrder: 1 });
 
 		expect(await readPositions()).toEqual([
 			{ id: 30, order: 1 },
@@ -142,7 +138,7 @@ describe('social link order persistence', () => {
 
 	it('leaves records and cache tags untouched for an unchanged position', async () => {
 		const before = await getSocialLinks();
-		expect(await updateSocialLinkOrder(30, 2)).toBe('');
+		expect((await updateSocialLinkOrder({ socialLinkId: 30, newOrder: 2 })).data).toBe('');
 		expect(await getSocialLinks()).toEqual(before);
 		expect(mocks.updateTag).not.toHaveBeenCalled();
 		expect(mocks.revalidatePath).not.toHaveBeenCalled();
@@ -152,8 +148,9 @@ describe('social link order persistence', () => {
 		mocks.getServerSession.mockResolvedValue(null);
 		const transaction = vi.spyOn(db, 'transaction');
 
-		await expect(updateSocialLinkOrder(10, 2)).rejects.toThrow('redirect');
-		expect(mocks.redirect).toHaveBeenCalledWith('/login');
+		await expect(
+			updateSocialLinkOrder({ socialLinkId: 10, newOrder: 2 }),
+		).rejects.toMatchObject({ digest: expect.stringContaining('/login') });
 		expect(transaction).not.toHaveBeenCalled();
 	});
 
@@ -172,7 +169,8 @@ describe('social link order persistence', () => {
 		[10, Number.MAX_SAFE_INTEGER + 1],
 	])('rejects invalid move (%s, %s) before starting a transaction', async (id, position) => {
 		const transaction = vi.spyOn(db, 'transaction');
-		await expect(updateSocialLinkOrder(id, position)).rejects.toThrow('enteros positivos');
+		const result = await updateSocialLinkOrder({ socialLinkId: id, newOrder: position });
+		expect(result.validationErrors).toBeDefined();
 		expect(transaction).not.toHaveBeenCalled();
 		expect(mocks.updateTag).not.toHaveBeenCalled();
 	});
@@ -184,7 +182,8 @@ describe('social link order persistence', () => {
 		'rejects move ($id, $position) without changing positions',
 		async ({ id, position, error }) => {
 			const before = await readPositions();
-			await expect(updateSocialLinkOrder(id, position)).rejects.toThrow(error);
+			const result = await updateSocialLinkOrder({ socialLinkId: id, newOrder: position });
+			expect(result.serverError).toContain(error);
 			expect(await readPositions()).toEqual(before);
 			expect(mocks.updateTag).not.toHaveBeenCalled();
 			expect(mocks.revalidatePath).not.toHaveBeenCalled();
@@ -203,7 +202,8 @@ describe('social link order persistence', () => {
 		);
 		const before = await getSocialLinks();
 
-		await expect(updateSocialLinkOrder(10, 4)).rejects.toThrow();
+		const result = await updateSocialLinkOrder({ socialLinkId: 10, newOrder: 4 });
+		expect(result.serverError).toBeDefined();
 		expect(await getSocialLinks()).toEqual(before);
 		expect(mocks.updateTag).not.toHaveBeenCalled();
 		expect(mocks.revalidatePath).not.toHaveBeenCalled();
@@ -211,7 +211,7 @@ describe('social link order persistence', () => {
 
 	it('preserves link details when positions change', async () => {
 		const before = await getSocialLinks();
-		await updateSocialLinkOrder(10, 4);
+		await updateSocialLinkOrder({ socialLinkId: 10, newOrder: 4 });
 		const after = await getSocialLinks();
 		for (const original of before) {
 			expect(after.find((link) => link.id === original.id)).toMatchObject({

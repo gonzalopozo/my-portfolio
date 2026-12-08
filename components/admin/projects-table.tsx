@@ -57,7 +57,7 @@ export function ProjectsTable({
 		isSaving,
 	} = useSortableTableOrder({
 		items: serverProjects,
-		updateOrder: updateProjectOrder,
+		updateOrder: (projectId, newOrder) => updateProjectOrder({ projectId, newOrder }),
 		onSuccess: (name, newOrder) => {
 			toast.success(`Proyecto "${name}" actualizado a la posición ${newOrder}`);
 		},

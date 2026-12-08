@@ -12,7 +12,6 @@ const mocks = vi.hoisted(() => ({
 	deleteSkillIcon: vi.fn(),
 	updateTag: vi.fn(),
 	revalidatePath: vi.fn(),
-	redirect: vi.fn(),
 }));
 
 vi.mock('@/db', () => ({ db: mocks }));
@@ -24,7 +23,6 @@ vi.mock('@/lib/skill-icons/storage', async (importOriginal) => ({
 }));
 vi.mock('server-only', () => ({}));
 vi.mock('next/cache', () => ({ updateTag: mocks.updateTag, revalidatePath: mocks.revalidatePath }));
-vi.mock('next/navigation', () => ({ redirect: mocks.redirect }));
 
 import { createSkill, updateSkill, deleteSkill } from '@/lib/actions/skills';
 import { PUBLIC_EXPERIENCES_CACHE_TAG, PUBLIC_PROJECTS_CACHE_TAG } from '@/lib/cache-tags';
@@ -48,15 +46,14 @@ beforeEach(() => {
 		from: () => ({ where: async () => [{ customIconUrl: null }] }),
 	});
 	mocks.deleteSkillIcon.mockResolvedValue(undefined);
-	mocks.redirect.mockImplementation(() => {
-		throw new Error('redirect');
-	});
 });
 
 describe('skill color persistence', () => {
 	it('rejects an enabled color without a valid HEX before writing', async () => {
-		const result = await createSkill({ error: null }, skillFormData(true, 'red'));
-		expect(result.error).toMatch(/color/);
+		const result = await createSkill(skillFormData(true, 'red'));
+		expect(result.validationErrors).toMatchObject({
+			customColor: { _errors: [expect.any(String)] },
+		});
 		expect(mocks.insert).not.toHaveBeenCalled();
 	});
 
@@ -64,9 +61,7 @@ describe('skill color persistence', () => {
 		const values = vi.fn().mockResolvedValue(undefined);
 		mocks.insert.mockReturnValue({ values });
 
-		await expect(createSkill({ error: null }, skillFormData(true, '#A1B2C3'))).rejects.toThrow(
-			'redirect',
-		);
+		await expect(createSkill(skillFormData(true, '#A1B2C3'))).rejects.toThrow('NEXT_REDIRECT');
 		expect(values).toHaveBeenCalledWith(
 			expect.objectContaining({ useColor: true, customColor: '#a1b2c3' }),
 		);
@@ -80,9 +75,7 @@ describe('skill color persistence', () => {
 		const set = vi.fn().mockReturnValue({ where });
 		mocks.update.mockReturnValue({ set });
 
-		await expect(updateSkill(7, { error: null }, skillFormData(false))).rejects.toThrow(
-			'redirect',
-		);
+		await expect(updateSkill(7, skillFormData(false))).rejects.toThrow('NEXT_REDIRECT');
 		expect(set).toHaveBeenCalledWith(
 			expect.objectContaining({ useColor: false, customColor: undefined }),
 		);
@@ -123,11 +116,11 @@ describe('custom skill icon lifecycle', () => {
 			mocks.getServerSession.mockResolvedValue(null);
 			const promise =
 				operation === 'create'
-					? createSkill({ error: null }, customForm())
+					? createSkill(customForm())
 					: operation === 'update'
-						? updateSkill(7, { error: null }, customForm())
+						? updateSkill(7, customForm())
 						: deleteSkill(7);
-			await expect(promise).rejects.toThrow('redirect');
+			await expect(promise).rejects.toThrow('NEXT_REDIRECT');
 			expect(mocks.uploadSkillIcon).not.toHaveBeenCalled();
 			expect(mocks.select).not.toHaveBeenCalled();
 			expect(mocks.delete).not.toHaveBeenCalled();
@@ -137,8 +130,8 @@ describe('custom skill icon lifecycle', () => {
 	it('requires an upload for a new custom icon and ignores client-provided URLs', async () => {
 		const data = customForm(false);
 		data.set('customIconUrl', oldIconUrl);
-		expect(await createSkill({ error: null }, data)).toMatchObject({
-			error: expect.stringContaining('Selecciona'),
+		expect(await createSkill(data)).toMatchObject({
+			validationErrors: { customIcon: { _errors: [expect.stringContaining('Selecciona')] } },
 		});
 		expect(mocks.insert).not.toHaveBeenCalled();
 	});
@@ -150,7 +143,9 @@ describe('custom skill icon lifecycle', () => {
 		const data = customForm(false);
 		data.set('customIcon', file);
 
-		expect((await updateSkill(7, { error: null }, data)).error).toEqual(expect.any(String));
+		expect((await updateSkill(7, data)).validationErrors).toMatchObject({
+			customIcon: { _errors: [expect.any(String)] },
+		});
 		expect(mocks.select).not.toHaveBeenCalled();
 		expect(mocks.uploadSkillIcon).not.toHaveBeenCalled();
 	});
@@ -159,7 +154,7 @@ describe('custom skill icon lifecycle', () => {
 		mocks.uploadSkillIcon.mockResolvedValue(newIconUrl);
 		const values = vi.fn().mockResolvedValue(undefined);
 		mocks.insert.mockReturnValue({ values });
-		await expect(createSkill({ error: null }, customForm())).rejects.toThrow('redirect');
+		await expect(createSkill(customForm())).rejects.toThrow('NEXT_REDIRECT');
 		expect(values).toHaveBeenCalledWith(
 			expect.objectContaining({ customIconUrl: newIconUrl, icon: 'SiReact|si' }),
 		);
@@ -169,7 +164,7 @@ describe('custom skill icon lifecycle', () => {
 
 	it('stops a failed upload before inserting the skill', async () => {
 		mocks.uploadSkillIcon.mockRejectedValue(new Error('Blob unavailable'));
-		expect((await createSkill({ error: null }, customForm())).error).toContain('No se pudo');
+		expect((await createSkill(customForm())).serverError).toContain('No se pudo');
 		expect(mocks.insert).not.toHaveBeenCalled();
 	});
 
@@ -180,7 +175,7 @@ describe('custom skill icon lifecycle', () => {
 				throw new Error('Database unavailable');
 			},
 		});
-		expect((await createSkill({ error: null }, customForm())).error).toContain('No se pudo');
+		expect((await createSkill(customForm())).serverError).toContain('No se pudo');
 		expect(mocks.deleteSkillIcon).toHaveBeenCalledWith(newIconUrl);
 		expect(mocks.updateTag).not.toHaveBeenCalled();
 	});
@@ -193,7 +188,7 @@ describe('custom skill icon lifecycle', () => {
 			const data = customForm(false);
 			data.set('customIcon', new File([], filename));
 			data.set('customIconUrl', newIconUrl);
-			await expect(updateSkill(7, { error: null }, data)).rejects.toThrow('redirect');
+			await expect(updateSkill(7, data)).rejects.toThrow('NEXT_REDIRECT');
 			expect(set).toHaveBeenCalledWith(
 				expect.objectContaining({ customIconUrl: oldIconUrl }),
 			);
@@ -206,7 +201,7 @@ describe('custom skill icon lifecycle', () => {
 		existingIcon();
 		mocks.uploadSkillIcon.mockResolvedValue(newIconUrl);
 		const { set, returning } = mockUpdate();
-		await expect(updateSkill(7, { error: null }, customForm())).rejects.toThrow('redirect');
+		await expect(updateSkill(7, customForm())).rejects.toThrow('NEXT_REDIRECT');
 		expect(set).toHaveBeenCalledWith(expect.objectContaining({ customIconUrl: newIconUrl }));
 		expect(mocks.deleteSkillIcon).toHaveBeenCalledWith(oldIconUrl);
 		expect(returning.mock.invocationCallOrder[0]).toBeLessThan(
@@ -217,9 +212,7 @@ describe('custom skill icon lifecycle', () => {
 	it('deletes the stored icon when custom mode is disabled', async () => {
 		existingIcon();
 		const { set } = mockUpdate();
-		await expect(updateSkill(7, { error: null }, skillFormData(false))).rejects.toThrow(
-			'redirect',
-		);
+		await expect(updateSkill(7, skillFormData(false))).rejects.toThrow('NEXT_REDIRECT');
 		expect(set).toHaveBeenCalledWith(
 			expect.objectContaining({ customIconUrl: null, icon: 'SiReact|si' }),
 		);
@@ -231,7 +224,7 @@ describe('custom skill icon lifecycle', () => {
 		mocks.uploadSkillIcon.mockResolvedValue(newIconUrl);
 		const { returning } = mockUpdate();
 		returning.mockRejectedValue(new Error('Database unavailable'));
-		expect((await updateSkill(7, { error: null }, customForm())).error).toContain('No se pudo');
+		expect((await updateSkill(7, customForm())).serverError).toContain('No se pudo');
 		expect(mocks.deleteSkillIcon).toHaveBeenCalledWith(newIconUrl);
 		expect(mocks.deleteSkillIcon).not.toHaveBeenCalledWith(oldIconUrl);
 	});
@@ -240,16 +233,14 @@ describe('custom skill icon lifecycle', () => {
 		existingIcon();
 		mocks.uploadSkillIcon.mockResolvedValue(newIconUrl);
 		mockUpdate([]);
-		expect((await updateSkill(7, { error: null }, customForm())).error).toContain('Recarga');
+		expect((await updateSkill(7, customForm())).serverError).toContain('Recarga');
 		expect(mocks.deleteSkillIcon).toHaveBeenCalledWith(newIconUrl);
 		expect(mocks.deleteSkillIcon).not.toHaveBeenCalledWith(oldIconUrl);
 	});
 
 	it('rejects a missing skill before uploading', async () => {
 		mocks.select.mockReturnValue({ from: () => ({ where: async () => [] }) });
-		expect((await updateSkill(7, { error: null }, customForm())).error).toContain(
-			'ya no existe',
-		);
+		expect((await updateSkill(7, customForm())).serverError).toContain('ya no existe');
 		expect(mocks.uploadSkillIcon).not.toHaveBeenCalled();
 	});
 

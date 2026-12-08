@@ -45,7 +45,17 @@ export default async function SettingsDashboardPage() {
 			</div>
 
 			{/* Form */}
-			<SettingsForm action={updateSiteSettings}>
+			<SettingsForm
+				action={updateSiteSettings}
+				buttons={
+					<div className="flex items-center gap-3 pt-4">
+						<Button type="submit" className="gap-2">
+							<Save className="size-4" />
+							Guardar configuración
+						</Button>
+					</div>
+				}
+			>
 				{/* Employment Status Card */}
 				<Card>
 					<CardHeader>
@@ -123,14 +133,6 @@ export default async function SettingsDashboardPage() {
 						</div>
 					</CardContent>
 				</Card>
-
-				{/* Actions */}
-				<div className="flex items-center gap-3 pt-4">
-					<Button type="submit" className="gap-2">
-						<Save className="size-4" />
-						Guardar configuración
-					</Button>
-				</div>
 			</SettingsForm>
 		</div>
 	);

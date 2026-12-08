@@ -1,37 +1,33 @@
 'use client';
 
-import { useActionState, type ReactNode } from 'react';
-import { useHydrated } from '@/lib/use-hydrated';
+import type { ReactNode } from 'react';
+import { AdminActionForm, type AdminFormAction } from '@/components/admin/admin-action-form';
+
+const SETTINGS_FIELDS = {
+	isEmployed: 'Actualmente empleado',
+	resumeUrl: 'URL del currículum',
+	statusMessage: 'Mensaje de estado',
+};
 
 interface SettingsFormProps {
-	action: (formData: FormData) => Promise<void>;
+	action: AdminFormAction;
 	children: ReactNode;
+	buttons: ReactNode;
 }
 
-export function SettingsForm({ action, children }: SettingsFormProps) {
-	const hydrated = useHydrated();
-	const [saved, formAction, pending] = useActionState(async (_saved: boolean, data: FormData) => {
-		await action(data);
-		return true;
-	}, false);
-
+export function SettingsForm({ action, children, buttons }: SettingsFormProps) {
 	return (
-		<form
-			action={formAction}
-			aria-label="Configuración del portfolio"
-			aria-busy={pending}
+		<AdminActionForm
+			action={action}
+			label="Configuración del portfolio"
+			buttons={buttons}
+			fieldLabels={SETTINGS_FIELDS}
+			successMessage="Configuración guardada."
 			className="flex max-w-2xl flex-col gap-6"
+			fieldsetClassName="flex min-w-0 flex-col gap-6"
 		>
-			{/* Textarea hydration can replace edits made before the client is ready. */}
-			<fieldset disabled={!hydrated || pending} className="flex min-w-0 flex-col gap-6">
-				<legend className="sr-only">Configuración del portfolio</legend>
-				{children}
-			</fieldset>
-			{saved && !pending && (
-				<p role="status" className="text-sm text-muted-foreground">
-					Configuración guardada.
-				</p>
-			)}
-		</form>
+			<legend className="sr-only">Configuración del portfolio</legend>
+			{children}
+		</AdminActionForm>
 	);
 }

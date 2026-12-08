@@ -11,12 +11,13 @@ import type { ProjectImageActionResult, ProjectImageFeedback } from '@/lib/og-im
 import { useProjectImageFeedback } from '@/components/admin/use-project-image-feedback';
 import type { ProjectInfo } from '@/lib/types';
 import { cn } from '@/lib/utils';
+import type { AdminActionResult } from '@/lib/actions/result';
 
 interface ProjectsDashboardProps {
 	projects: ProjectInfo[];
 	initialFeedback?: ProjectImageFeedback;
-	onDelete: (id: number) => Promise<ProjectImageActionResult>;
-	refreshOgImage: (id: number) => Promise<ProjectImageActionResult>;
+	onDelete: (id: number) => Promise<AdminActionResult<ProjectImageActionResult>>;
+	refreshOgImage: (id: number) => Promise<AdminActionResult<ProjectImageActionResult>>;
 }
 
 export function ProjectsDashboard({

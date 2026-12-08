@@ -77,59 +77,53 @@ export default async function ProjectsPage() {
 
 ## 2. Server Action Hardening (Strategy-like)
 
-Server Actions follow four steps in order. Authenticate and authorize, validate, execute, then revalidate or redirect. Define each entity’s Zod schema in `lib/schemas/`.
-
-### 4-Step Template
+Server Actions follow four steps in order. Call `requireAdmin()`, validate the
+input, execute the operation, then revalidate or redirect. Define entity schemas
+in `lib/schemas/` and keep transaction and cache logic in the owning action.
 
 ```typescript
 'use server';
 
-import { requireAdmin } from '@/lib/admin';
-import { redirect } from 'next/navigation';
 import { db } from '@/db';
-import { entitySchema } from '@/lib/schemas/entity';
+import { requireAdmin } from '@/lib/admin';
+import { unexpectedActionFailure, validationFailure } from '@/lib/actions/errors';
+import { formDataInput } from '@/lib/actions/form-data';
+import type { AdminActionResult } from '@/lib/actions/result';
+import { redirect } from 'next/navigation';
 
-export async function createEntity(formData: FormData) {
-	// 1. AUTHENTICATE AND AUTHORIZE
-	await requireAdmin();
+const entityForm = formDataInput(entitySchema, (formData) => ({
+	name: formData.get('name') ?? undefined,
+	website: formData.get('website') ?? undefined,
+}));
 
-	// 2. VALIDATE
-	if (!(formData instanceof FormData)) return { error: 'Invalid form data.' };
-	const parsed = entitySchema.safeParse({
-		name: formData.get('name') ?? undefined,
-		website: formData.get('website') ?? undefined,
-	});
-	if (!parsed.success) return { error: 'Check the submitted fields.' };
-
-	// 3. EXECUTE
+export async function createEntity(formData: FormData): Promise<AdminActionResult> {
 	try {
-		await db.insert(table).values({ ...parsed.data, website: parsed.data.website ?? null });
-	} catch {
-		return { error: 'Failed to create entity.' };
-	}
+		await requireAdmin();
+		const parsed = entityForm.safeParse(formData);
+		if (!parsed.success) return validationFailure(parsed.error);
 
-	// 4. REVALIDATE / REDIRECT
+		await db.insert(table).values(parsed.data);
+	} catch (error) {
+		return unexpectedActionFailure(error);
+	}
 	redirect('/dashboard/entities');
 }
 ```
 
-### Action Return Type
-
-```typescript
-type ActionResult = { error: string } | { error: Record<string, string[]> } | void; // success — redirect happens
-```
-
-### Rules
-
-- **Start with `requireAdmin()`** to verify the session and administrator access.
-- **Validate every action input with Zod `.safeParse()`** before queries, writes, or uploads. Actions with no input skip this step.
-- **Wrap DB operations in try-catch** — return user-friendly messages, never expose raw errors
-- **Remove all `console.log` statements** from actions
-- **Zod schemas live in `lib/schemas/`** — one file per entity (projects.ts, experiences.ts, skills.ts, social-links.ts, settings.ts)
+- Export plain async functions. Authorize each call before reading form
+  inputs or performing CMS queries, writes, or uploads.
+- Validate the submitted data and record IDs with Zod. Use parsed values and
+  preserve Spanish validation messages and paths in `validationErrors`.
+- Return `data` for successful payloads and an empty object for success without a
+  payload. Use `serverError` for a safe operation failure after input validates.
+- Let redirects and not-found signals reach Next.js. The shared unexpected-error
+  handler rethrows those signals and records a sanitized report for other errors.
+- Show field failures inline with their labels and instructions. Form toasts
+  display safe operation failures, and the settings form announces success inline.
 
 ### FormData Handling
 
-- Confirm the input is a `FormData` instance after authorization. Pass `formData.get('field') ?? undefined` to the schema for single-value fields and `formData.getAll('field')` for repeated values. This preserves unexpected values, including files in text fields, for Zod to reject.
+- Use `formDataInput()` to confirm that the input is a `FormData` instance after authorization. Pass `formData.get('field') ?? undefined` to the schema for single-value fields and `formData.getAll('field')` for repeated values. This preserves unexpected values, including files in text fields, for Zod to reject.
 - Use `formSwitchSchema` for switches. It validates `on` or an omitted field before returning a boolean.
 - Use `optionalTextSchema`, `optionalWebUrlSchema`, or `optionalHttpsUrlSchema` to trim optional text and transform empty or whitespace-only strings to `undefined`. Keep required fields required in the schema.
 - Use parsed values for persistence. Write the column’s clear value explicitly when a blank field should clear an existing value. Use `null` for nullable columns and `''` for non-null text columns whose empty value is meaningful. Drizzle skips `undefined` in updates.
@@ -139,7 +133,7 @@ type ActionResult = { error: string } | { error: Record<string, string[]> } | vo
 
 1. Create Zod schema in `lib/schemas/`
 2. Write Vitest tests for the schema (TDD — see `AGENTS-TESTING.md`)
-3. Add auth + validation + try-catch to each action
+3. Call `requireAdmin()` and validate inputs in each action
 4. Remove `console.log` statements
 5. Test the full flow in the browser
 
@@ -293,8 +287,8 @@ Request → page.tsx (Container)
             │                                    └── Error Boundary catches DB failures
             └── <ProjectsTable />             ← Presentational Component
                     └── deleteProject()        ← Hardened Server Action
-                          ├── getServerSession()
-                          ├── Zod safeParse
+                          ├── requireAdmin()
+                          ├── Zod input validation
                           ├── try-catch DB operation
                           └── revalidatePath
 ```
@@ -317,7 +311,7 @@ When refactoring existing pages, follow this order:
 ### Per Entity (projects, experiences, skills, social-links, settings)
 
 - [ ] Zod schema in `lib/schemas/` + Vitest tests
-- [ ] Server actions hardened (auth + validation + try-catch + no console.log)
+- [ ] Server Actions explicitly authorize, validate inputs, and mask unexpected errors
 - [ ] Query functions in `lib/queries/`
 - [ ] Presentational table component in `components/admin/`
 - [ ] Page file simplified to container-only (~50 lines)

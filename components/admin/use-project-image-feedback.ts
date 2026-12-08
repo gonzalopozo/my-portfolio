@@ -9,6 +9,7 @@ import {
 	type ProjectImageFeedback,
 } from '@/lib/og-image-feedback';
 import type { ProjectInfo } from '@/lib/types';
+import type { AdminActionResult } from '@/lib/actions/result';
 
 type Operation = ProjectImageFeedback['operation'];
 
@@ -43,8 +44,8 @@ interface Model {
 interface Options {
 	projects: ProjectInfo[];
 	initialFeedback?: ProjectImageFeedback;
-	onDelete: (id: number) => Promise<ProjectImageActionResult>;
-	refreshOgImage: (id: number) => Promise<ProjectImageActionResult>;
+	onDelete: (id: number) => Promise<AdminActionResult<ProjectImageActionResult>>;
+	refreshOgImage: (id: number) => Promise<AdminActionResult<ProjectImageActionResult>>;
 }
 
 function clearWarningUrl() {
@@ -296,57 +297,73 @@ export function useProjectImageFeedback({
 		}));
 		const isCurrent = () =>
 			mounted.current && epoch.current === operationEpoch && busy.current === attempt;
-		try {
-			const result = await (operation === 'refresh' ? refreshOgImage : onDelete)(projectId);
-			if (!isCurrent()) return;
-			const error = result.ok ? result.warning : result.error;
-			const feedback = error
-				? serverFeedback({ projectId, operation, error }, projectTitle)
-				: undefined;
-			const successMessage =
-				operation === 'refresh' ? 'Imagen Open Graph actualizada.' : 'Proyecto eliminado.';
-			if (!feedback && operation === 'delete') headingRef.current?.focus();
-			setModel((previous) =>
-				previous.attempt === attempt
-					? {
-							...previous,
-							feedback,
-							pendingProjectId: undefined,
-							status: feedback ? '' : successMessage,
-							notification: feedback
-								? { kind: 'feedback', id, feedback }
-								: { kind: 'success', id, projectTitle, message: successMessage },
-						}
-					: previous,
-			);
-		} catch {
-			if (!isCurrent()) return;
-			// A rejected request says nothing about whether the server committed its mutation.
-			const feedback: Feedback = {
-				projectId,
-				projectTitle,
-				operation,
-				title: 'No se recibió confirmación de la operación',
-				message:
-					'La operación puede haberse completado, pero no recibimos una confirmación. Recarga la página antes de reintentar.',
-				summary: 'El resultado no está confirmado. Recarga antes de reintentar.',
-				uncertain: true,
-				cleanup: false,
-				severity: 'warning',
-			};
-			setModel((previous) =>
-				previous.attempt === attempt
-					? {
-							...previous,
-							feedback,
-							pendingProjectId: undefined,
-							status: '',
-							notification: { kind: 'feedback', id, feedback },
-						}
-					: previous,
-			);
-		}
-		if (busy.current === attempt) busy.current = undefined;
+		await Promise.resolve()
+			.then(() => (operation === 'refresh' ? refreshOgImage : onDelete)(projectId))
+			.catch(() => undefined)
+			.then((response) => {
+				if (!isCurrent()) return;
+
+				let feedback: Feedback | undefined;
+				const result = response?.data;
+				if (response?.validationErrors) {
+					feedback = {
+						projectId,
+						projectTitle,
+						operation,
+						title: 'El proyecto seleccionado no es válido',
+						message: 'Recarga la lista y selecciona un proyecto válido.',
+						summary: 'El proyecto seleccionado no es válido.',
+						uncertain: false,
+						cleanup: false,
+						severity: 'error',
+					};
+				} else if (result) {
+					const error = result.ok ? result.warning : result.error;
+					if (error)
+						feedback = serverFeedback({ projectId, operation, error }, projectTitle);
+				} else {
+					// An unconfirmed response says nothing about whether the server committed.
+					feedback = {
+						projectId,
+						projectTitle,
+						operation,
+						title: 'No se recibió confirmación de la operación',
+						message:
+							'La operación puede haberse completado, pero no recibimos una confirmación. Recarga la página antes de reintentar.',
+						summary: 'El resultado no está confirmado. Recarga antes de reintentar.',
+						uncertain: true,
+						cleanup: false,
+						severity: 'warning',
+					};
+				}
+
+				const successMessage =
+					operation === 'refresh'
+						? 'Imagen Open Graph actualizada.'
+						: 'Proyecto eliminado.';
+				if (!feedback && operation === 'delete') headingRef.current?.focus();
+				setModel((previous) =>
+					previous.attempt === attempt
+						? {
+								...previous,
+								feedback,
+								pendingProjectId: undefined,
+								status: feedback ? '' : successMessage,
+								notification: feedback
+									? { kind: 'feedback', id, feedback }
+									: {
+											kind: 'success',
+											id,
+											projectTitle,
+											message: successMessage,
+										},
+							}
+						: previous,
+				);
+			})
+			.finally(() => {
+				if (busy.current === attempt) busy.current = undefined;
+			});
 	}
 
 	const feedbackProject = projects.find((project) => project.id === model.feedback?.projectId);
