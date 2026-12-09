@@ -175,6 +175,22 @@ test.describe('mobile section navigation', () => {
 		await expect(marker).toBeFocused();
 	});
 
+	test('keeps the mobile hobby photos visible when scrolled into view', async ({ page }) => {
+		await page.goto('/');
+		const hobbies = page.getByRole('region', { name: 'Hobbies' });
+		const photo = hobbies.locator('img:visible').first();
+		await photo.scrollIntoViewIfNeeded();
+		await expect(photo).toHaveAttribute('loading', 'lazy');
+		await expect
+			.poll(() =>
+				photo.evaluate((image) =>
+					image instanceof HTMLImageElement ? image.naturalWidth : 0,
+				),
+			)
+			.toBeGreaterThan(0);
+		await expect(photo).toBeVisible();
+	});
+
 	test('keeps the map story usable when external map resources fail', async ({ page }) => {
 		await page.route('**/*cartocdn.com/**', (route) => route.abort());
 		await page.goto('/?section=About+me');

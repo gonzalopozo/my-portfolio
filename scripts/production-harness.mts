@@ -6,6 +6,7 @@ import { createServer } from 'node:net';
 import { createRequire } from 'node:module';
 import { temporaryDatabase, fixtureUser } from '../tests/fixtures/database';
 import { seedProductionProjectImages } from '../tests/fixtures/production-project-images';
+import { enforcePublicBundleBudget } from './public-bundle-budget.mjs';
 
 export async function productionHarness(browserArguments?: string[]) {
 	if (
@@ -234,7 +235,14 @@ export async function productionHarness(browserArguments?: string[]) {
 					signal: AbortSignal.timeout(15000),
 				});
 				if (response.status !== 200) throw new Error('next start smoke check failed.');
-				await response.arrayBuffer();
+				if (path === '/') {
+					const html = await response.text();
+					await measure('public-bundle-size', () =>
+						enforcePublicBundleBudget(response, html, '.ci/next-production'),
+					);
+				} else {
+					await response.arrayBuffer();
+				}
 			}
 			await stop(application);
 			await assertNetworkIsolation();
