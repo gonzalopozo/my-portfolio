@@ -28,6 +28,7 @@
 		"migrate:generate": "drizzle-kit generate --config ./db/drizzle.config.ts",
 		"migrate:push": "tsx scripts/database.mts push",
 		"db:setup": "pnpm migrate:generate && pnpm migrate:push",
+		"og-images:backfill": "tsx scripts/backfill-project-image-blur.mts",
 		"audit": "pnpm audit",
 		"audit:fix": "pnpm audit --fix=update",
 		"check-updates": "pnpm dlx npm-check-updates",

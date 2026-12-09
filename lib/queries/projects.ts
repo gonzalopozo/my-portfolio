@@ -3,66 +3,51 @@ import { observeOperation } from '@/lib/observability/operation';
 import { requireAdminPage } from '@/lib/admin';
 import { cacheLife, cacheTag } from 'next/cache';
 import { db } from '@/db';
+import { projects } from '@/db/schema/portfolio';
+import { asc, eq } from 'drizzle-orm';
 import { PUBLIC_PROJECTS_CACHE_TAG } from '@/lib/cache-tags';
-import { type ProjectInfo } from '@/lib/types';
+import type { ProjectInfo, PublicProjectInfo } from '@/lib/types';
 import { entityIdSchema } from '@/lib/schemas/common';
 
-async function findProjects(audience: 'admin' | 'public'): Promise<ProjectInfo[]> {
-	return await observeOperation(`db.projects.read.${audience}`, () =>
-		db.query.projects.findMany({
-			with: {
-				projectSkills: {
-					columns: {},
-					with: {
-						skill: {
-							columns: {
-								id: true,
-								name: true,
-								icon: true,
-								customIconUrl: true,
-							},
-						},
-					},
-				},
+const projectRelations = {
+	projectSkills: {
+		columns: {},
+		with: {
+			skill: {
+				columns: { id: true, name: true, icon: true, customIconUrl: true },
 			},
-			orderBy: (projects, { asc }) => [asc(projects.order), asc(projects.id)],
+		},
+	},
+} as const;
+const projectOrder = [asc(projects.order), asc(projects.id)];
+
+export async function getProjects(): Promise<ProjectInfo[]> {
+	await requireAdminPage();
+	return await observeOperation('db.projects.read.admin', () =>
+		db.query.projects.findMany({
+			columns: { ogImageBlurDataUrl: false },
+			with: projectRelations,
+			orderBy: projectOrder,
 		}),
 	);
 }
 
-export async function getProjects(): Promise<ProjectInfo[]> {
-	await requireAdminPage();
-	return await findProjects('admin');
-}
-
-export async function getPublicProjects(): Promise<ProjectInfo[]> {
+export async function getPublicProjects(): Promise<PublicProjectInfo[]> {
 	'use cache';
 	cacheLife('hours');
 	cacheTag(PUBLIC_PROJECTS_CACHE_TAG);
 
-	return await findProjects('public');
+	return await observeOperation('db.projects.read.public', () =>
+		db.query.projects.findMany({ with: projectRelations, orderBy: projectOrder }),
+	);
 }
 
 export async function getProjectById(id: number): Promise<ProjectInfo | undefined> {
 	await requireAdminPage();
 	if (!entityIdSchema.safeParse(id).success) return undefined;
 	return await db.query.projects.findFirst({
-		where: (projects, { eq }) => eq(projects.id, id),
-		with: {
-			projectSkills: {
-				columns: {},
-				with: {
-					skill: {
-						columns: {
-							id: true,
-							name: true,
-							icon: true,
-							customIconUrl: true,
-						},
-					},
-				},
-			},
-		},
-		orderBy: (projects, { asc }) => [asc(projects.order), asc(projects.id)],
+		where: eq(projects.id, id),
+		columns: { ogImageBlurDataUrl: false },
+		with: projectRelations,
 	});
 }

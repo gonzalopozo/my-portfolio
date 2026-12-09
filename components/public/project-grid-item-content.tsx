@@ -13,18 +13,19 @@ import {
 	CardHeader,
 	CardTitle,
 } from '@/components/ui/card';
+import { decodeBlurDataUrl } from '@/lib/og-image/blur-data-url';
+import type { PublicProjectInfo, ProjectStatus } from '@/lib/types';
 import { cn } from '@/lib/utils';
-import type { ProjectInfo, ProjectStatus } from '@/lib/types';
 
 type ProjectGridItemContentVariant = 'vertical' | 'horizontal';
 
 interface ProjectGridItemContentProps {
-	project: ProjectInfo;
+	project: PublicProjectInfo;
 	variant?: ProjectGridItemContentVariant;
 }
 
 interface ProjectMediaProps {
-	project: ProjectInfo;
+	project: PublicProjectInfo;
 	className?: string;
 	sizes: string;
 }
@@ -55,6 +56,9 @@ function formatProjectDate(date: Date, format: 'summary' | 'full' = 'summary') {
 }
 
 function ProjectMedia({ project, className, sizes }: ProjectMediaProps) {
+	const preview = decodeBlurDataUrl(project.ogImageBlurDataUrl)
+		? project.ogImageBlurDataUrl
+		: null;
 	return (
 		<figure className={className}>
 			{project.ogImageUrl ? (
@@ -65,6 +69,8 @@ function ProjectMedia({ project, className, sizes }: ProjectMediaProps) {
 					height={630}
 					className="size-full object-cover transition-transform duration-500 ease-out group-hover/project:scale-[1.03]"
 					sizes={sizes}
+					placeholder={preview ? 'blur' : 'empty'}
+					blurDataURL={preview ?? undefined}
 				/>
 			) : (
 				<div
@@ -109,8 +115,8 @@ function ProjectActionButton({ href, icon: Icon, label }: ProjectActionButtonPro
 }
 
 interface ProjectGridItemContentVariantProps {
-	project: ProjectInfo;
-	skills: ProjectInfo['projectSkills'][number]['skill'][];
+	project: PublicProjectInfo;
+	skills: PublicProjectInfo['projectSkills'][number]['skill'][];
 	actionCount: number;
 }
 
@@ -124,7 +130,7 @@ function ProjectGridItemVerticalContent({
 			<CardHeader className="gap-0 pb-0">
 				<ProjectMedia
 					project={project}
-					sizes="(max-width: 767px) 100vw, (max-width: 1200px) 38vw, 520px"
+					sizes="auto, (max-width: 767px) calc(100vw - 32px), (max-width: 1070px) calc(46.5vw - 8px), 300px"
 					className="relative -mx-6 aspect-video min-h-36 overflow-hidden border-b border-border/60 bg-secondary/40 [@container_project-card_(max-height:340px)]:min-h-22 [@container_project-card_(max-height:440px)_and_(min-height:341px)]:min-h-28"
 				/>
 			</CardHeader>
@@ -206,7 +212,7 @@ function ProjectGridItemHorizontalContent({ project, skills }: ProjectGridItemCo
 		<div className="group/project grid min-h-0 grid-cols-1 gap-4 md:h-full md:grid-cols-[minmax(12rem,0.78fr)_minmax(0,1.22fr)] md:gap-0 md:[@container_project-card_(max-width:480px)]:grid-cols-1 md:[@container_project-card_(max-width:480px)]:grid-rows-[minmax(6rem,0.75fr)_minmax(0,1fr)]">
 			<ProjectMedia
 				project={project}
-				sizes="(max-width: 767px) 100vw, (max-width: 1200px) 22vw, 260px"
+				sizes="auto, (max-width: 767px) calc(100vw - 32px), (max-width: 1070px) 37vw, 240px"
 				className="relative aspect-video min-h-0 overflow-hidden border-b border-border/60 bg-secondary/40 md:aspect-auto md:border-r md:border-b-0 md:[@container_project-card_(max-width:480px)]:border-r-0 md:[@container_project-card_(max-width:480px)]:border-b"
 			/>
 

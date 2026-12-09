@@ -1,6 +1,8 @@
 import 'server-only';
 import type { OgImageErrorCode } from '@/lib/og-image-feedback';
 
+export const MAX_OG_SOURCE_BYTES = 5 * 1024 * 1024;
+
 export class OgImageOperationError extends Error {
 	constructor(
 		readonly code: OgImageErrorCode,

@@ -1,6 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { temporaryDatabase } from '../fixtures/database';
 import { applyMigrations } from '../../scripts/database.mjs';
+import { openDatabase } from '../../db/client';
 import { projects, projectSkills, skills, users, accounts, sessions } from '../../db/schema';
 import { eq } from 'drizzle-orm';
 
@@ -83,5 +84,42 @@ describe('image recovery migration', () => {
 		});
 		await fixture.db.delete(projects).where(eq(projects.id, 1));
 		expect(await fixture.db.select().from(projectImageOperations)).toHaveLength(1);
+	});
+});
+
+describe('project preview migration', () => {
+	it('expands old rows with nullable text and clears a preview on a legacy URL write', async () => {
+		const legacy = openDatabase({ url: `file:${fixture.directory}/legacy.db` });
+		const originalUrl = 'https://fixture.public.blob.vercel-storage.com/og-images/1-1.png';
+		try {
+			await applyMigrations(legacy.client, false, 8);
+			await legacy.client.execute({
+				sql: 'INSERT INTO projects (id, title, description, og_image_url) VALUES (1, ?, ?, ?)',
+				args: ['Legacy project', 'Original data', originalUrl],
+			});
+			await applyMigrations(legacy.client);
+			const [row] = await legacy.db.select().from(projects);
+			expect(row).toMatchObject({
+				title: 'Legacy project',
+				description: 'Original data',
+				ogImageUrl: originalUrl,
+				ogImageBlurDataUrl: null,
+			});
+			const preview = 'data:image/webp;base64,fixture';
+			await legacy.db.update(projects).set({ ogImageBlurDataUrl: preview });
+			const typed = await legacy.client.execute(
+				'SELECT typeof(og_image_blur_data_url) AS type FROM projects WHERE id = 1',
+			);
+			expect(typed.rows[0].type).toBe('text');
+			await legacy.client.execute("UPDATE projects SET title = 'Edited' WHERE id = 1");
+			expect((await legacy.db.select().from(projects))[0].ogImageBlurDataUrl).toBe(preview);
+			await legacy.client.execute({
+				sql: 'UPDATE projects SET og_image_url = ? WHERE id = 1',
+				args: ['https://fixture.public.blob.vercel-storage.com/og-images/1-2.png'],
+			});
+			expect((await legacy.db.select().from(projects))[0].ogImageBlurDataUrl).toBeNull();
+		} finally {
+			legacy.client.close();
+		}
 	});
 });

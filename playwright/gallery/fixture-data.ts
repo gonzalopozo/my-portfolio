@@ -1,8 +1,8 @@
-import type { ProjectInfo, Skill, Track } from '@/lib/types';
+import type { PublicProjectInfo, Skill, Track } from '@/lib/types';
 
 export const longSkillName = 'Distributed application architecture and release engineering';
 
-export const project: ProjectInfo = {
+export const project: PublicProjectInfo = {
 	id: 1,
 	title: 'A project for exploring the layout of long titles at several container widths',
 	description: 'An archive of experiments with responsive documents, layouts, and interfaces.',
@@ -10,6 +10,7 @@ export const project: ProjectInfo = {
 	url: 'https://projects.example.test/gallery',
 	repoUrl: 'https://projects.example.test/repository',
 	ogImageUrl: null,
+	ogImageBlurDataUrl: null,
 	order: 1,
 	createdAt: new Date('2024-01-01T00:00:00Z'),
 	updatedAt: new Date('2024-02-01T00:00:00Z'),

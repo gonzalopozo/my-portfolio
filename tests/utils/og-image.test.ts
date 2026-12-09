@@ -1,3 +1,4 @@
+// cspell:ignore EXIF
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import sharp from 'sharp';
 
@@ -23,8 +24,10 @@ vi.mock('@/lib/og-image/store', () => ({
 	recordImageCleanup: vi.fn(),
 }));
 
-import { saveImageInVercelBlob, validateOgImage } from '@/lib/og-image';
+import { saveImageInVercelBlob } from '@/lib/og-image';
+import { generateBlurDataUrl, validateOgImage } from '@/lib/og-image/raster';
 import { ImageBudget, OgImageOperationError } from '@/lib/og-image/budget';
+import { decodeBlurDataUrl } from '@/lib/og-image/blur-data-url';
 
 const url = 'https://example.com/project';
 const candidate = 'https://store.public.blob.vercel-storage.com/og-images/7-123-abc.png';
@@ -33,6 +36,12 @@ const validPng = () =>
 	sharp({ create: { width: 1, height: 1, channels: 4, background: 'red' } })
 		.png()
 		.toBuffer();
+
+function previewImage(dataUrl: string) {
+	const bytes = decodeBlurDataUrl(dataUrl);
+	if (!bytes) throw new Error('Expected a valid WebP data URL.');
+	return sharp(bytes);
+}
 
 beforeEach(async () => {
 	vi.resetAllMocks();
@@ -56,11 +65,14 @@ afterEach(() => {
 
 describe('OG acquisition and durable uploads', () => {
 	it('resolves the relative image independently and records intent before upload', async () => {
-		expect(await saveImageInVercelBlob(url, 7)).toEqual({
+		const result = await saveImageInVercelBlob(url, 7);
+		expect(result).toMatchObject({
 			ok: true,
 			url: candidate,
 			operationId,
 		});
+		if (!result.ok) throw new Error('Expected the validated upload to succeed.');
+		expect(await previewImage(result.blurDataUrl).metadata()).toMatchObject({ format: 'webp' });
 		expect(mocks.resolve.mock.calls[1][0].href).toBe('https://example.com/image.png');
 		expect(mocks.prepare.mock.invocationCallOrder[0]).toBeLessThan(
 			mocks.put.mock.invocationCallOrder[0],
@@ -114,6 +126,17 @@ describe('OG acquisition and durable uploads', () => {
 		});
 		expect(mocks.put).not.toHaveBeenCalled();
 	});
+	it('reports a preview processing failure before any upload begins', async () => {
+		vi.spyOn(sharp.prototype, 'webp').mockImplementationOnce(() => {
+			throw new Error('encoding failed');
+		});
+		expect(await saveImageInVercelBlob(url, 7)).toMatchObject({
+			ok: false,
+			error: { code: 'placeholder-failed', stage: 'placeholder' },
+		});
+		expect(mocks.prepare).not.toHaveBeenCalled();
+		expect(mocks.put).not.toHaveBeenCalled();
+	});
 	it('keeps uncertain uploads recorded and never deletes them in the catch', async () => {
 		mocks.put.mockRejectedValueOnce(new Error('BLOB_READ_WRITE_TOKEN=secret'));
 		const result = await saveImageInVercelBlob(url, 7);
@@ -155,12 +178,20 @@ describe('full image decoding', () => {
 			expect(await validateOgImage(image, new ImageBudget())).toMatchObject({
 				extension: format,
 			});
+			const preview = await generateBlurDataUrl(image, new ImageBudget());
+			expect(preview).toMatch(/^data:image\/webp;base64,/);
+			expect(await previewImage(preview).metadata()).toMatchObject({
+				format: 'webp',
+				width: 2,
+				height: 2,
+			});
 		},
 	);
 	it.each([
 		Buffer.from([0x89, 0x50, 0x4e, 0x47]),
 		Buffer.from('GIF'),
 		Buffer.from([0xff, 0xd8, 0xff]),
+		Buffer.from('<svg xmlns="http://www.w3.org/2000/svg"></svg>'),
 	])('rejects header-only files', async (bytes) => {
 		await expect(validateOgImage(bytes, new ImageBudget())).rejects.toMatchObject({
 			code: 'invalid-image',
@@ -203,5 +234,80 @@ describe('full image decoding', () => {
 		await expect(validateOgImage(image, new ImageBudget())).rejects.toMatchObject({
 			code: 'image-too-complex',
 		});
+	});
+});
+
+describe('blur previews', () => {
+	it.each([
+		[90, 40, 10, 4],
+		[40, 90, 4, 10],
+		[20, 20, 10, 10],
+		[400, 1, 10, 1],
+		[8, 3, 8, 3],
+	])(
+		'fits %i×%i inside the preview dimensions',
+		async (width, height, expectedWidth, expectedHeight) => {
+			const source = await sharp({
+				create: { width, height, channels: 3, background: 'red' },
+			})
+				.png()
+				.toBuffer();
+			const preview = await generateBlurDataUrl(source, new ImageBudget());
+			expect(preview.length).toBeLessThanOrEqual(1024);
+			expect(await previewImage(preview).metadata()).toMatchObject({
+				format: 'webp',
+				width: expectedWidth,
+				height: expectedHeight,
+			});
+		},
+	);
+
+	it('applies EXIF orientation before resizing', async () => {
+		const source = await sharp({
+			create: { width: 160, height: 80, channels: 3, background: 'red' },
+		})
+			.jpeg()
+			.withMetadata({ orientation: 6 })
+			.toBuffer();
+		const preview = await generateBlurDataUrl(source, new ImageBudget());
+		expect(await previewImage(preview).metadata()).toMatchObject({
+			width: 5,
+			height: 10,
+		});
+	});
+
+	it('keeps alpha and uses only the first frame of an animation', async () => {
+		const raw = Buffer.alloc(2 * 4 * 4);
+		raw.fill(Buffer.from([255, 0, 0, 255]), 4, 16);
+		raw.fill(Buffer.from([0, 0, 255, 255]), 16);
+		const source = await sharp(raw, {
+			raw: { width: 2, height: 4, channels: 4, pageHeight: 2 },
+		})
+			.gif({ delay: [100, 100] })
+			.toBuffer();
+		const preview = await generateBlurDataUrl(source, new ImageBudget());
+		const { data, info } = await previewImage(preview)
+			.raw()
+			.toBuffer({ resolveWithObject: true });
+		expect(info).toMatchObject({ width: 2, height: 2, channels: 4 });
+		expect(data[3]).toBe(0);
+		expect(data[4]).toBeGreaterThan(data[6]);
+		expect(data[7]).toBe(255);
+	});
+
+	it('rejects unsupported originals before attempting preview generation', async () => {
+		const svg = Buffer.from('<svg xmlns="http://www.w3.org/2000/svg"></svg>');
+		await expect(generateBlurDataUrl(svg, new ImageBudget())).rejects.toMatchObject({
+			code: 'invalid-image',
+		});
+	});
+
+	it.each([
+		null,
+		'data:image/png;base64,AAAA',
+		'data:image/webp;base64,@@@@',
+		'data:image/webp;base64,AAAA',
+	])('rejects missing and malformed stored preview data', (value) => {
+		expect(decodeBlurDataUrl(value)).toBeNull();
 	});
 });

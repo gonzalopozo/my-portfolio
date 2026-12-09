@@ -4,6 +4,7 @@ import { X } from 'lucide-react';
 import type { ReactNode } from 'react';
 import { cn } from '@/lib/utils';
 import Image from 'next/image';
+import locationPhoto from '@/public/arroyomolinos.jpg';
 
 interface ArroyomolinosMarkerPinProps {
 	shouldJiggle?: boolean;
@@ -80,10 +81,11 @@ export function ArroyomolinosPopup({ className, onClose }: ArroyomolinosPopupPro
 
 			<figure className="relative aspect-16/6.75 w-full overflow-hidden bg-secondary">
 				<Image
-					src="/arroyomolinos.jpg"
+					src={locationPhoto}
 					alt="Vista de Arroyomolinos, Madrid"
 					fill
 					sizes="(max-width: 768px) 14rem, 13rem"
+					placeholder="blur"
 					className="object-cover"
 				/>
 				<div className="absolute inset-0 bg-linear-to-t from-black/35 via-black/10 to-transparent" />

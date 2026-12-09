@@ -5,6 +5,7 @@ import { once } from 'node:events';
 import { createServer } from 'node:net';
 import { createRequire } from 'node:module';
 import { temporaryDatabase, fixtureUser } from '../tests/fixtures/database';
+import { seedProductionProjectImages } from '../tests/fixtures/production-project-images';
 
 export async function productionHarness(browserArguments?: string[]) {
 	if (
@@ -81,6 +82,7 @@ export async function productionHarness(browserArguments?: string[]) {
 		CSP_TEST_BASE_URL: baseURL,
 		CSP_TEST_ADMIN_EMAIL: fixtureUser.email,
 		CSP_TEST_ADMIN_PASSWORD: fixtureUser.password,
+		CRON_SECRET: 'synthetic-ci-only-image-recovery',
 		TEST_FIXTURE_DIRECTORY: database.directory,
 		// Next.js follows Server Action redirects over this harness's HTTPS origin.
 		NODE_EXTRA_CA_CERTS: `${database.directory}/cert.pem`,
@@ -179,6 +181,7 @@ export async function productionHarness(browserArguments?: string[]) {
 		await writeFile(`${database.directory}/music.txt`, 'empty');
 		await writeFile(`${database.directory}/query.json`, '{}');
 		await writeFile(`${database.directory}/network-failures.txt`, '');
+		await measure('fixture-project-images', () => seedProductionProjectImages(database));
 		await measure('certificate', () =>
 			run('openssl', [
 				'req',

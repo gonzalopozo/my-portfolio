@@ -16,6 +16,9 @@ vi.mock('node:fs/promises', () => ({
 	writeFile: fixtures.writeFile,
 	readFile: vi.fn(),
 }));
+vi.mock('../fixtures/production-project-images', () => ({
+	seedProductionProjectImages: vi.fn(),
+}));
 import { productionHarness } from '../../scripts/production-harness.mjs';
 
 beforeEach(() => {

@@ -1,5 +1,5 @@
 import 'server-only';
-import { put as sdkPut, del as sdkDelete } from '@vercel/blob';
+import { get as sdkGet, put as sdkPut, del as sdkDelete } from '@vercel/blob';
 import { getBlobReadWriteToken } from './blob-environment';
 
 /** Offline fixtures are available only in an explicitly isolated, non-hosted test process. */
@@ -28,3 +28,25 @@ export const del: typeof sdkDelete = async (url, options) => {
 	}
 	return sdkDelete(url, { ...options, token: getBlobReadWriteToken() });
 };
+
+/** Read an already verified public object using the configured store's credential. */
+export async function getPublicBlob(url: URL, abortSignal: AbortSignal) {
+	if (isolated()) {
+		const { readFixture } = await import('../tests/fixtures/blob');
+		const response = await readFixture(url);
+		if (!response.ok || !response.body) return null;
+		return { stream: response.body, size: Number(response.headers.get('content-length')) };
+	}
+
+	const result = await sdkGet(url.pathname.slice(1), {
+		access: 'public',
+		token: getBlobReadWriteToken(),
+		abortSignal,
+	});
+	if (!result) return null;
+	if (result.statusCode !== 200 || result.blob.url !== url.href) {
+		await result.stream?.cancel();
+		throw new Error('Public Blob response differs from the verified object.');
+	}
+	return { stream: result.stream, size: result.blob.size };
+}
