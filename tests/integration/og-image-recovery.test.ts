@@ -1,6 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { openDatabase } from '../../db/client';
 import { eq } from 'drizzle-orm';
+import sharp from 'sharp';
 import { temporaryDatabase } from '../fixtures/database';
 import { projects, projectImageOperations as operations } from '../../db/schema';
 
@@ -23,6 +24,7 @@ import {
 	recordImageCleanup,
 } from '@/lib/og-image/store';
 import { ImageBudget } from '@/lib/og-image/budget';
+import { generateBlurDataUrl } from '@/lib/og-image/raster';
 
 const origin = 'https://store.public.blob.vercel-storage.com';
 const previous = `${origin}/og-images/1-100.png`;
@@ -49,18 +51,39 @@ afterEach(async () => {
 	await fixture.close();
 });
 const prepare = () => prepareImageUpload(1, 'png', previous, new ImageBudget());
+const makePreview = async (background: string) => {
+	const image = await sharp({ create: { width: 4, height: 3, channels: 3, background } })
+		.png()
+		.toBuffer();
+	return generateBlurDataUrl(image, new ImageBudget());
+};
+const persist = async (
+	operation: Awaited<ReturnType<typeof prepareImageUpload>>,
+	blurDataUrl: string,
+) =>
+	persistProjectImage(
+		{ operationId: operation.id, url: operation.candidateUrl, blurDataUrl },
+		source,
+		new ImageBudget(),
+	);
 const state = async (id: string) =>
 	(await fixture.db.select().from(operations).where(eq(operations.id, id)))[0];
 
 describe('durable image state transitions', () => {
+	let preview: string;
+	beforeEach(async () => {
+		preview = await makePreview('red');
+	});
+
 	it('commits the new reference before cleaning the previous image', async () => {
 		const operation = await prepare();
 		context.del.mockImplementation(async () => {
-			expect((await fixture.db.select().from(projects))[0].ogImageUrl).toBe(
-				operation.candidateUrl,
-			);
+			expect((await fixture.db.select().from(projects))[0]).toMatchObject({
+				ogImageUrl: operation.candidateUrl,
+				ogImageBlurDataUrl: preview,
+			});
 		});
-		expect(await persistProjectImage(operation.id, source, new ImageBudget())).toEqual({
+		expect(await persist(operation, preview)).toEqual({
 			ok: true,
 		});
 		expect(context.del).toHaveBeenCalledWith(
@@ -76,10 +99,25 @@ describe('durable image state transitions', () => {
 			await transaction(...args);
 			throw new Error('response lost');
 		});
-		expect(await persistProjectImage(operation.id, source, new ImageBudget())).toEqual({
+		expect(await persist(operation, preview)).toEqual({
 			ok: true,
 		});
 		expect(context.del).not.toHaveBeenCalledWith(operation.candidateUrl, expect.anything());
+	});
+	it('keeps the winning URL and preview when an older replacement arrives late', async () => {
+		const delayed = await prepare();
+		const winner = await prepare();
+		const winnerPreview = await makePreview('blue');
+		expect(winnerPreview).not.toBe(preview);
+		expect(await persist(winner, winnerPreview)).toEqual({ ok: true });
+		expect(await persist(delayed, preview)).toMatchObject({
+			ok: false,
+			error: { code: 'persist-failed' },
+		});
+		expect((await fixture.db.select().from(projects))[0]).toMatchObject({
+			ogImageUrl: winner.candidateUrl,
+			ogImageBlurDataUrl: winnerPreview,
+		});
 	});
 	it('never deletes a candidate when a timed-out transaction eventually commits', async () => {
 		const operation = await prepare();
@@ -91,7 +129,7 @@ describe('durable image state transitions', () => {
 			return lateCommit;
 		});
 		vi.useFakeTimers();
-		const pending = persistProjectImage(operation.id, source, new ImageBudget());
+		const pending = persist(operation, preview);
 		await vi.advanceTimersByTimeAsync(3000);
 		expect(await pending).toMatchObject({
 			ok: false,
@@ -101,16 +139,17 @@ describe('durable image state transitions', () => {
 		vi.useRealTimers();
 		gate.resolve();
 		await lateCommit;
-		expect((await fixture.db.select().from(projects))[0].ogImageUrl).toBe(
-			operation.candidateUrl,
-		);
+		expect((await fixture.db.select().from(projects))[0]).toMatchObject({
+			ogImageUrl: operation.candidateUrl,
+			ogImageBlurDataUrl: preview,
+		});
 		await reconcileProjectImages();
 		expect(context.del).not.toHaveBeenCalledWith(operation.candidateUrl, expect.anything());
 	});
 	it('leaves an uncommitted write pending for daily recovery', async () => {
 		const operation = await prepare();
 		vi.spyOn(fixture.db, 'transaction').mockRejectedValueOnce(new Error('connection lost'));
-		expect(await persistProjectImage(operation.id, source, new ImageBudget())).toMatchObject({
+		expect(await persist(operation, preview)).toMatchObject({
 			ok: false,
 			error: { code: 'persistence-uncertain' },
 		});
@@ -123,7 +162,7 @@ describe('durable image state transitions', () => {
 		const select = vi.spyOn(fixture.db, 'select').mockImplementationOnce(() => {
 			throw new Error('unavailable');
 		});
-		expect(await persistProjectImage(operation.id, source, new ImageBudget())).toMatchObject({
+		expect(await persist(operation, preview)).toMatchObject({
 			ok: false,
 			error: { code: 'persistence-uncertain' },
 		});
@@ -134,7 +173,7 @@ describe('durable image state transitions', () => {
 	it('keeps a confirmed CAS conflict distinct from an uncertain write', async () => {
 		const operation = await prepare();
 		await fixture.db.update(projects).set({ url: 'https://example.com/new' });
-		expect(await persistProjectImage(operation.id, source, new ImageBudget())).toMatchObject({
+		expect(await persist(operation, preview)).toMatchObject({
 			ok: false,
 			error: { code: 'persist-failed' },
 		});
@@ -150,7 +189,7 @@ describe('durable image state transitions', () => {
 			.set({ createdAt: Date.now() - 86_400_001 })
 			.where(eq(operations.id, operation.id));
 		await reconcileProjectImages();
-		expect(await persistProjectImage(operation.id, source, new ImageBudget())).toMatchObject({
+		expect(await persist(operation, preview)).toMatchObject({
 			ok: false,
 		});
 		expect((await fixture.db.select().from(projects))[0].ogImageUrl).toBe(previous);

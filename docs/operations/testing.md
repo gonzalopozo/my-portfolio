@@ -140,6 +140,10 @@ certificate; TLS/CSRF/SSRF protections are not disabled. Public font downloads m
 occur during build; application providers use deterministic fixtures. No test
 endpoint or public authentication bypass is added.
 
+The local HTTPS server closes broken connections so browsers can retry
+interrupted asset requests. Requests that reach Next.js use its production
+handler and response codes.
+
 The isolated HTTPS server keeps the performance epoch aligned with the host wall
 clock. Next's cache handlers mix those clocks; a host clock correction can otherwise
 leave invalidated entries temporarily fresh. The monotonic duration clock and the
@@ -150,6 +154,33 @@ Last.fm/Blob fixtures, synthetic Carto responses and real public-DNS/SSRF valida
 for the explicit example URL remain intact.
 Remote contracts create empty owned nonproduction Turso resources and Blob objects;
 SQLite fixtures do not establish remote transport fidelity.
+
+## Public homepage transfer budgets
+
+- **Browser-free CI** gates the homepage's initial linked JavaScript and CSS at
+  320,000 gzip bytes, using Size Limit against the production output selected by
+  the homepage HTML. The production smoke harness reports the gzip totals and the
+  number of files. Admin routes and deferred files have separate entry points.
+- **Local Playwright** gates the cold desktop homepage at under 550,000 bytes
+  before the live map starts. It uses Chromium at 1920 × 1080, a 1× device pixel
+  ratio and a fresh context. It counts response headers and transferred bodies
+  by resource type through initial rendering and visible image loading, then
+  waits for the network to settle. The measured map card shows its static preview.
+  The local browser suite also records transfer with the site's usual automatic
+  map startup and attaches the LCP, CLS and TTFB measurements for both cases.
+  Synthetic map provider responses keep that suite independent of the remote
+  tile service.
+
+The pre-push Playwright and browser-free production smoke gates run under the
+repository's existing verification policy. For authorized read-only release
+measurements, use a local Chromium installation to run the same cold-viewport
+measurement against the canonical site. It prints the pre-map and automatic-map
+totals separately. Compare the same two scenarios across releases, keeping the
+browser version and measurement conditions consistent.
+
+```sh
+pnpm exec tsx scripts/measure-public-page.mts
+```
 
 ## Parallel browser resources
 
@@ -218,6 +249,7 @@ The icon picker, social-link text fields and submit button, and settings control
 remain disabled until hydration attaches their handlers. Social-link text entry and
 submission wait for the hydrated action handler, avoiding an early document submission
 while bootstrap scripts load. They also stay disabled while the action is pending.
+The login credentials and submit control wait for hydration, and the form uses POST.
 Settings disables controls during a save and announces completion only
 after its action resolves. Browser setup and restoration await that acknowledgement
 and the end of the React transition before reloading; HTTP completion alone is not

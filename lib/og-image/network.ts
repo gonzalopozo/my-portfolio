@@ -3,7 +3,7 @@ import { Resolver } from 'node:dns/promises';
 import { request, type RequestOptions } from 'node:https';
 import { isIP } from 'node:net';
 import { Readable } from 'node:stream';
-import { type ImageBudget, OgImageOperationError } from './budget';
+import { type ImageBudget, MAX_OG_SOURCE_BYTES, OgImageOperationError } from './budget';
 import { isInvalidIpV4, isInvalidIpV6 } from './ip-policy';
 
 interface Address {
@@ -122,8 +122,6 @@ async function fetchPinned(url: URL, addresses: Address[], signal: AbortSignal):
 	});
 }
 
-const MAX_BYTES = 5 * 1024 * 1024;
-
 export async function downloadSource(
 	url: URL,
 	addresses: Address[],
@@ -152,7 +150,7 @@ export async function downloadSource(
 				if (encoding && encoding !== 'identity')
 					throw new OgImageOperationError('request-failed');
 				onBody();
-				if (Number(response.headers.get('content-length')) > MAX_BYTES) {
+				if (Number(response.headers.get('content-length')) > MAX_OG_SOURCE_BYTES) {
 					throw new OgImageOperationError('too-large');
 				}
 				const chunks: Uint8Array[] = [];
@@ -161,7 +159,7 @@ export async function downloadSource(
 					const { done, value } = await reader.read();
 					if (done) break;
 					size += value.byteLength;
-					if (size > MAX_BYTES) throw new OgImageOperationError('too-large');
+					if (size > MAX_OG_SOURCE_BYTES) throw new OgImageOperationError('too-large');
 					chunks.push(value);
 				}
 				return Buffer.concat(chunks, size);

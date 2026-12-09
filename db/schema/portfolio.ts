@@ -18,6 +18,7 @@ export const projects = sqliteTable('projects', {
 	url: text(),
 	repoUrl: text(),
 	ogImageUrl: text(),
+	ogImageBlurDataUrl: text('og_image_blur_data_url'),
 	status: text({ enum: ['active', 'archived', 'in-progress'] })
 		.notNull()
 		.default('in-progress'),

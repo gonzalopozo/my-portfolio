@@ -59,6 +59,7 @@ const nextConfig: NextConfig = {
 		optimizePackageImports: ['lucide-react', 'react-icons', '@radix-ui/react-icons'],
 	},
 	images: {
+		imageSizes: [32, 48, 64, 96, 128, 192, 256, 320, 384],
 		remotePatterns: [
 			new URL(`${getBlobPublicHostname()}/**`),
 			new URL('https://lastfm.freetls.fastly.net/**'),

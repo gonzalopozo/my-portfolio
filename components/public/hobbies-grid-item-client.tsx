@@ -33,14 +33,14 @@ export function HobbiesGridItemClient({ hobbies }: { hobbies: Hobby[] }) {
 								src={hobby.lightThemeImage}
 								alt=""
 								fill
-								sizes="(max-width: 767px) 45vw, 200px"
+								sizes="auto, calc(50vw - 41px)"
 								className="object-cover dark:hidden"
 							/>
 							<Image
 								src={hobby.darkThemeImage}
 								alt=""
 								fill
-								sizes="(max-width: 767px) 45vw, 200px"
+								sizes="auto, calc(50vw - 41px)"
 								className="hidden object-cover dark:block"
 							/>
 							<div
@@ -118,14 +118,14 @@ export function HobbiesGridItemClient({ hobbies }: { hobbies: Hobby[] }) {
 										src={hobby.lightThemeImage}
 										alt=""
 										fill
-										sizes="200px"
+										sizes="auto, (max-width: 1070px) calc(31vw - 19px), 192px"
 										className="object-cover object-center dark:hidden"
 									/>
 									<Image
 										src={hobby.darkThemeImage}
 										alt=""
 										fill
-										sizes="200px"
+										sizes="auto, (max-width: 1070px) calc(31vw - 19px), 192px"
 										className="hidden object-cover object-center dark:block"
 									/>
 								</div>

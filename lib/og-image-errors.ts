@@ -17,6 +17,7 @@ export function reportOgImageError(
 	void projectId;
 	if (
 		[
+			'placeholder-failed',
 			'upload-failed',
 			'delete-failed',
 			'persist-failed',

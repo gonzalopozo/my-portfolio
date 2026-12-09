@@ -7,6 +7,7 @@ import { File } from 'lucide-react';
 import { GridItemShowMoreButton } from '@/components/public/grid-item-show-more-button';
 import { cn } from '@/lib/utils';
 import type { Settings } from '@/lib/types';
+import portrait from '@/public/cv_pic.png';
 
 interface InfoGridItemContentProps {
 	infoAboutMe: Omit<Settings, 'id' | 'updatedAt'>;
@@ -25,13 +26,14 @@ export function InfoGridItemContent({ infoAboutMe }: InfoGridItemContentProps) {
 				<div className="grid grid-cols-[5rem_minmax(0,1fr)] items-center gap-4">
 					<div className="aspect-3/4 overflow-hidden rounded-2xl bg-muted">
 						<Image
-							src="/cv_pic.png"
+							src={portrait}
 							width={400}
 							height={533}
 							alt="Gonzalo Pozo, Full Stack Developer"
 							sizes="(max-width: 767px) 80px, 240px"
 							className="size-full object-cover"
-							priority
+							placeholder="blur"
+							preload
 						/>
 					</div>
 					<div className="flex min-w-0 flex-col gap-2">
@@ -90,13 +92,14 @@ export function InfoGridItemContent({ infoAboutMe }: InfoGridItemContentProps) {
 				<div className="relative flex min-h-0 min-w-0 items-center justify-center border-b border-border p-3 md:border-r md:border-b-0 md:p-5">
 					<div className="relative h-full w-[min(72%,18rem)] overflow-hidden rounded-2xl bg-muted shadow-inner md:aspect-3/4 md:w-auto md:max-w-70">
 						<Image
-							src="/cv_pic.png"
+							src={portrait}
 							width={400}
 							height={533}
 							alt="Gonzalo Pozo, Full Stack Developer"
 							sizes="(max-width: 767px) 80px, 240px"
 							className="size-full object-cover grayscale motion-safe:transition-transform motion-safe:duration-500 motion-safe:ease-out md:group-hover/card:scale-105 md:group-hover/card:grayscale-0"
-							priority
+							placeholder="blur"
+							preload
 						/>
 					</div>
 				</div>

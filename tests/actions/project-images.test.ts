@@ -53,6 +53,7 @@ import { parseOgImageWarning } from '@/lib/og-image-feedback';
 
 const oldImage = 'https://store.public.blob.vercel-storage.com/og-images/7-123.png';
 const source = 'https://example.com/project';
+const blurDataUrl = 'data:image/webp;base64,fixture';
 const error: OgImageError = {
 	code: 'timeout',
 	stage: 'page-fetch',
@@ -92,6 +93,7 @@ beforeEach(() => {
 		ok: true,
 		url: 'https://store.public.blob.vercel-storage.com/og-images/7-124.png',
 		operationId: error.reference,
+		blurDataUrl,
 	});
 	mocks.persist.mockResolvedValue({ ok: true });
 	mocks.cleanup.mockResolvedValue({ ok: true });
@@ -104,6 +106,18 @@ beforeEach(() => {
 afterEach(() => vi.restoreAllMocks());
 
 describe('project image action feedback', () => {
+	it('passes only the generated preview through on creation', async () => {
+		mocks.select.mockReturnValue({ from: async () => [{ maxOrder: 0 }] });
+		const data = form();
+		data.set('ogImageBlurDataUrl', 'untrusted preview');
+		await expect(createProject(data)).rejects.toThrow('redirect');
+		expect(mocks.persist).toHaveBeenCalledWith(
+			expect.objectContaining({ operationId: error.reference, blurDataUrl }),
+			source,
+			expect.anything(),
+		);
+	});
+
 	it('creates the project despite image acquisition failure', async () => {
 		mocks.select.mockReturnValue({ from: async () => [{ maxOrder: 0 }] });
 		mocks.upload.mockResolvedValue({ ok: false, error });
@@ -116,7 +130,7 @@ describe('project image action feedback', () => {
 		expect((await refreshProjectOgImage(7)).data).toEqual({ ok: true });
 		expect(mocks.upload).toHaveBeenCalledWith(source, 7, oldImage, expect.anything());
 		expect(mocks.persist).toHaveBeenCalledWith(
-			error.reference,
+			expect.objectContaining({ operationId: error.reference, blurDataUrl }),
 			source,
 			mocks.upload.mock.calls[0][3],
 		);
@@ -143,10 +157,12 @@ describe('project image action feedback', () => {
 	it('does not refetch for an unchanged source', async () => {
 		await expect(updateProject(7, form())).rejects.toThrow('redirect');
 		expect(mocks.upload).not.toHaveBeenCalled();
+		expect(mocks.set.mock.calls[0][0]).not.toHaveProperty('ogImageBlurDataUrl');
 	});
 	it('records cleanup alongside reference removal before touching storage', async () => {
 		mocks.cleanup.mockResolvedValue({ ok: false, error: cleanupError });
 		await expect(updateProject(7, form(''))).rejects.toThrow('redirect');
+		expect(mocks.set).toHaveBeenCalledWith({ ogImageUrl: null, ogImageBlurDataUrl: null });
 		expect(mocks.record).toHaveBeenCalledWith(expect.anything(), 7, oldImage);
 		expect(mocks.record.mock.invocationCallOrder[0]).toBeLessThan(
 			mocks.cleanup.mock.invocationCallOrder[0],

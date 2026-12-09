@@ -57,6 +57,13 @@
 			"when": 1794562812201,
 			"tag": "0007_project_image_operations",
 			"breakpoints": true
+		},
+		{
+			"idx": 8,
+			"version": "6",
+			"when": 1796817237831,
+			"tag": "0008_project_image_blur",
+			"breakpoints": true
 		}
 	]
 }

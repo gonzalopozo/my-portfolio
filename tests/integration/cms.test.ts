@@ -65,7 +65,7 @@ import * as experienceActions from '@/lib/actions/experiences';
 import * as skillActions from '@/lib/actions/skills';
 import * as socialActions from '@/lib/actions/social-links';
 import { updateSiteSettings } from '@/lib/actions/settings';
-import { getPublicProjects, getProjectById } from '@/lib/queries/projects';
+import { getProjects, getPublicProjects, getProjectById } from '@/lib/queries/projects';
 import { getPublicExperiences, getExperienceById } from '@/lib/queries/experiences';
 import {
 	getPublicUsedSkills,
@@ -155,6 +155,19 @@ describe('CMS actions against complete migrated databases', () => {
 		).resolves.toMatchObject({ serverError: expect.any(String) });
 		expect((await getProjectById(1))?.title).toBe('Synthetic portfolio project');
 		expect(context.updateTag).not.toHaveBeenCalled();
+	});
+	it('preserves image metadata on edits and selects the preview only for public cards', async () => {
+		const url = 'https://example.com/project';
+		const ogImageUrl = 'https://fixture.public.blob.vercel-storage.com/og-images/1-1.png';
+		const ogImageBlurDataUrl = 'data:image/webp;base64,fixture';
+		await fixture.db.update(projects).set({ url, ogImageUrl });
+		await fixture.db.update(projects).set({ ogImageBlurDataUrl });
+		await expect(projectActions.updateProject(1, projectForm({ url }))).rejects.toThrow(
+			'REDIRECT:/dashboard/projects',
+		);
+		expect((await getPublicProjects())[0]).toMatchObject({ ogImageUrl, ogImageBlurDataUrl });
+		expect((await getProjects())[0]).not.toHaveProperty('ogImageBlurDataUrl');
+		expect(await getProjectById(1)).not.toHaveProperty('ogImageBlurDataUrl');
 	});
 	it('normalizes project ordering gaps atomically and rejects invalid positions', async () => {
 		await fixture.db.update(projects).set({ order: 5 }).where(eq(projects.id, 1));

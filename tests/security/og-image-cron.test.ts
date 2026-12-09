@@ -1,13 +1,77 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
-const mocks = vi.hoisted(() => ({ reconcile: vi.fn() }));
+const mocks = vi.hoisted(() => ({
+	reconcile: vi.fn(),
+	backfill: vi.fn(),
+	revalidatePath: vi.fn(),
+	revalidateTag: vi.fn(),
+}));
 vi.mock('server-only', () => ({}));
 vi.mock('@/lib/og-image/store', () => ({ reconcileProjectImages: mocks.reconcile }));
-import { GET } from '@/app/api/cron/og-images/route';
+vi.mock('@/lib/og-image/backfill', () => ({ backfillProjectImageBatch: mocks.backfill }));
+vi.mock('next/cache', () => ({
+	revalidateTag: mocks.revalidateTag,
+	revalidatePath: mocks.revalidatePath,
+}));
+import { GET, POST } from '@/app/api/cron/og-images/route';
+import { PUBLIC_PROJECTS_CACHE_TAG } from '@/lib/cache-tags';
 
 afterEach(() => {
 	vi.restoreAllMocks();
 	vi.unstubAllEnvs();
 	mocks.reconcile.mockReset();
+	mocks.backfill.mockReset();
+	mocks.revalidatePath.mockReset();
+	mocks.revalidateTag.mockReset();
+});
+
+describe('OG preview backfill operator route', () => {
+	const secret = 'synthetic-cron-secret';
+	function post(query = '', authorization = `Bearer ${secret}`) {
+		return POST(
+			new Request(`https://example.test/api/cron/og-images${query}`, {
+				method: 'POST',
+				headers: { authorization },
+			}),
+		);
+	}
+
+	it('rejects unauthorized and malformed requests before reading data', async () => {
+		vi.stubEnv('CRON_SECRET', secret);
+		expect((await post('?mode=apply', 'Bearer invalid')).status).toBe(401);
+		expect((await post('?mode=apply&afterId=-1')).status).toBe(400);
+		expect(mocks.backfill).not.toHaveBeenCalled();
+		expect(mocks.revalidateTag).not.toHaveBeenCalled();
+	});
+
+	it('defaults to a dry run and leaves cached results alone', async () => {
+		vi.stubEnv('CRON_SECRET', secret);
+		mocks.backfill.mockResolvedValue({
+			records: [{ id: 1, status: 'ready' }],
+			nextAfterId: null,
+		});
+		const response = await post();
+		expect(response.status).toBe(200);
+		expect(response.headers.get('cache-control')).toBe('no-store');
+		expect(mocks.backfill).toHaveBeenCalledWith({
+			afterId: 0,
+			mode: 'dry-run',
+			regenerate: false,
+		});
+		expect(mocks.revalidateTag).not.toHaveBeenCalled();
+		expect(mocks.revalidatePath).not.toHaveBeenCalled();
+	});
+
+	it.each([
+		[{ id: 1, status: 'updated' }, 1],
+		[{ id: 1, status: 'skipped', reason: 'existing' }, null],
+		[{ id: 1, status: 'failed', reason: 'write-failed' }, 1],
+	])('expires the project cache after an apply result %j', async (record, nextAfterId) => {
+		vi.stubEnv('CRON_SECRET', secret);
+		mocks.backfill.mockResolvedValue({ records: [record], nextAfterId });
+		expect((await post('?mode=apply&afterId=0&regenerate=true')).status).toBe(200);
+		expect(mocks.revalidateTag).toHaveBeenCalledWith(PUBLIC_PROJECTS_CACHE_TAG, { expire: 0 });
+		expect(mocks.revalidatePath).toHaveBeenCalledWith('/');
+	});
 });
 describe('OG recovery cron authorization', () => {
 	it.each([undefined, '', 'Bearer wrong'])(

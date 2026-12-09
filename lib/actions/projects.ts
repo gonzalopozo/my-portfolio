@@ -51,7 +51,7 @@ async function replaceProjectImage(
 ): Promise<ProjectImageActionResult> {
 	const uploaded = await saveImageInVercelBlob(url, projectId, previousImage, budget);
 	if (!uploaded.ok) return uploaded;
-	return persistProjectImage(uploaded.operationId, url, budget);
+	return persistProjectImage(uploaded, url, budget);
 }
 
 function getImageIssue(result: ProjectImageActionResult): OgImageError | undefined {
@@ -212,7 +212,7 @@ export async function updateProject(id: number, formData: FormData): Promise<Adm
 					db.transaction(async (tx) => {
 						const saved = await tx
 							.update(projects)
-							.set({ ogImageUrl: null })
+							.set({ ogImageUrl: null, ogImageBlurDataUrl: null })
 							.where(
 								and(
 									eq(projects.id, id),

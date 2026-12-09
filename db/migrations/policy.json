@@ -38,5 +38,10 @@
 		"tag": "0007_project_image_operations",
 		"sha256": "cb96dc8c4b8c747c69b73bd07c67df85ddf1fa94ceb64f172c5f6b7dcf168480",
 		"kind": "expand"
+	},
+	{
+		"tag": "0008_project_image_blur",
+		"sha256": "115b6245892006af7c9b45e16246461b57cd182334d4681ebcb86481ddfb7a39",
+		"kind": "expand"
 	}
 ]

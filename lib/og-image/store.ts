@@ -9,7 +9,11 @@ import { del } from '@/lib/blob';
 import { isProjectImageUrl } from '@/lib/security/blob-ownership';
 import { reportOgImageError } from '@/lib/og-image-errors';
 import { logOperation } from '@/lib/observability/logger';
-import type { OgImageResult, ProjectImageActionResult } from '@/lib/og-image-feedback';
+import type {
+	OgImageResult,
+	ProjectImageActionResult,
+	UploadedOgImage,
+} from '@/lib/og-image-feedback';
 import { ImageBudget, OgImageOperationError } from './budget';
 
 type Transaction = Parameters<Parameters<typeof db.transaction>[0]>[0];
@@ -86,22 +90,29 @@ export async function recordImageCleanup(
 
 /** Pending-state fencing and the project CAS must commit together. */
 export async function persistProjectImage(
-	operationId: string,
+	upload: UploadedOgImage,
 	source: string,
 	budget: ImageBudget,
 ): Promise<ProjectImageActionResult> {
+	const { operationId } = upload;
 	try {
 		const applied = await budget.run(3000, () =>
 			db.transaction(async (tx) => {
 				const [operation] = await tx
 					.update(operations)
 					.set({ updatedAt: Date.now() })
-					.where(and(eq(operations.id, operationId), eq(operations.state, 'pending')))
+					.where(
+						and(
+							eq(operations.id, operationId),
+							eq(operations.state, 'pending'),
+							eq(operations.candidateUrl, upload.url),
+						),
+					)
 					.returning();
 				if (!operation?.candidateUrl) return false;
 				const saved = await tx
 					.update(projects)
-					.set({ ogImageUrl: operation.candidateUrl })
+					.set({ ogImageUrl: operation.candidateUrl, ogImageBlurDataUrl: null })
 					.where(
 						and(
 							eq(projects.id, operation.projectId),
@@ -112,6 +123,16 @@ export async function persistProjectImage(
 						),
 					)
 					.returning({ id: projects.id });
+				if (saved.length) {
+					// The legacy-writer trigger clears previews on URL changes.
+					await tx
+						.update(projects)
+						.set({
+							ogImageBlurDataUrl: upload.blurDataUrl,
+							updatedAt: projects.updatedAt,
+						})
+						.where(eq(projects.id, operation.projectId));
+				}
 				await tx
 					.update(operations)
 					.set({

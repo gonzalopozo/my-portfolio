@@ -1,3 +1,5 @@
+import 'next/image-types/global';
+
 export type SkillType =
 	'fullstack' | 'frontend' | 'backend' | 'database' | 'devops' | 'practices' | 'tools' | 'other';
 
@@ -21,6 +23,10 @@ export interface ProjectInfo {
 	createdAt: Date;
 	updatedAt: Date;
 	projectSkills: { skill: Skill }[];
+}
+
+export interface PublicProjectInfo extends ProjectInfo {
+	ogImageBlurDataUrl: string | null;
 }
 
 export interface SocialLinkInfo {

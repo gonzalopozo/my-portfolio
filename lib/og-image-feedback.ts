@@ -21,6 +21,8 @@ const errorMessages = {
 		'El archivo no es una imagen PNG, JPEG, WebP, GIF o AVIF válida. Revisa la imagen de origen.',
 	'image-too-complex':
 		'La imagen supera el límite de 20 millones de píxeles entre todos sus fotogramas. Reduce su tamaño.',
+	'placeholder-failed':
+		'No se pudo generar la vista previa de la imagen. Revisa la imagen de origen e inténtalo de nuevo.',
 	'persistence-uncertain':
 		'No se pudo confirmar el resultado. Recarga la página antes de reintentar. La limpieza pendiente se resolverá automáticamente.',
 	'upload-failed':
@@ -50,6 +52,7 @@ const stages = [
 	'image-dns',
 	'image-fetch',
 	'image-body',
+	'placeholder',
 	'upload',
 	'persistence',
 	'cleanup',
@@ -65,8 +68,14 @@ export interface OgImageError {
 
 export type OgImageResult = { ok: true } | { ok: false; error: OgImageError };
 
+export interface UploadedOgImage {
+	url: string;
+	operationId: string;
+	blurDataUrl: string;
+}
+
 export type OgImageUploadResult =
-	{ ok: true; url: string; operationId: string } | { ok: false; error: OgImageError };
+	({ ok: true } & UploadedOgImage) | { ok: false; error: OgImageError };
 
 export type ProjectImageActionResult =
 	{ ok: true; warning?: OgImageError } | { ok: false; error: OgImageError };

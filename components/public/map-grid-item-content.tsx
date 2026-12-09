@@ -9,6 +9,7 @@ import { Dialog, DialogContent, DialogDescription, DialogTitle } from '@/compone
 import { usePortfolioMedia } from '@/components/public/use-portfolio-media';
 import { cn } from '@/lib/utils';
 import { useDeferredMap } from '@/components/public/use-deferred-map';
+import locationPhoto from '@/public/arroyomolinos.jpg';
 
 const LocationMap = dynamic(() => import('@/components/public/location-map'), {
 	ssr: false,
@@ -126,10 +127,11 @@ export function MapGridItemContent({ fingerIcon, clickIcon }: MapGridItemContent
 		>
 			<div className={cn('absolute inset-0', showMap && 'invisible')} aria-hidden="true">
 				<Image
-					src="/arroyomolinos.jpg"
+					src={locationPhoto}
 					alt=""
 					fill
-					sizes="(max-width: 767px) 50vw, (max-width: 1071px) 50vw, 25vw"
+					sizes="auto, (max-width: 767px) calc(50vw - 24px), (max-width: 1070px) calc(46.5vw - 8px), 300px"
+					placeholder="blur"
 					className="object-cover"
 				/>
 				<span className="absolute inset-x-3 bottom-3 w-fit rounded-md bg-media-background/80 px-2 py-1 text-xs text-media-foreground">
