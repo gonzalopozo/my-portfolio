@@ -157,6 +157,18 @@ test('forged session cookies do not expose administrative data or create redirec
 	await expect(page.getByRole('heading', { name: 'Login', exact: true })).toBeVisible();
 });
 
+test.describe('before login hydration', () => {
+	test.use({ javaScriptEnabled: false });
+
+	test('keeps credentials and submission unavailable', async ({ page }) => {
+		await page.goto('/login');
+		await expect(page.locator('form')).toHaveAttribute('method', 'post');
+		await expect(page.getByLabel('Email:', { exact: true })).toBeDisabled();
+		await expect(page.getByLabel('Password:', { exact: true })).toBeDisabled();
+		await expect(page.getByRole('button', { name: 'Login!' })).toBeDisabled();
+	});
+});
+
 test('login and logout work across document boundaries', async ({ page }) => {
 	if (!process.env.CSP_TEST_ADMIN_EMAIL || !process.env.CSP_TEST_ADMIN_PASSWORD)
 		throw new Error('Dedicated test administrator credentials are required.');

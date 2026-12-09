@@ -140,6 +140,10 @@ certificate; TLS/CSRF/SSRF protections are not disabled. Public font downloads m
 occur during build; application providers use deterministic fixtures. No test
 endpoint or public authentication bypass is added.
 
+The local HTTPS server closes broken connections so browsers can retry
+interrupted asset requests. Requests that reach Next.js use its production
+handler and response codes.
+
 The isolated HTTPS server keeps the performance epoch aligned with the host wall
 clock. Next's cache handlers mix those clocks; a host clock correction can otherwise
 leave invalidated entries temporarily fresh. The monotonic duration clock and the
@@ -245,6 +249,7 @@ The icon picker, social-link text fields and submit button, and settings control
 remain disabled until hydration attaches their handlers. Social-link text entry and
 submission wait for the hydrated action handler, avoiding an early document submission
 while bootstrap scripts load. They also stay disabled while the action is pending.
+The login credentials and submit control wait for hydration, and the form uses POST.
 Settings disables controls during a save and announces completion only
 after its action resolves. Browser setup and restoration await that acknowledgement
 and the end of the React transition before reloading; HTTP completion alone is not

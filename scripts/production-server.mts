@@ -34,6 +34,10 @@ const server = createServer(
 		});
 	},
 );
+// Close failed connections so browsers can retry interrupted asset requests.
+server.on('clientError', (_error, socket) => {
+	socket.destroy();
+});
 server.listen(3443, 'localhost');
 
 async function close() {
