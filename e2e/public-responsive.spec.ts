@@ -92,6 +92,7 @@ test.describe('mobile section navigation', () => {
 		await page.goto('/');
 		const grid = page.locator('[data-portfolio-grid]');
 		await expect(grid).toHaveAttribute('data-layout', 'mobile');
+		await expect(grid).toHaveAttribute('data-grid-ready', 'true');
 		const homeIds = await grid
 			.locator('[data-portfolio-card]')
 			.evaluateAll((cards) => cards.map((card) => card.getAttribute('data-portfolio-card')));
