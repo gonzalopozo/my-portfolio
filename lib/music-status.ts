@@ -61,11 +61,6 @@ export interface MusicSnapshot extends MusicDiagnostics {
 	track: Track | null;
 }
 
-export interface MusicRefreshState {
-	error: string | null;
-	message: string | null;
-}
-
 /** Fixed copy keeps provider responses and exception details out of the dashboard. */
 export const MUSIC_ISSUE_MESSAGES: Record<MusicIssueCode, string> = {
 	'missing-configuration':

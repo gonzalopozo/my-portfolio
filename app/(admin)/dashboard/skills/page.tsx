@@ -1,3 +1,4 @@
+import { DeleteRecordButton } from '@/components/admin/delete-record-button';
 import { safeWebUrl } from '@/lib/security/urls';
 import { requireAdminPage } from '@/lib/admin';
 import { Button } from '@/components/ui/button';
@@ -13,7 +14,7 @@ import {
 import { Badge } from '@/components/ui/badge';
 import { getAllSkills } from '@/lib/queries/skills';
 import Link from 'next/link';
-import { Plus, Pencil, ExternalLink, Trash } from 'lucide-react';
+import { Plus, Pencil, ExternalLink } from 'lucide-react';
 import { deleteSkill } from '@/lib/actions/skills';
 import { DynamicIcon } from '@/components/public/dynamic-icon';
 import { SkillColorCell } from '@/components/admin/skill-color-cell';
@@ -158,14 +159,10 @@ export default async function SkillsDashboardPage() {
 													Editar
 												</Link>
 											</Button>
-											<Button
-												variant="destructive"
-												size="sm"
-												onClick={deleteSkill.bind(null, skill.id)}
-											>
-												<Trash className="size-3.5" />
-												Eliminar
-											</Button>
+											<DeleteRecordButton
+												action={deleteSkill}
+												id={skill.id}
+											/>
 										</TableCell>
 									</TableRow>
 								))}

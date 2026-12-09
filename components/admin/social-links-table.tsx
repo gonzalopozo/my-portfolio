@@ -3,7 +3,7 @@
 import { safeWebUrl } from '@/lib/security/urls';
 
 import { DragDropProvider } from '@dnd-kit/react';
-import { Pencil, ExternalLink, Trash } from 'lucide-react';
+import { Pencil, ExternalLink } from 'lucide-react';
 import Link from 'next/link';
 import { toast } from 'sonner';
 import { SortableTableBody, SortableTableRow } from '@/components/admin/sortable-table';
@@ -12,12 +12,14 @@ import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Table, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { updateSocialLinkOrder } from '@/lib/actions/social-links';
+import type { AdminActionResult } from '@/lib/actions/result';
+import { DeleteRecordButton } from '@/components/admin/delete-record-button';
 import { type SocialLinkInfo } from '@/lib/types';
 import { formatDate } from '@/lib/utils';
 
 interface SocialLinksTableProps {
 	socialLinks: SocialLinkInfo[];
-	onDelete: (id: number) => Promise<void>;
+	onDelete: (id: number) => Promise<AdminActionResult>;
 }
 
 export function SocialLinksTable({
@@ -30,7 +32,7 @@ export function SocialLinksTable({
 		isSaving,
 	} = useSortableTableOrder({
 		items: serverSocialLinks,
-		updateOrder: updateSocialLinkOrder,
+		updateOrder: (socialLinkId, newOrder) => updateSocialLinkOrder({ socialLinkId, newOrder }),
 		onSuccess: (name, newOrder) => {
 			toast.success(`Enlace "${name}" actualizado a la posición ${newOrder}`);
 		},
@@ -106,15 +108,7 @@ export function SocialLinksTable({
 											Editar
 										</Link>
 									</Button>
-									<Button
-										onClick={() => onDelete(socialLink.id)}
-										variant="destructive"
-										size="sm"
-										className="gap-1.5"
-									>
-										<Trash data-icon="inline-start" aria-hidden="true" />
-										Eliminar
-									</Button>
+									<DeleteRecordButton action={onDelete} id={socialLink.id} />
 								</div>
 							</TableCell>
 						</SortableTableRow>

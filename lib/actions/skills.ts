@@ -5,8 +5,12 @@ import { observeOperation } from '@/lib/observability/operation';
 import { skills } from '@/db/schema/portfolio';
 import { PUBLIC_EXPERIENCES_CACHE_TAG, PUBLIC_PROJECTS_CACHE_TAG } from '@/lib/cache-tags';
 import { entityIdSchema } from '@/lib/schemas/common';
+import { z } from '@/lib/zod';
 import { skillSchema } from '@/lib/schemas/skills';
 import { requireAdmin } from '@/lib/admin';
+import { unexpectedActionFailure, validationFailure } from '@/lib/actions/errors';
+import { ADMIN_ACTION_ERROR, type AdminActionResult } from '@/lib/actions/result';
+import { formDataInput } from '@/lib/actions/form-data';
 import {
 	deleteSkillIcon,
 	prepareSkillIconUpload,
@@ -17,25 +21,24 @@ import { and, eq, isNull } from 'drizzle-orm';
 import { revalidatePath, updateTag } from 'next/cache';
 import { redirect } from 'next/navigation';
 
-export type SkillActionState = { error: string | null };
-
 const MISSING_CUSTOM_ICON = 'Selecciona un archivo SVG para el icono personalizado.';
 
-function parseSkill(formData: FormData) {
-	if (!(formData instanceof FormData)) return;
+const skillFormFields = skillSchema.safeExtend({
+	customIcon: z.union([z.string(), z.instanceof(File)]).optional(),
+});
 
-	return skillSchema.safeParse({
-		name: formData.get('name') ?? undefined,
-		type: formData.get('type') ?? undefined,
-		icon: formData.get('icon') ?? undefined,
-		useCustomIcon: formData.get('useCustomIcon') ?? undefined,
-		url: formData.get('url') ?? undefined,
-		useColor: formData.get('useColor') ?? undefined,
-		customColor: formData.get('customColor') ?? undefined,
-	});
-}
+const skillFormInput = formDataInput(skillFormFields, (formData) => ({
+	name: formData.get('name') ?? undefined,
+	type: formData.get('type') ?? undefined,
+	icon: formData.get('icon') ?? undefined,
+	useCustomIcon: formData.get('useCustomIcon') ?? undefined,
+	url: formData.get('url') ?? undefined,
+	useColor: formData.get('useColor') ?? undefined,
+	customColor: formData.get('customColor') ?? undefined,
+	customIcon: formData.get('customIcon') ?? undefined,
+}));
 
-async function prepareCustomIcon(file: FormDataEntryValue | undefined) {
+async function prepareCustomIcon(file: File | string | undefined) {
 	if (file === undefined) return;
 	if (!(file instanceof File))
 		throw new SkillIconValidationError('Selecciona un archivo SVG (.svg).');
@@ -50,116 +53,131 @@ function updatePublicSkillTags() {
 	revalidatePath('/');
 }
 
-export async function createSkill(
-	_previousState: SkillActionState,
-	formData: FormData,
-): Promise<SkillActionState> {
-	await requireAdmin();
-
-	const parsed = parseSkill(formData);
-	if (!parsed?.success) return { error: 'Revisa los datos de la habilidad y el color.' };
-
-	let customIconUrl: string | null = null;
-	const { useCustomIcon, ...data } = parsed.data;
+export async function createSkill(formData: FormData): Promise<AdminActionResult> {
 	try {
-		if (useCustomIcon) {
-			const replacement = await prepareCustomIcon(formData.get('customIcon') ?? undefined);
-			if (!replacement) return { error: MISSING_CUSTOM_ICON };
-			customIconUrl = await uploadSkillIcon(replacement);
-		}
-		await db.insert(skills).values({
-			...data,
-			customIconUrl,
-			icon: data.icon ?? null,
-			url: data.url ?? null,
-		});
-	} catch (error) {
-		if (customIconUrl) await deleteSkillIcon(customIconUrl);
-		if (error instanceof SkillIconValidationError) return { error: error.message };
-		return { error: 'No se pudo crear la habilidad. Inténtalo de nuevo.' };
-	}
+		await requireAdmin();
+		const parsed = skillFormInput.safeParse(formData);
+		if (!parsed.success) return validationFailure(parsed.error);
 
-	updatePublicSkillTags();
-	redirect('/dashboard/skills');
-}
-
-export async function updateSkill(
-	id: number,
-	_previousState: SkillActionState,
-	formData: FormData,
-): Promise<SkillActionState> {
-	await requireAdmin();
-
-	const parsed = parseSkill(formData);
-	if (!parsed?.success) return { error: 'Revisa los datos de la habilidad y el color.' };
-	if (!entityIdSchema.safeParse(id).success) return { error: 'La habilidad no es válida.' };
-
-	let previousIconUrl: string | null = null;
-	let customIconUrl: string | null = null;
-	const { useCustomIcon, ...data } = parsed.data;
-	try {
-		const replacement = useCustomIcon
-			? await prepareCustomIcon(formData.get('customIcon') ?? undefined)
-			: undefined;
-		const [existing] = await db
-			.select({ customIconUrl: skills.customIconUrl })
-			.from(skills)
-			.where(eq(skills.id, id));
-		if (!existing) return { error: 'La habilidad ya no existe.' };
-		previousIconUrl = existing.customIconUrl;
-		if (replacement) customIconUrl = await uploadSkillIcon(replacement);
-		else if (useCustomIcon) {
-			if (!previousIconUrl) return { error: MISSING_CUSTOM_ICON };
-			customIconUrl = previousIconUrl;
-		}
-		const updated = await db
-			.update(skills)
-			.set({
+		let customIconUrl: string | null = null;
+		const { useCustomIcon, customIcon, ...data } = parsed.data;
+		try {
+			if (useCustomIcon) {
+				const replacement = await prepareCustomIcon(customIcon);
+				if (!replacement) {
+					return { validationErrors: { customIcon: { _errors: [MISSING_CUSTOM_ICON] } } };
+				}
+				customIconUrl = await uploadSkillIcon(replacement);
+			}
+			await db.insert(skills).values({
 				...data,
 				customIconUrl,
 				icon: data.icon ?? null,
 				url: data.url ?? null,
-				customColor: data.useColor ? data.customColor : undefined,
-			})
-			// Avoid retaining or deleting a blob changed by a concurrent save.
-			.where(
-				and(
-					eq(skills.id, id),
-					previousIconUrl === null
-						? isNull(skills.customIconUrl)
-						: eq(skills.customIconUrl, previousIconUrl),
-				),
-			)
-			.returning({ id: skills.id });
-		if (updated.length === 0) {
-			if (customIconUrl && customIconUrl !== previousIconUrl)
-				await deleteSkillIcon(customIconUrl);
-			return { error: 'La habilidad ha cambiado. Recarga la página e inténtalo de nuevo.' };
+			});
+		} catch (error) {
+			if (customIconUrl) await deleteSkillIcon(customIconUrl);
+			if (error instanceof SkillIconValidationError) {
+				return { validationErrors: { customIcon: { _errors: [error.message] } } };
+			}
+			throw error;
 		}
-	} catch (error) {
-		if (customIconUrl && customIconUrl !== previousIconUrl)
-			await deleteSkillIcon(customIconUrl);
-		if (error instanceof SkillIconValidationError) return { error: error.message };
-		return { error: 'No se pudo guardar la habilidad. Inténtalo de nuevo.' };
-	}
-	if (previousIconUrl !== customIconUrl) await deleteSkillIcon(previousIconUrl);
 
-	updatePublicSkillTags();
+		updatePublicSkillTags();
+	} catch (error) {
+		return unexpectedActionFailure(error);
+	}
 	redirect('/dashboard/skills');
 }
 
-export async function deleteSkill(id: number) {
-	await requireAdmin();
-	if (!entityIdSchema.safeParse(id).success) return;
+export async function updateSkill(id: number, formData: FormData): Promise<AdminActionResult> {
+	try {
+		await requireAdmin();
+		const parsed = skillFormInput.safeParse(formData);
+		if (!parsed.success) return validationFailure(parsed.error);
 
-	const deleted = await observeOperation('cms.skills.delete', () =>
-		db
-			.delete(skills)
-			.where(eq(skills.id, id))
-			.returning({ customIconUrl: skills.customIconUrl }),
-	);
-	if (deleted[0]) await deleteSkillIcon(deleted[0].customIconUrl);
+		let previousIconUrl: string | null = null;
+		let customIconUrl: string | null = null;
+		let saved: boolean;
+		const { useCustomIcon, customIcon, ...data } = parsed.data;
+		try {
+			const replacement = useCustomIcon ? await prepareCustomIcon(customIcon) : undefined;
+			if (!entityIdSchema.safeParse(id).success) return { serverError: ADMIN_ACTION_ERROR };
+			const [existing] = await db
+				.select({ customIconUrl: skills.customIconUrl })
+				.from(skills)
+				.where(eq(skills.id, id));
+			if (!existing) return { serverError: 'La habilidad ya no existe.' };
+			previousIconUrl = existing.customIconUrl;
+			if (replacement) customIconUrl = await uploadSkillIcon(replacement);
+			else if (useCustomIcon) {
+				if (!previousIconUrl) {
+					return { validationErrors: { customIcon: { _errors: [MISSING_CUSTOM_ICON] } } };
+				}
+				customIconUrl = previousIconUrl;
+			}
+			const updated = await db
+				.update(skills)
+				.set({
+					...data,
+					customIconUrl,
+					icon: data.icon ?? null,
+					url: data.url ?? null,
+					customColor: data.useColor ? data.customColor : undefined,
+				})
+				// Avoid retaining or deleting a blob changed by a concurrent save.
+				.where(
+					and(
+						eq(skills.id, id),
+						previousIconUrl === null
+							? isNull(skills.customIconUrl)
+							: eq(skills.customIconUrl, previousIconUrl),
+					),
+				)
+				.returning({ id: skills.id });
+			saved = updated.length > 0;
+		} catch (error) {
+			if (customIconUrl && customIconUrl !== previousIconUrl)
+				await deleteSkillIcon(customIconUrl);
+			if (error instanceof SkillIconValidationError) {
+				return { validationErrors: { customIcon: { _errors: [error.message] } } };
+			}
+			throw error;
+		}
+		if (!saved) {
+			if (customIconUrl && customIconUrl !== previousIconUrl)
+				await deleteSkillIcon(customIconUrl);
+			return {
+				serverError: 'La habilidad ha cambiado. Recarga la página e inténtalo de nuevo.',
+			};
+		}
+		if (previousIconUrl !== customIconUrl) await deleteSkillIcon(previousIconUrl);
 
-	updatePublicSkillTags();
-	revalidatePath('/dashboard/skills');
+		updatePublicSkillTags();
+	} catch (error) {
+		return unexpectedActionFailure(error);
+	}
+	redirect('/dashboard/skills');
+}
+
+export async function deleteSkill(id: number): Promise<AdminActionResult> {
+	try {
+		await requireAdmin();
+		const parsedId = entityIdSchema.safeParse(id);
+		if (!parsedId.success) return validationFailure(parsedId.error);
+
+		const deleted = await observeOperation('cms.skills.delete', () =>
+			db
+				.delete(skills)
+				.where(eq(skills.id, id))
+				.returning({ customIconUrl: skills.customIconUrl }),
+		);
+		if (deleted[0]) await deleteSkillIcon(deleted[0].customIconUrl);
+
+		updatePublicSkillTags();
+		revalidatePath('/dashboard/skills');
+		return {};
+	} catch (error) {
+		return unexpectedActionFailure(error);
+	}
 }

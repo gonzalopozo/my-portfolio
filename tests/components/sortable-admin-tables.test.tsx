@@ -1,4 +1,5 @@
-import { act, cleanup, fireEvent, render, screen, within } from '@testing-library/react';
+import type { AdminActionResult } from '@/lib/actions/result';
+import { act, cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { type ReactNode } from 'react';
 import { type DragEndEvent } from '@dnd-kit/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
@@ -86,15 +87,16 @@ function dropFirstRowToSecond() {
 
 beforeEach(() => {
 	vi.clearAllMocks();
-	mocks.updateProjectOrder.mockResolvedValue('Portfolio');
-	mocks.updateSocialLinkOrder.mockResolvedValue('GitHub');
-	mocks.onDelete.mockResolvedValue(undefined);
+	mocks.updateProjectOrder.mockResolvedValue({ data: 'Portfolio' });
+	mocks.updateSocialLinkOrder.mockResolvedValue({ data: 'GitHub' });
+	mocks.onDelete.mockResolvedValue({});
 });
 afterEach(cleanup);
 
 describe.each([
 	{
 		entity: 'social links',
+		orderInput: { socialLinkId: 1, newOrder: 2 },
 		firstName: 'GitHub',
 		secondName: 'LinkedIn',
 		dashboardPath: 'social-links',
@@ -104,6 +106,7 @@ describe.each([
 	},
 	{
 		entity: 'projects',
+		orderInput: { projectId: 1, newOrder: 2 },
 		firstName: 'Portfolio',
 		secondName: 'Dashboard',
 		dashboardPath: 'projects',
@@ -119,8 +122,16 @@ describe.each([
 	},
 ])(
 	'$entity sortable table',
-	({ firstName, secondName, dashboardPath, updateOrder, successMessage, renderTable }) => {
-		it('keeps edit, external-link, and delete actions with accessible drag handles', () => {
+	({
+		firstName,
+		secondName,
+		dashboardPath,
+		orderInput,
+		updateOrder,
+		successMessage,
+		renderTable,
+	}) => {
+		it('keeps edit, external-link, and delete actions with accessible drag handles', async () => {
 			render(renderTable());
 			const firstRow = within(screen.getAllByRole('row')[1]);
 			expect(firstRow.getByRole('link', { name: 'Editar' }).getAttribute('href')).toBe(
@@ -135,7 +146,7 @@ describe.each([
 			expect(externalLink?.getAttribute('target')).toBe('_blank');
 			expect(externalLink?.getAttribute('rel')).toBe('noopener noreferrer');
 			fireEvent.click(firstRow.getByRole('button', { name: 'Eliminar' }));
-			expect(mocks.onDelete).toHaveBeenCalledWith(1);
+			await waitFor(() => expect(mocks.onDelete).toHaveBeenCalledWith(1));
 			expect(mocks.droppable).toHaveBeenCalledWith({ id: dashboardPath });
 		});
 
@@ -154,12 +165,12 @@ describe.each([
 				'1',
 				'2',
 			]);
-			expect(updateOrder).toHaveBeenCalledWith(1, 2);
+			expect(updateOrder).toHaveBeenCalledWith(orderInput);
 			expect(mocks.success).toHaveBeenCalledWith(successMessage);
 		});
 
 		it('disables drag handles until persistence finishes', async () => {
-			const pending = Promise.withResolvers<string>();
+			const pending = Promise.withResolvers<AdminActionResult<string>>();
 			updateOrder.mockReturnValueOnce(pending.promise);
 			render(renderTable());
 			act(() => {
@@ -174,7 +185,7 @@ describe.each([
 			expect(mocks.sortable).toHaveBeenCalledWith({ id: 1, index: 1, disabled: true });
 
 			await act(async () => {
-				pending.resolve(firstName);
+				pending.resolve({ data: firstName });
 				await pending.promise;
 			});
 			for (const handle of screen.getAllByRole<HTMLButtonElement>('button', {
@@ -205,4 +216,38 @@ describe('project image controls', () => {
 		expect(refresh.getAttribute('aria-describedby')).toBe('image-feedback');
 		expect(screen.getByRole('table').getAttribute('aria-busy')).toBe('true');
 	});
+});
+
+describe('record deletion', () => {
+	it.each(['returned', 'rejected'])(
+		'reports a %s failure and re-enables deletion',
+		async (kind) => {
+			const request = Promise.withResolvers<AdminActionResult>();
+			const message = 'No se pudo completar la operación. Inténtalo de nuevo.';
+			mocks.onDelete.mockReturnValueOnce(request.promise);
+			render(<SocialLinksTable socialLinks={socialLinks} onDelete={mocks.onDelete} />);
+			const row = screen.getByRole('row', { name: /GitHub/ });
+			const remove = within(row).getByRole('button', { name: 'Eliminar' });
+
+			fireEvent.click(remove);
+			expect(remove).toBeDisabled();
+			fireEvent.click(remove);
+			await waitFor(() => expect(mocks.onDelete).toHaveBeenCalledExactlyOnceWith(1));
+
+			await act(async () => {
+				if (kind === 'returned') request.resolve({ serverError: message });
+				else request.reject(new Error('private request details'));
+			});
+			await waitFor(() => {
+				expect(mocks.error).toHaveBeenCalledExactlyOnceWith(
+					'No se pudo eliminar el registro',
+					{
+						description: message,
+					},
+				);
+			});
+			expect(remove).toBeEnabled();
+			expect(row).toBeInTheDocument();
+		},
+	);
 });

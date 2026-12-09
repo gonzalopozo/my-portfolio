@@ -2,10 +2,12 @@ import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-libra
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 vi.mock('@/lib/actions/music-status', () => ({ refreshMusicStatus: vi.fn() }));
+const errorToast = vi.hoisted(() => vi.fn());
+vi.mock('sonner', () => ({ toast: { error: errorToast } }));
 
 import { MusicStatusPanel } from '@/components/admin/music-status-panel';
 import { refreshMusicStatus } from '@/lib/actions/music-status';
-import type { MusicDiagnostics, MusicRefreshState } from '@/lib/music-status';
+import type { MusicDiagnostics } from '@/lib/music-status';
 
 const diagnostics: MusicDiagnostics = {
 	status: 'degraded',
@@ -65,7 +67,7 @@ describe('music status panel', () => {
 	});
 
 	it('announces pending and successful refreshes while keeping the button labelled', async () => {
-		let resolveRefresh!: (result: MusicRefreshState) => void;
+		let resolveRefresh!: (result: Awaited<ReturnType<typeof refreshMusicStatus>>) => void;
 		vi.mocked(refreshMusicStatus).mockImplementation(
 			() =>
 				new Promise((resolve) => {
@@ -82,23 +84,22 @@ describe('music status panel', () => {
 		expect(screen.getByRole('status').textContent).toBe('Actualizando estado…');
 		fireEvent.submit(button.closest('form')!);
 		expect(refreshMusicStatus).toHaveBeenCalledOnce();
-		await act(async () => resolveRefresh({ error: null, message: 'Estado actualizado.' }));
+		await act(async () => resolveRefresh({ data: { message: 'Estado actualizado.' } }));
 		await waitFor(() => expect(button.getAttribute('aria-disabled')).toBe('false'));
 		expect(screen.getByRole('status').textContent).toBe('Estado actualizado.');
 		expect(document.activeElement).toBe(button);
 	});
 
 	it('shows action failures inline with an alert announcement', async () => {
+		const message = 'No se pudo actualizar el estado. Vuelve a intentarlo.';
 		vi.mocked(refreshMusicStatus).mockResolvedValue({
-			error: 'No se pudo actualizar el estado.',
-			message: null,
+			serverError: message,
 		});
 		render(<MusicStatusPanel diagnostics={diagnostics} />);
 		fireEvent.submit(
 			screen.getByRole('button', { name: 'Actualizar estado' }).closest('form')!,
 		);
-		await waitFor(() =>
-			expect(screen.getByRole('alert').textContent).toBe('No se pudo actualizar el estado.'),
-		);
+		await waitFor(() => expect(screen.getByRole('alert').textContent).toBe(message));
+		expect(errorToast).not.toHaveBeenCalled();
 	});
 });

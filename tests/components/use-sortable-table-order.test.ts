@@ -1,3 +1,4 @@
+import type { AdminActionResult } from '@/lib/actions/result';
 import { act, cleanup, renderHook } from '@testing-library/react';
 import { type DragEndEvent } from '@dnd-kit/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
@@ -21,8 +22,9 @@ function dragEnd(source: { id: number | string; index?: number } | null, cancele
 }
 
 function setup(items = serverItems) {
-	const updateOrder = vi.fn<(id: number, newOrder: number) => Promise<string>>();
-	updateOrder.mockResolvedValue('GitHub');
+	const updateOrder =
+		vi.fn<(id: number, newOrder: number) => Promise<AdminActionResult<string>>>();
+	updateOrder.mockResolvedValue({ data: 'GitHub' });
 	const onSuccess = vi.fn();
 	const hook = renderHook(
 		({ items }) => useSortableTableOrder({ items, updateOrder, onSuccess }),
@@ -60,7 +62,7 @@ describe('sortable table order', () => {
 	);
 
 	it('updates optimistically and blocks overlapping drops, including before a render', async () => {
-		const pending = Promise.withResolvers<string>();
+		const pending = Promise.withResolvers<AdminActionResult<string>>();
 		const { result, updateOrder } = setup();
 		updateOrder.mockReturnValue(pending.promise);
 
@@ -77,7 +79,7 @@ describe('sortable table order', () => {
 		expect(updateOrder).toHaveBeenCalledTimes(1);
 
 		await act(async () => {
-			pending.resolve('GitHub');
+			pending.resolve({ data: 'GitHub' });
 			await pending.promise;
 		});
 		expect(result.current.isSaving).toBe(false);
@@ -108,7 +110,7 @@ describe('sortable table order', () => {
 	});
 
 	it('restores server order and reports a failed save', async () => {
-		const pending = Promise.withResolvers<string>();
+		const pending = Promise.withResolvers<AdminActionResult<string>>();
 		const { result, updateOrder, onSuccess } = setup();
 		updateOrder.mockReturnValueOnce(pending.promise);
 		act(() => {
@@ -117,13 +119,13 @@ describe('sortable table order', () => {
 		expect(result.current.items.map((item) => item.id)).toEqual([2, 3, 1]);
 
 		await act(async () => {
-			pending.reject(new Error('save failed'));
+			pending.resolve({ serverError: 'No se pudo guardar el orden.' });
 		});
 
 		expect(result.current.items).toEqual(serverItems);
 		expect(result.current.isSaving).toBe(false);
 		expect(onSuccess).not.toHaveBeenCalled();
-		expect(mocks.error).toHaveBeenCalledWith('Error al actualizar el orden');
+		expect(mocks.error).toHaveBeenCalledWith('No se pudo guardar el orden.');
 
 		await act(async () => {
 			await result.current.handleDragEnd(dragEnd({ id: 1, index: 2 }));
@@ -173,7 +175,7 @@ describe('sortable table order', () => {
 	});
 
 	it('accepts added and removed server records while a save is pending', async () => {
-		const pending = Promise.withResolvers<string>();
+		const pending = Promise.withResolvers<AdminActionResult<string>>();
 		const { result, rerender, updateOrder } = setup();
 		updateOrder.mockReturnValue(pending.promise);
 		act(() => {
@@ -192,7 +194,7 @@ describe('sortable table order', () => {
 
 	it('does not announce success when persistence reports an unchanged position', async () => {
 		const { result, updateOrder, onSuccess } = setup();
-		updateOrder.mockResolvedValue('');
+		updateOrder.mockResolvedValue({ data: '' });
 		await act(async () => {
 			await result.current.handleDragEnd(dragEnd({ id: 1, index: 2 }));
 		});

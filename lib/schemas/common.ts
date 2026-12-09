@@ -34,4 +34,5 @@ export const optionalWebUrlSchema = optionalTextSchema(2048).refine(
 );
 export const optionalHttpsUrlSchema = optionalWebUrlSchema.refine(
 	(value) => value === undefined || safeWebUrl(value)?.startsWith('https://') === true,
+	{ error: 'Usa una URL que empiece por https://.' },
 );

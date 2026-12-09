@@ -1,3 +1,4 @@
+import type * as NextNavigation from 'next/navigation';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { OgImageError } from '@/lib/og-image-feedback';
 
@@ -36,7 +37,10 @@ vi.mock('@/lib/og-image/store', () => ({
 	cleanupImageOperation: mocks.cleanup,
 	recordImageCleanup: mocks.record,
 }));
-vi.mock('next/navigation', () => ({ redirect: mocks.redirect }));
+vi.mock('next/navigation', async (importOriginal) => ({
+	...(await importOriginal<typeof NextNavigation>()),
+	redirect: mocks.redirect,
+}));
 vi.mock('next/cache', () => ({ updateTag: mocks.updateTag, revalidatePath: mocks.revalidatePath }));
 
 import {
@@ -123,7 +127,7 @@ describe('project image action feedback', () => {
 		expect(mocks.updateTag).toHaveBeenCalled();
 	});
 	it('passes the previous image and shared deadline to the durable replacement', async () => {
-		expect(await refreshProjectOgImage(7)).toEqual({ ok: true });
+		expect((await refreshProjectOgImage(7)).data).toEqual({ ok: true });
 		expect(mocks.upload).toHaveBeenCalledWith(source, 7, oldImage, expect.anything());
 		expect(mocks.persist).toHaveBeenCalledWith(
 			expect.objectContaining({ operationId: error.reference, blurDataUrl }),
@@ -133,14 +137,14 @@ describe('project image action feedback', () => {
 	});
 	it('retains failed acquisition feedback without persistence or cleanup', async () => {
 		mocks.upload.mockResolvedValue({ ok: false, error });
-		expect(await refreshProjectOgImage(7)).toEqual({ ok: false, error });
+		expect((await refreshProjectOgImage(7)).data).toEqual({ ok: false, error });
 		expect(mocks.persist).not.toHaveBeenCalled();
 		expect(mocks.cleanup).not.toHaveBeenCalled();
 	});
 	it('returns uncertainty and refreshes cached data without deleting anything', async () => {
 		const uncertain = { ...error, code: 'persistence-uncertain' };
 		mocks.persist.mockResolvedValue({ ok: false, error: uncertain });
-		expect(await refreshProjectOgImage(7)).toEqual({ ok: false, error: uncertain });
+		expect((await refreshProjectOgImage(7)).data).toEqual({ ok: false, error: uncertain });
 		expect(mocks.cleanup).not.toHaveBeenCalled();
 		expect(mocks.revalidatePath).toHaveBeenCalledWith('/dashboard/projects');
 	});
@@ -174,7 +178,7 @@ describe('project image action feedback', () => {
 	});
 	it('deletes the project and returns secondary cleanup failures as warnings', async () => {
 		mocks.cleanup.mockResolvedValue({ ok: false, error: cleanupError });
-		expect(await deleteProject(7)).toEqual({ ok: true, warning: cleanupError });
+		expect((await deleteProject(7)).data).toEqual({ ok: true, warning: cleanupError });
 		expect(mocks.record).toHaveBeenCalledWith(expect.anything(), 7, oldImage);
 		expect(mocks.revalidatePath).toHaveBeenCalledWith('/dashboard/projects');
 	});
@@ -182,7 +186,7 @@ describe('project image action feedback', () => {
 		mocks.delete.mockImplementation(() => {
 			throw new Error('secret database credentials');
 		});
-		expect(await deleteProject(7)).toMatchObject({
+		expect((await deleteProject(7)).data).toMatchObject({
 			ok: false,
 			error: { code: 'persistence-uncertain' },
 		});
@@ -191,12 +195,9 @@ describe('project image action feedback', () => {
 		expect(mocks.revalidatePath).toHaveBeenCalledWith('/dashboard/projects');
 	});
 	it('rejects invalid IDs and authorization before side effects', async () => {
-		expect(await refreshProjectOgImage(-1)).toMatchObject({
-			ok: false,
-			error: { code: 'invalid-project' },
-		});
+		expect((await refreshProjectOgImage(-1)).validationErrors).toBeDefined();
 		mocks.admin.mockRejectedValueOnce(new Error('Access denied'));
-		await expect(refreshProjectOgImage(7)).rejects.toThrow('Access denied');
+		expect((await refreshProjectOgImage(7)).serverError).toContain('No se pudo');
 		expect(mocks.select).not.toHaveBeenCalled();
 	});
 	it.each([null, undefined])('handles missing sources and deleted projects', async (value) => {
@@ -205,7 +206,7 @@ describe('project image action feedback', () => {
 				where: async () => (value === null ? [{ url: null, ogImageUrl: oldImage }] : []),
 			}),
 		});
-		expect(await refreshProjectOgImage(7)).toMatchObject({
+		expect((await refreshProjectOgImage(7)).data).toMatchObject({
 			ok: false,
 			error: { code: value === null ? 'no-source' : 'not-found' },
 		});

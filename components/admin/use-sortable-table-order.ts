@@ -4,6 +4,7 @@ import { useRef, useState } from 'react';
 import { type DragEndEvent } from '@dnd-kit/react';
 import { isSortable } from '@dnd-kit/react/sortable';
 import { toast } from 'sonner';
+import type { AdminActionResult } from '@/lib/actions/result';
 
 interface OrderedItem {
 	id: number;
@@ -17,7 +18,7 @@ interface OrderDraft {
 
 interface SortableTableOrderOptions<T extends OrderedItem> {
 	items: T[];
-	updateOrder: (id: number, newOrder: number) => Promise<string>;
+	updateOrder: (id: number, newOrder: number) => Promise<AdminActionResult<string>>;
 	onSuccess: (name: string, newOrder: number) => void;
 }
 
@@ -84,8 +85,13 @@ export function useSortableTableOrder<T extends OrderedItem>({
 		// react-doctor-disable-next-line react-hooks-js/todo
 		try {
 			const newOrder = newIndex + 1;
-			const name = await updateOrder(moved.id, newOrder);
-			if (name) onSuccess(name, newOrder);
+			const result = await updateOrder(moved.id, newOrder);
+			if (result.data === undefined) {
+				setOrderDraft(null);
+				toast.error(result.serverError ?? 'Error al actualizar el orden');
+			} else if (result.data) {
+				onSuccess(result.data, newOrder);
+			}
 		} catch {
 			setOrderDraft(null);
 			toast.error('Error al actualizar el orden');

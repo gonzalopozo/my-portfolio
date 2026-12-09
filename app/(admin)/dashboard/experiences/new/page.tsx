@@ -1,3 +1,5 @@
+import { AdminActionForm } from '@/components/admin/admin-action-form';
+import { EXPERIENCE_FIELDS } from '@/components/admin/admin-form-fields';
 import { requireAdminPage } from '@/lib/admin';
 import { SkillsMultiSelect } from '@/components/skills-multi-select';
 import { Button } from '@/components/ui/button';
@@ -38,7 +40,22 @@ export default async function NewExperienceDashboardPage() {
 					<CardDescription>Completa los datos de tu experiencia laboral</CardDescription>
 				</CardHeader>
 				<CardContent>
-					<form action={createExperience} className="space-y-6">
+					<AdminActionForm
+						action={createExperience}
+						buttons={
+							<div className="flex items-center gap-3 pt-4">
+								<Button type="submit" className="gap-2">
+									<Plus className="size-4" />
+									Crear experiencia
+								</Button>
+								<Button type="button" variant="outline" asChild>
+									<Link href="/dashboard/experiences">Cancelar</Link>
+								</Button>
+							</div>
+						}
+						fieldLabels={EXPERIENCE_FIELDS}
+						fieldsetClassName="flex min-w-0 flex-col gap-6"
+					>
 						{/* Role Field */}
 						<div className="space-y-2">
 							<Label htmlFor="role">Puesto / Cargo</Label>
@@ -136,18 +153,7 @@ export default async function NewExperienceDashboardPage() {
 								Selecciona las tecnologías y herramientas usadas en esta experiencia
 							</p>
 						</div>
-
-						{/* Actions */}
-						<div className="flex items-center gap-3 pt-4">
-							<Button type="submit" className="gap-2">
-								<Plus className="size-4" />
-								Crear experiencia
-							</Button>
-							<Button type="button" variant="outline" asChild>
-								<Link href="/dashboard/experiences">Cancelar</Link>
-							</Button>
-						</div>
-					</form>
+					</AdminActionForm>
 				</CardContent>
 			</Card>
 		</div>
