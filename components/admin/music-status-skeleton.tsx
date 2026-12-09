@@ -12,7 +12,7 @@ export function MusicStatusSkeleton() {
 					<p role="status">Cargando estado de la música…</p>
 				</CardHeader>
 				<CardContent className="flex flex-col gap-5" aria-hidden="true">
-					{['lastfm', 'search', 'artwork'].map((key) => (
+					{['playing-now', 'history', 'archive', 'spotify'].map((key) => (
 						<div key={key} className="flex flex-col gap-2">
 							<Skeleton className="h-5 w-40" />
 							<Skeleton className="h-4 w-full" />

@@ -25,7 +25,7 @@ vi.mock('@/lib/admin', () => ({
 vi.mock('@/lib/observability/caught', () => ({
 	reportCaughtFailure: mocks.reportCaughtFailure,
 }));
-vi.mock('@/lib/queries/last-fm', () => ({ getMusicSnapshot: mocks.getMusicSnapshot }));
+vi.mock('@/lib/queries/music', () => ({ getMusicSnapshot: mocks.getMusicSnapshot }));
 vi.mock('@/db', () => ({
 	db: {
 		select: mocks.select,

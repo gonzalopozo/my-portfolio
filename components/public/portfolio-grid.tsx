@@ -8,7 +8,7 @@ import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { PortfolioNavigation } from '@/components/public/portfolio-navigation';
 import { GridItem } from '@/components/public/grid-item';
 import { InfoGridItemContent } from '@/components/public/info-grid-item-content';
-import { LastTrackGridItemContent } from '@/components/public/last-track-grid-item-content';
+import { MusicCardDesktopContext } from '@/components/public/music-card-desktop-context';
 import { BB8ThemeSwitcher } from '@/components/public/bb8-theme-switcher';
 import {
 	PortfolioSectionProvider,
@@ -29,7 +29,7 @@ import {
 } from '@/components/public/portfolio-grid-layout';
 import { usePortfolioTransition } from '@/components/public/use-portfolio-transition';
 import { usePortfolioMedia } from '@/components/public/use-portfolio-media';
-import { type Settings, type Track } from '@/lib/types';
+import type { Settings } from '@/lib/types';
 
 interface PortfolioGridProps {
 	infoAboutMe: Omit<Settings, 'id' | 'updatedAt'> | undefined;
@@ -37,7 +37,7 @@ interface PortfolioGridProps {
 	experienceCards: PortfolioCardDescriptor[];
 	experienceOverviewCard: ReactNode;
 	socialLinkCards: PortfolioCardDescriptor[];
-	lastTrack: Track | null;
+	musicCard: ReactNode;
 	mapCard: ReactNode;
 	hobbiesCard: ReactNode;
 }
@@ -62,7 +62,7 @@ function PortfolioGridContent({
 	experienceCards,
 	experienceOverviewCard,
 	socialLinkCards,
-	lastTrack,
+	musicCard,
 	mapCard,
 	hobbiesCard,
 }: PortfolioGridProps) {
@@ -124,10 +124,9 @@ function PortfolioGridContent({
 				sizeSlot: 'd',
 				cardClassName: 'group/music @container/music-card @container-[size] isolate',
 				content: (
-					<LastTrackGridItemContent
-						track={lastTrack}
-						isDesktop={currentBreakpoint === 'lg'}
-					/>
+					<MusicCardDesktopContext value={currentBreakpoint === 'lg'}>
+						{musicCard}
+					</MusicCardDesktopContext>
 				),
 			},
 			{
@@ -164,7 +163,7 @@ function PortfolioGridContent({
 			experienceCards,
 			experienceOverviewCard,
 			socialLinkCards,
-			lastTrack,
+			musicCard,
 			currentBreakpoint,
 			mapCard,
 			hobbiesCard,

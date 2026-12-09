@@ -67,8 +67,9 @@ Public browser connections allow only same origin and the six observed Carto
 origins. Public workers allow same origin and `blob:` for MapLibre 5.19.0. Images
 allow same origin, `data:`, public `blob:` URLs, and the configured Blob store origin.
 Remote image optimizer patterns are separate from browser CSP: optimized remote
-images arrive through same-origin `/_next/image`. Server-side Last.fm, Spotify,
-Turso, and OG-image fetches do not require browser `connect-src` allowances.
+images arrive through same-origin `/_next/image`. Server-side ListenBrainz,
+Cover Art Archive, Spotify, Turso, and OG-image fetches do not require browser
+`connect-src` allowances.
 
 ### Administrative nonces
 

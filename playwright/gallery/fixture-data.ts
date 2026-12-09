@@ -32,8 +32,6 @@ export const track = {
 	artistName: 'Gallery artist',
 	albumName: null,
 	artworkUrl: '/hobbies/basketball_dark.png',
-	lastFmUrl: null,
-	spotifyTrackId: null,
 	spotifyUrl: 'https://open.spotify.com/track/example',
 	spotifyArtworkUrl: null,
 	playedAtUnix: null,

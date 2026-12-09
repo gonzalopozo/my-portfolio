@@ -109,6 +109,22 @@ test('the desktop track keeps its separate keyboard links clear of the activity 
 	expect(fitsWithin(await bounds(artist), card)).toBe(true);
 });
 
+test('Spotify artwork stays intact with attribution and track text outside the image', async ({
+	mount,
+	page,
+}) => {
+	await page.setViewportSize({ width: 390, height: 700 });
+	const story = await mount('music-spotify-artwork');
+	const cover = story.locator('img[alt=""]');
+	const attribution = story.getByAltText('Spotify', { exact: true });
+	await expect(cover).toHaveCSS('object-fit', 'contain');
+	await expect(attribution).toBeVisible();
+	const coverBox = await bounds(cover);
+	const title = await bounds(story.getByText(track.trackName, { exact: true }));
+	expect(coverBox.y + coverBox.height).toBeLessThanOrEqual(title.y);
+	await expect(story.getByRole('link')).toHaveAttribute('href', track.spotifyUrl);
+});
+
 test('hover reveals the hobby preview and its action inside the tile', async ({ mount, page }) => {
 	const story = await mount('hobbies');
 	const preview = story.getByRole('button', { name: 'Preview NBA' });

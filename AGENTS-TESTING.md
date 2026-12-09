@@ -55,7 +55,7 @@ Unit tests may mock database/auth/Next boundaries. Integration tests use
 Do not mock Drizzle in a test claiming database integration. Close clients and clean
 owned fixtures even on failure. Public cached reads must not acquire auth state.
 
-Last.fm and Spotify artwork tests use opt-in MSW Node handlers through
+ListenBrainz and artwork tests use opt-in MSW Node handlers through
 `tests/fixtures/setup-network.ts`. Share provider payload builders in
 `tests/fixtures/music.ts`; declare response overrides beside each test. The helper
 starts interception once per suite, resets overrides after each test, and closes

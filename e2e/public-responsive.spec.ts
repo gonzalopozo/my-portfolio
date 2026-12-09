@@ -12,6 +12,7 @@ test.describe('server-rendered portfolio', () => {
 			await expect(grid).toHaveAttribute('data-grid-ready', 'false');
 			const info = grid.locator('[data-portfolio-card="info"]');
 			await expect(info.getByRole('heading', { name: "Hey, I'm Gonzalo." })).toBeVisible();
+			await expect(grid.locator('[data-portfolio-card="music"]')).toBeVisible();
 			await expect(grid.locator('[data-location-map]')).toHaveAttribute(
 				'data-map-state',
 				'preview',

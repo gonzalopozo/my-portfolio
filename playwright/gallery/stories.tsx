@@ -18,6 +18,7 @@ import { PortfolioSectionProvider } from '@/components/public/portfolio-section-
 import { ProjectGridItemContent } from '@/components/public/project-grid-item-content';
 import { SkillsPills } from '@/components/public/skills-pills';
 import { SocialLinkGridItemContent } from '@/components/public/social-link-grid-item-content';
+import type { Track } from '@/lib/types';
 
 function cardSize(width: number, height?: number): CSSProperties {
 	return { width, height, maxWidth: 'calc(100% - 32px)', margin: 16 };
@@ -76,14 +77,14 @@ function GridProject({ label }: { label: string }) {
 	);
 }
 
-function MusicStory({ desktop }: { desktop: boolean }) {
+function MusicStory({ desktop, trackData = track }: { desktop: boolean; trackData?: Track }) {
 	return (
 		<GridItem
 			variant="about"
 			cardClassName="group/music @container/music-card @container-[size] isolate"
 			style={cardSize(desktop ? 265 : 210, desktop ? 265 : 210)}
 		>
-			<LastTrackGridItemContent track={track} isDesktop={desktop} />
+			<LastTrackGridItemContent track={trackData} isDesktop={desktop} />
 		</GridItem>
 	);
 }
@@ -105,7 +106,7 @@ export const stories: Record<string, ReactNode> = {
 			experienceCards={[]}
 			experienceOverviewCard={null}
 			socialLinkCards={[]}
-			lastTrack={null}
+			musicCard={<LastTrackGridItemContent track={null} />}
 			mapCard={null}
 			hobbiesCard={null}
 		/>
@@ -148,6 +149,9 @@ export const stories: Record<string, ReactNode> = {
 	),
 	'music-mobile': <MusicStory desktop={false} />,
 	'music-desktop': <MusicStory desktop />,
+	'music-spotify-artwork': (
+		<MusicStory desktop={false} trackData={{ ...track, spotifyArtworkUrl: track.artworkUrl }} />
+	),
 	hobbies: (
 		<PortfolioSectionProvider>
 			<GridItem

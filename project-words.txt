@@ -125,15 +125,22 @@ wcag
 Liskov
 unreviewed
 
-# Lastfm / Spotify / external images
+# Music providers / external images
+Brainz
 domcontentloaded
 getrecenttracks
 lastfm
+ListenBrainz
+LISTENBRAINZ
+listenbrainz
+mbid
 mzstatic
 nowplaying
 oembed
 recenttracks
+rels
 scdn
+scrobbling
 spotify
 spotifycdn
 unsplash

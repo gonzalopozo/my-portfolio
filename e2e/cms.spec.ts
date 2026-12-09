@@ -727,9 +727,21 @@ test(
 			await page.goto('/dashboard/music-status');
 			await page.getByRole('button', { name: 'Actualizar estado', exact: true }).click();
 			await expect(page.getByText('No disponible', { exact: true })).toBeVisible();
-			await writeFixtureScenario('music.txt', 'empty');
+			await writeFixtureScenario('music.txt', 'playing');
 			await page.getByRole('button', { name: 'Actualizar estado', exact: true }).click();
-			await expect(page.getByText('Sin canciones recientes', { exact: true })).toBeVisible();
+			await expect(page.getByText('Operativa', { exact: true })).toBeVisible();
+			await page.goto('/');
+			const music = page.locator('[data-portfolio-card="music"]');
+			await expect(music.getByText('Come Together', { exact: true })).toBeVisible();
+			await expect(music.getByText('Currently playing', { exact: true })).toBeAttached();
+
+			await writeFixtureScenario('music.txt', 'history');
+			await page.goto('/dashboard/music-status');
+			await page.getByRole('button', { name: 'Actualizar estado', exact: true }).click();
+			await expect(page.getByRole('status')).toContainText('Estado actualizado.');
+			await page.goto('/');
+			await expect(music.getByText('Come Together', { exact: true })).toBeVisible();
+			await expect(music.getByText('Last played', { exact: true })).toBeAttached();
 		} finally {
 			await writeFixtureScenario('music.txt', 'empty');
 			await page.goto('/dashboard/music-status');

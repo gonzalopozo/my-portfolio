@@ -1,18 +1,20 @@
 import type { Metadata } from 'next';
+import { Suspense } from 'react';
 import { ExperienceOverviewGridItemContent } from '@/components/public/experience-overview-grid-item-content';
 import { ExperienceGridItemContent } from '@/components/public/experience-grid-item-content';
 import { PortfolioGrid } from '@/components/public/portfolio-grid';
 import { ProjectGridItemContent } from '@/components/public/project-grid-item-content';
 import { getPublicInfoAboutMe } from '@/lib/queries/about-me';
 import { SocialLinkGridItemContent } from '@/components/public/social-link-grid-item-content';
-import { LinkIcon } from 'lucide-react';
+import { LinkIcon, Music } from 'lucide-react';
 import { DynamicIcon } from '@/components/public/dynamic-icon';
 import { getPublicExperiences } from '@/lib/queries/experiences';
 import { getPublicSocialLinks } from '@/lib/queries/social-links';
 import { getPublicProjects } from '@/lib/queries/projects';
 import { getPublicUsedSkills } from '@/lib/queries/skills';
-import { getTrack } from '@/lib/queries/last-fm';
+import { getTrack } from '@/lib/queries/music';
 import { HobbiesGridItemContent } from '@/components/public/hobbies-grid-item-content';
+import { LastTrackGridItemContent } from '@/components/public/last-track-grid-item-content';
 import { MapGridItem } from '@/components/public/map-grid-item';
 
 export const metadata: Metadata = {
@@ -24,13 +26,17 @@ export const metadata: Metadata = {
 	},
 };
 
+async function MusicCardContent() {
+	const track = await getTrack();
+	return <LastTrackGridItemContent track={track} />;
+}
+
 async function PortfolioContent() {
-	const [projects, experiences, socialLinks, aboutMe, track, usedSkills] = await Promise.all([
+	const [projects, experiences, socialLinks, aboutMe, usedSkills] = await Promise.all([
 		getPublicProjects(),
 		getPublicExperiences(),
 		getPublicSocialLinks(),
 		getPublicInfoAboutMe(),
-		getTrack(),
 		getPublicUsedSkills(),
 	]);
 
@@ -73,7 +79,23 @@ async function PortfolioContent() {
 			experienceCards={experienceCards}
 			experienceOverviewCard={<ExperienceOverviewGridItemContent skills={usedSkills} />}
 			socialLinkCards={socialLinkCards}
-			lastTrack={track}
+			musicCard={
+				<Suspense
+					fallback={
+						<div className="relative grid size-full place-items-center overflow-hidden bg-linear-to-br from-primary/20 via-card to-card">
+							<Music className="size-10 text-primary/40" aria-hidden="true" />
+							<p
+								role="status"
+								className="absolute inset-x-3 bottom-3 text-xs text-muted-foreground"
+							>
+								Loading music
+							</p>
+						</div>
+					}
+				>
+					<MusicCardContent />
+				</Suspense>
+			}
 		/>
 	);
 }

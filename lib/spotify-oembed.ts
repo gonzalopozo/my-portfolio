@@ -56,6 +56,8 @@ export async function getSpotifyOEmbedResult(
 		};
 	}
 
+	if (!embed.data.thumbnail_url) return { status: 'empty', data: null, issues: [] };
+
 	const thumbnailUrl = validateSpotifyArtworkUrl(embed.data.thumbnail_url);
 	if (!thumbnailUrl) {
 		return {

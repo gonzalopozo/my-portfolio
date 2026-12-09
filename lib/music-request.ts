@@ -9,11 +9,16 @@ export async function fetchMusicJson(
 	input: URL,
 	integration: MusicIntegration,
 	fetcher: MusicFetcher = fetch,
+	headers?: HeadersInit,
 ): Promise<MusicResult<unknown>> {
 	const signal = AbortSignal.timeout(5_000);
 	let operation: MusicIssue['operation'] = 'request';
 	try {
-		const response = await fetcher(input, { signal, cache: 'no-store' });
+		const response = await fetcher(input, {
+			signal,
+			cache: 'no-store',
+			...(headers && { headers }),
+		});
 		if (!response.ok) {
 			return {
 				status: 'failed',

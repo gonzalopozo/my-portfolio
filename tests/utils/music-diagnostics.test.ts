@@ -14,7 +14,7 @@ afterEach(() => vi.restoreAllMocks());
 describe('safe music logs', () => {
 	it('logs only allowlisted fields even if a caller supplies raw details', () => {
 		const issue = {
-			integration: 'lastfm' as const,
+			integration: 'listenbrainz-playing-now' as const,
 			operation: 'request' as const,
 			code: 'network-error' as const,
 			requestUrl: 'https://provider/?api_key=secret',
@@ -23,22 +23,21 @@ describe('safe music logs', () => {
 		const correlationId = '00000000-0000-0000-0000-000000000000';
 		reportMusicIssues([issue], correlationId);
 		expect(JSON.parse(vi.mocked(console.error).mock.calls[0][0])).toMatchObject({
-			operation: 'music.lastfm.request',
+			operation: 'music.listenbrainz-playing-now.request',
 			reference: correlationId,
 			classification: 'network-error',
 		});
 		expect(JSON.stringify(vi.mocked(console.error).mock.calls)).not.toContain('secret');
 	});
 
-	it('logs optional Spotify failures as warnings and drops invalid numeric metadata', () => {
+	it('logs optional Spotify failures as warnings with their HTTP status', () => {
 		reportMusicIssues(
 			[
 				{
 					integration: 'spotify-artwork',
 					operation: 'request',
 					code: 'http-error',
-					httpStatus: Number.NaN,
-					apiCode: Number.POSITIVE_INFINITY,
+					httpStatus: 503,
 				},
 			],
 			'00000000-0000-0000-0000-000000000000',
@@ -46,7 +45,6 @@ describe('safe music logs', () => {
 		expect(console.error).not.toHaveBeenCalled();
 		expect(console.warn).toHaveBeenCalledOnce();
 		const event = JSON.parse(vi.mocked(console.warn).mock.calls[0][0]);
-		expect(event).not.toHaveProperty('httpStatus');
-		expect(event).not.toHaveProperty('apiCode');
+		expect(event).toMatchObject({ status: 503 });
 	});
 });

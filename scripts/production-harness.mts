@@ -6,6 +6,7 @@ import { createServer } from 'node:net';
 import { createRequire } from 'node:module';
 import { temporaryDatabase, fixtureUser } from '../tests/fixtures/database';
 import { seedProductionProjectImages } from '../tests/fixtures/production-project-images';
+import { LISTENBRAINZ_FIXTURE_USERNAME } from '../tests/fixtures/music';
 import { enforcePublicBundleBudget } from './public-bundle-budget.mjs';
 
 export async function productionHarness(browserArguments?: string[]) {
@@ -72,8 +73,7 @@ export async function productionHarness(browserArguments?: string[]) {
 		BLOB_PUBLIC_HOSTNAME: 'https://fixture.public.blob.vercel-storage.com',
 		// The nonce harness uses VERCEL_ENV=preview; keep its selected Blob store synthetic.
 		BLOB_PREVIEW_PUBLIC_HOSTNAME: 'https://fixture.public.blob.vercel-storage.com',
-		LASTFM_USERNAME: 'fixture',
-		LASTFM_API_KEY: 'synthetic-ci-only',
+		LISTENBRAINZ_USERNAME: LISTENBRAINZ_FIXTURE_USERNAME,
 		HEALTH_READINESS_TOKEN: 'synthetic-ci-only-readiness',
 		CSP_PUBLIC_MODE: 'enforce',
 		CSP_ADMIN_MODE: 'enforce',
