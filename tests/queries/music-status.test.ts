@@ -2,11 +2,11 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 
 vi.mock('server-only', () => ({}));
 vi.mock('@/lib/admin', () => ({ requireAdminPage: vi.fn() }));
-vi.mock('@/lib/queries/last-fm', () => ({ getMusicSnapshot: vi.fn() }));
+vi.mock('@/lib/queries/music', () => ({ getMusicSnapshot: vi.fn() }));
 
 import { getAdminMusicStatus } from '@/lib/queries/music-status';
 import { requireAdminPage } from '@/lib/admin';
-import { getMusicSnapshot } from '@/lib/queries/last-fm';
+import { getMusicSnapshot } from '@/lib/queries/music';
 
 afterEach(() => vi.resetAllMocks());
 

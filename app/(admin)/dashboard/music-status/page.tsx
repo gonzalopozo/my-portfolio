@@ -7,7 +7,7 @@ import { getAdminMusicStatus } from '@/lib/queries/music-status';
 
 export const metadata: Metadata = {
 	title: 'Estado de la música | Portfolio CMS',
-	description: 'Consulta el estado de las integraciones de Last.fm y Spotify.',
+	description: 'Consulta el estado de las integraciones de música del portfolio.',
 };
 
 async function MusicStatusContent() {
@@ -23,8 +23,8 @@ export default async function MusicStatusDashboardPage() {
 				<div>
 					<h1 className="text-3xl font-semibold tracking-tight">Estado de la música</h1>
 					<p className="mt-1 text-muted-foreground">
-						Consulta el estado de Last.fm y Spotify y actualiza los datos de la tarjeta
-						de música
+						Consulta el estado de ListenBrainz y las portadas y actualiza los datos de
+						la tarjeta de música
 					</p>
 				</div>
 			</div>

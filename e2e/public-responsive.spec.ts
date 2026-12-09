@@ -12,6 +12,7 @@ test.describe('server-rendered portfolio', () => {
 			await expect(grid).toHaveAttribute('data-grid-ready', 'false');
 			const info = grid.locator('[data-portfolio-card="info"]');
 			await expect(info.getByRole('heading', { name: "Hey, I'm Gonzalo." })).toBeVisible();
+			await expect(grid.locator('[data-portfolio-card="music"]')).toBeVisible();
 			await expect(grid.locator('[data-location-map]')).toHaveAttribute(
 				'data-map-state',
 				'preview',
@@ -91,6 +92,7 @@ test.describe('mobile section navigation', () => {
 		await page.goto('/');
 		const grid = page.locator('[data-portfolio-grid]');
 		await expect(grid).toHaveAttribute('data-layout', 'mobile');
+		await expect(grid).toHaveAttribute('data-grid-ready', 'true');
 		const homeIds = await grid
 			.locator('[data-portfolio-card]')
 			.evaluateAll((cards) => cards.map((card) => card.getAttribute('data-portfolio-card')));

@@ -14,15 +14,16 @@ const diagnostics: MusicDiagnostics = {
 	checkedAt: '2026-10-14T10:00:00.000Z',
 	correlationId: 'attempt-id',
 	integrations: [
-		{ integration: 'lastfm', status: 'success', issues: [] },
+		{ integration: 'listenbrainz-playing-now', status: 'empty', issues: [] },
+		{ integration: 'listenbrainz-history', status: 'success', issues: [] },
 		{
-			integration: 'spotify-search',
+			integration: 'cover-art-archive',
 			status: 'failed',
 			issues: [
 				{
-					integration: 'spotify-search',
-					operation: 'launch',
-					code: 'browser-launch-failed',
+					integration: 'cover-art-archive',
+					operation: 'request',
+					code: 'timeout',
 				},
 			],
 		},
@@ -43,7 +44,7 @@ describe('music status panel', () => {
 			screen.getByRole('heading', { level: 2, name: 'Estado de las integraciones' }),
 		).toBeTruthy();
 		expect(screen.getByText('Con incidencias')).toBeTruthy();
-		expect(screen.getByText(/No se pudo iniciar Chromium/)).toBeTruthy();
+		expect(screen.getByText(/El servicio tardó demasiado/)).toBeTruthy();
 		expect(screen.getByText('attempt-id')).toBeTruthy();
 	});
 
@@ -54,15 +55,16 @@ describe('music status panel', () => {
 					...diagnostics,
 					status: 'empty',
 					integrations: [
-						{ integration: 'lastfm', status: 'empty', issues: [] },
-						{ integration: 'spotify-search', status: 'skipped', issues: [] },
+						{ integration: 'listenbrainz-playing-now', status: 'empty', issues: [] },
+						{ integration: 'listenbrainz-history', status: 'empty', issues: [] },
+						{ integration: 'cover-art-archive', status: 'skipped', issues: [] },
 						{ integration: 'spotify-artwork', status: 'skipped', issues: [] },
 					],
 				}}
 			/>,
 		);
 		expect(screen.getByText('Sin canciones recientes')).toBeTruthy();
-		expect(screen.getByText(/Esto no es un error/)).toBeTruthy();
+		expect(screen.getByText('No hay canciones recientes.')).toBeTruthy();
 		expect(screen.queryByText('Con incidencias')).toBeNull();
 	});
 

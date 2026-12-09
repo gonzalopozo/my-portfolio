@@ -1,6 +1,6 @@
 import 'server-only';
 import { requireAdminPage } from '@/lib/admin';
-import { getMusicSnapshot } from '@/lib/queries/last-fm';
+import { getMusicSnapshot } from '@/lib/queries/music';
 import type { MusicDiagnostics } from '@/lib/music-status';
 
 /** Authorize each read before accessing diagnostics stored in the public track cache. */

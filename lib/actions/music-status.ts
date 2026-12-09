@@ -8,7 +8,7 @@ import type { AdminActionResult } from '@/lib/actions/result';
 import { MUSIC_CACHE_TAG } from '@/lib/cache-tags';
 import { reportMusicIssues } from '@/lib/music-diagnostics';
 import { MUSIC_ISSUE_MESSAGES } from '@/lib/music-status';
-import { getMusicSnapshot } from '@/lib/queries/last-fm';
+import { getMusicSnapshot } from '@/lib/queries/music';
 
 /** Expire and reload the shared music cache after authorization. */
 export async function refreshMusicStatus(): Promise<AdminActionResult<{ message: string }>> {

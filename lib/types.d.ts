@@ -70,8 +70,6 @@ export interface Track {
 	artistName: string | null;
 	albumName: string | null;
 	artworkUrl: string | null;
-	lastFmUrl: string | null;
-	spotifyTrackId: string | null;
 	spotifyUrl: string | null;
 	spotifyArtworkUrl: string | null;
 	playedAtUnix: number | null;

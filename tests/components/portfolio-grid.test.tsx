@@ -42,9 +42,6 @@ vi.mock('motion/react', async (importOriginal) => ({
 	...(await importOriginal<typeof MotionModule>()),
 	useReducedMotion: () => true,
 }));
-vi.mock('@/components/public/last-track-grid-item-content', () => ({
-	LastTrackGridItemContent: () => <span>Music</span>,
-}));
 vi.mock('@/components/public/bb8-theme-switcher', () => ({
 	BB8ThemeSwitcher: () => <input aria-label="Theme control" type="checkbox" />,
 }));
@@ -84,7 +81,7 @@ function setup(searchParams = '', empty = false) {
 				hobbiesCard={<span>Hobbies</span>}
 				infoAboutMe={undefined}
 				experienceOverviewCard={<ExperienceOverviewGridItemContent skills={[]} />}
-				lastTrack={null}
+				musicCard={<span>Music</span>}
 				projectCards={
 					empty
 						? []

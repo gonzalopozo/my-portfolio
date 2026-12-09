@@ -1,40 +1,39 @@
 import { z } from '@/lib/zod';
 
-const lastFmTextSchema = z.object({ '#text': z.string().max(1000).optional() });
+const text = z.string().trim().min(1).max(1000);
+const url = z.string().max(2048).nullish();
+const releaseId = z.uuid().nullish().catch(undefined);
 
-export const lastFmRecentTracksSchema = z.object({
-	recenttracks: z.object({
-		track: z
-			.array(
-				z.object({
-					name: z.string().trim().min(1).max(1000),
-					'@attr': z.object({ nowplaying: z.string().optional() }).optional(),
-					artist: lastFmTextSchema.optional(),
-					album: lastFmTextSchema.optional(),
-					url: z.string().max(2048).optional(),
-					date: z
-						.object({
-							uts: z.string().max(32).optional(),
-							'#text': z.string().max(1000).optional(),
-						})
-						.optional(),
-				}),
-			)
-			.max(10)
-			.optional(),
+const listenBrainzListenSchema = z.object({
+	listened_at: z.number().int().nonnegative().max(8_640_000_000_000).optional(),
+	track_metadata: z.object({
+		track_name: text,
+		artist_name: text.nullish().catch(undefined),
+		release_name: text.nullish().catch(undefined),
+		additional_info: z
+			.object({
+				spotify_id: url,
+				origin_url: url,
+				release_mbid: releaseId,
+			})
+			.nullish(),
+		mbid_mapping: z
+			.object({
+				caa_release_mbid: releaseId,
+				release_mbid: releaseId,
+				url_rels: z.array(z.object({ url })).nullish(),
+			})
+			.nullish(),
 	}),
 });
 
-export const lastFmApiErrorSchema = z.object({ error: z.number().int().positive().max(999) });
+export type ListenBrainzListen = z.infer<typeof listenBrainzListenSchema>;
+
+export const listenBrainzResponseSchema = z.object({
+	payload: z.object({ listens: z.array(listenBrainzListenSchema).max(1) }),
+});
 
 export const spotifyOEmbedSchema = z.object({
 	provider_name: z.literal('Spotify'),
-	thumbnail_url: z.string().trim().min(1).max(2048),
-});
-
-export const spotifySearchResultSchema = z.object({
-	bodyText: z.string().max(100_000),
-	candidates: z
-		.array(z.object({ href: z.string().max(2048), text: z.string().max(1000) }))
-		.max(100),
+	thumbnail_url: z.string().trim().min(1).max(2048).nullish(),
 });

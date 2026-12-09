@@ -1,4 +1,4 @@
-export interface SpotifyTrackSearchInput {
+interface SpotifyTrackSearchInput {
 	trackName: string;
 	artistName: string | null;
 	albumName: string | null;

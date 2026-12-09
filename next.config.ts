@@ -62,7 +62,7 @@ const nextConfig: NextConfig = {
 		imageSizes: [32, 48, 64, 96, 128, 192, 256, 320, 384],
 		remotePatterns: [
 			new URL(`${getBlobPublicHostname()}/**`),
-			new URL('https://lastfm.freetls.fastly.net/**'),
+			new URL('https://coverartarchive.org/release/*/front-500'),
 			new URL('https://image-cdn-**.spotifycdn.com/**'),
 			new URL('https://i.scdn.co/**'),
 			{

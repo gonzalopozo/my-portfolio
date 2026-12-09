@@ -6,7 +6,7 @@ import { createServer } from 'node:http';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { startFixtureNetwork } from '../fixtures/network';
 import { putFixture, deleteFixture } from '../fixtures/blob';
-import { LASTFM_ENDPOINT } from '../fixtures/music';
+import { LISTENBRAINZ_HISTORY_ENDPOINT } from '../fixtures/music';
 
 let directory: string;
 let server: ReturnType<typeof startFixtureNetwork> | undefined;
@@ -37,8 +37,8 @@ describe('isolated MSW fixtures', () => {
 		async (ci) => {
 			vi.stubEnv('CI', ci);
 			server = startFixtureNetwork();
-			expect(await (await fetch(LASTFM_ENDPOINT)).json()).toEqual({
-				recenttracks: { track: [] },
+			expect(await (await fetch(LISTENBRAINZ_HISTORY_ENDPOINT)).json()).toEqual({
+				payload: { count: 0, listens: [], playing_now: false },
 			});
 			expect(await readFile(`${directory}/network-failures.txt`, 'utf8')).toBe('');
 		},
@@ -48,7 +48,7 @@ describe('isolated MSW fixtures', () => {
 		async (phase) => {
 			const workerCode = `
 				const { parentPort } = require('node:worker_threads');
-				fetch('${LASTFM_ENDPOINT}')
+				fetch('${LISTENBRAINZ_HISTORY_ENDPOINT}')
 					.then((response) => response.json())
 					.then((data) => parentPort.postMessage(data));
 			`;
@@ -57,7 +57,7 @@ describe('isolated MSW fixtures', () => {
 			const code = `
 				const { Worker } = require('node:worker_threads');
 				Promise.all([
-					fetch('${LASTFM_ENDPOINT}').then((response) => response.json()),
+					fetch('${LISTENBRAINZ_HISTORY_ENDPOINT}').then((response) => response.json()),
 					new Promise((resolve, reject) => {
 						const worker = new Worker(${JSON.stringify(workerFile)});
 						worker.once('message', resolve);
@@ -74,8 +74,8 @@ describe('isolated MSW fixtures', () => {
 				timeout: 15_000,
 			});
 			expect(JSON.parse(stdout)).toEqual([
-				{ recenttracks: { track: [] } },
-				{ recenttracks: { track: [] } },
+				{ payload: { count: 0, listens: [], playing_now: false } },
+				{ payload: { count: 0, listens: [], playing_now: false } },
 			]);
 			expect(await readFile(`${directory}/network-failures.txt`, 'utf8')).toBe('');
 		},
@@ -96,22 +96,22 @@ describe('isolated MSW fixtures', () => {
 		expect(() => startFixtureNetwork()).toThrow('isolated production harness');
 	});
 
-	it('reads Last.fm scenario changes without restarting interception', async () => {
+	it('reads ListenBrainz scenario changes without restarting interception', async () => {
 		server = startFixtureNetwork();
-		await expect((await fetch(LASTFM_ENDPOINT)).json()).resolves.toEqual({
-			recenttracks: { track: [] },
+		await expect((await fetch(LISTENBRAINZ_HISTORY_ENDPOINT)).json()).resolves.toEqual({
+			payload: { count: 0, listens: [], playing_now: false },
 		});
 		await writeFile(`${directory}/music.txt`, 'failure');
-		expect((await fetch(LASTFM_ENDPOINT)).status).toBe(503);
+		expect((await fetch(LISTENBRAINZ_HISTORY_ENDPOINT)).status).toBe(503);
 		await writeFile(`${directory}/music.txt`, 'empty');
-		expect((await fetch(LASTFM_ENDPOINT)).status).toBe(200);
+		expect((await fetch(LISTENBRAINZ_HISTORY_ENDPOINT)).status).toBe(200);
 		expect(await readFile(`${directory}/network-failures.txt`, 'utf8')).toBe('');
 	});
 
 	it.each([
 		{ url: 'https://unexpected.example.test/private?api_key=secret', method: 'GET' },
-		{ url: 'https://ws.audioscrobbler.com/wrong-path?api_key=secret', method: 'GET' },
-		{ url: LASTFM_ENDPOINT, method: 'POST' },
+		{ url: 'https://api.listenbrainz.org/wrong-path?api_key=secret', method: 'GET' },
+		{ url: LISTENBRAINZ_HISTORY_ENDPOINT, method: 'POST' },
 		{ url: 'https://fonts.googleapis.com/css2?family=Geist', method: 'GET' },
 		{ url: 'https://fonts.googleapis.com.evil.test/css2', method: 'GET' },
 	])('blocks and records unexpected requests: $method $url', async ({ url, method }) => {
@@ -144,10 +144,10 @@ describe('isolated MSW fixtures', () => {
 	it('records a handler failure even when the caller catches it', async () => {
 		await writeFile(`${directory}/music.txt`, 'invalid');
 		server = startFixtureNetwork();
-		const response = await fetch(LASTFM_ENDPOINT);
+		const response = await fetch(LISTENBRAINZ_HISTORY_ENDPOINT);
 		expect(response.status).toBe(500);
 		expect(await readFile(`${directory}/network-failures.txt`, 'utf8')).toBe(
-			'Handler failed: GET https://ws.audioscrobbler.com\n',
+			'Handler failed: GET https://api.listenbrainz.org\n',
 		);
 	});
 

@@ -42,8 +42,9 @@ const OPERATION_LABELS: Record<MusicOperationStatus, string> = {
 	failed: 'Error',
 };
 const INTEGRATION_LABELS: Record<MusicIntegration, string> = {
-	lastfm: 'Last.fm',
-	'spotify-search': 'Búsqueda de Spotify',
+	'listenbrainz-playing-now': 'Sonando en ListenBrainz',
+	'listenbrainz-history': 'Historial de ListenBrainz',
+	'cover-art-archive': 'Cover Art Archive',
 	'spotify-artwork': 'Portada de Spotify',
 };
 
@@ -51,16 +52,14 @@ function integrationDescription(result: MusicIntegrationStatus, status: MusicSta
 	if (result.status === 'success') return 'La consulta se completó correctamente.';
 	if (result.status === 'failed') return 'La consulta no pudo completarse.';
 	if (result.status === 'empty') {
-		return result.integration === 'lastfm'
-			? 'Last.fm no tiene canciones recientes. Esto no es un error.'
-			: 'No hay una coincidencia exacta. Se conserva el enlace de búsqueda.';
+		if (result.integration === 'listenbrainz-playing-now') return 'No hay una canción sonando.';
+		if (result.integration === 'listenbrainz-history') return 'No hay canciones recientes.';
+		return 'No hay una portada disponible para esta canción.';
 	}
 	if (status === 'unavailable' || status === 'empty') {
-		return 'No se consultó porque no hay una canción de Last.fm disponible.';
+		return 'No se consultó porque no hay una canción disponible.';
 	}
-	return result.integration === 'spotify-search'
-		? 'Faltan datos de la canción o del artista para buscar en Spotify.'
-		: 'No se consultó porque no hay un enlace a una canción exacta de Spotify.';
+	return 'Se omitió esta consulta para la canción seleccionada.';
 }
 
 export function MusicStatusPanel({ diagnostics }: { diagnostics: MusicDiagnostics }) {
@@ -90,10 +89,7 @@ export function MusicStatusPanel({ diagnostics }: { diagnostics: MusicDiagnostic
 				</CardHeader>
 				<CardContent className="flex flex-col gap-5">
 					{diagnostics.status === 'unavailable' && (
-						<p>
-							No se puede mostrar la canción en el portfolio hasta que Last.fm
-							responda.
-						</p>
+						<p>La canción se mostrará cuando haya datos disponibles en ListenBrainz.</p>
 					)}
 					{diagnostics.status === 'degraded' && (
 						<p>
@@ -123,7 +119,6 @@ export function MusicStatusPanel({ diagnostics }: { diagnostics: MusicDiagnostic
 									<p key={`${issue.operation}-${issue.code}`} className="text-sm">
 										{MUSIC_ISSUE_MESSAGES[issue.code]}
 										{issue.httpStatus ? ` (HTTP ${issue.httpStatus})` : ''}
-										{issue.apiCode ? ` (Código ${issue.apiCode})` : ''}
 									</p>
 								))}
 							</li>

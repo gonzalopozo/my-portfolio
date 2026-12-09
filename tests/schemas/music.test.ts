@@ -1,31 +1,35 @@
 import { describe, expect, it } from 'vitest';
-import { lastFmRecentTracksSchema, spotifyOEmbedSchema } from '@/lib/schemas/music';
+import { listenBrainzResponseSchema, spotifyOEmbedSchema } from '@/lib/schemas/music';
 
 describe('music provider schemas', () => {
-	it.each([null, {}, { recenttracks: null }, { recenttracks: { track: [{ name: 42 }] } }])(
-		'rejects malformed recent-track data: %j',
-		(value) => expect(lastFmRecentTracksSchema.safeParse(value).success).toBe(false),
+	it.each([
+		null,
+		{},
+		{ payload: null },
+		{ payload: { listens: [{ track_metadata: { track_name: 42 } }] } },
+	])('rejects malformed recent-track data: %j', (value) =>
+		expect(listenBrainzResponseSchema.safeParse(value).success).toBe(false),
 	);
 
-	it.each([{ recenttracks: {} }, { recenttracks: { track: [] } }])(
-		'accepts an empty music history: %j',
-		(value) => expect(lastFmRecentTracksSchema.safeParse(value).success).toBe(true),
-	);
+	it('accepts an idle playing-now response even when the response flag is true', () => {
+		const value = { payload: { listens: [], playing_now: true } };
+		expect(listenBrainzResponseSchema.parse(value).payload.listens).toEqual([]);
+	});
 
 	it('accepts a track without optional artist, album, date, and link metadata', () => {
 		expect(
-			lastFmRecentTracksSchema.safeParse({
-				recenttracks: { track: [{ name: 'Song' }] },
+			listenBrainzResponseSchema.safeParse({
+				payload: { listens: [{ track_metadata: { track_name: 'Song' } }] },
 			}).success,
 		).toBe(true);
 	});
 
-	it('rejects an empty or oversized title', () => {
-		for (const name of [' ', 'x'.repeat(1001)]) {
-			expect(
-				lastFmRecentTracksSchema.safeParse({ recenttracks: { track: [{ name }] } }).success,
-			).toBe(false);
-		}
+	it.each([' ', 'x'.repeat(1001)])('rejects unusable track titles', (track_name) => {
+		expect(
+			listenBrainzResponseSchema.safeParse({
+				payload: { listens: [{ track_metadata: { track_name } }] },
+			}).success,
+		).toBe(false);
 	});
 
 	it.each([

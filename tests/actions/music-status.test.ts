@@ -2,12 +2,12 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 vi.mock('server-only', () => ({}));
 vi.mock('@/lib/admin', () => ({ requireAdmin: vi.fn() }));
-vi.mock('@/lib/queries/last-fm', () => ({ getMusicSnapshot: vi.fn() }));
+vi.mock('@/lib/queries/music', () => ({ getMusicSnapshot: vi.fn() }));
 vi.mock('next/cache', () => ({ updateTag: vi.fn(), revalidatePath: vi.fn() }));
 
 import { refreshMusicStatus } from '@/lib/actions/music-status';
 import { requireAdmin } from '@/lib/admin';
-import { getMusicSnapshot } from '@/lib/queries/last-fm';
+import { getMusicSnapshot } from '@/lib/queries/music';
 import { updateTag, revalidatePath } from 'next/cache';
 import { redirect } from 'next/navigation';
 import type { MusicSnapshot } from '@/lib/music-status';

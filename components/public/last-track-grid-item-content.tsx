@@ -1,6 +1,7 @@
 'use client';
 
-import { useSyncExternalStore } from 'react';
+import { use, useState, useSyncExternalStore, type ReactNode } from 'react';
+import { MusicCardDesktopContext } from '@/components/public/music-card-desktop-context';
 import { safeWebUrl } from '@/lib/security/urls';
 import Image from 'next/image';
 import { Clock, Music } from 'lucide-react';
@@ -20,7 +21,8 @@ interface TrackArtworkProps {
 	artworkUrl: string | null;
 	playedAtUnix: number | null;
 	playedAtLabel: string | null;
-	source: 'spotify' | 'last.fm';
+	source: 'spotify' | 'ListenBrainz' | 'Search Spotify';
+	isSpotifyArtwork: boolean;
 	spotifyUrl: string | null;
 	spotifyLinkLabel: string;
 }
@@ -29,13 +31,16 @@ interface SpotifyTextLinkProps {
 	url: string | null;
 	onArtwork: boolean;
 	ariaLabel: string;
-	children: string;
+	children: ReactNode;
 }
 
 export function LastTrackGridItemContent({
 	track,
-	isDesktop = false,
+	isDesktop: desktopOverride,
 }: LastTrackGridItemContentProps) {
+	const gridIsDesktop = use(MusicCardDesktopContext);
+	const isDesktop = desktopOverride ?? gridIsDesktop;
+
 	if (!track) {
 		return <MusicEmptyState />;
 	}
@@ -44,10 +49,12 @@ export function LastTrackGridItemContent({
 		track;
 	const safeArtist = artistName?.trim() ? artistName : 'Unknown artist';
 	const sourceUrl = spotifyUrl;
-	const ariaLabel = `${isOnline ? 'Now playing' : 'Last scrobbled'}: ${trackName} by ${safeArtist}${
-		sourceUrl && !isDesktop ? `. Opens Spotify.` : ''
+	const isSearchLink = sourceUrl?.startsWith('https://open.spotify.com/search/');
+	const linkAction = isSearchLink ? 'Search Spotify.' : 'Opens Spotify.';
+	const ariaLabel = `${isOnline ? 'Now playing' : 'Last played'}: ${trackName} by ${safeArtist}${
+		sourceUrl && !isDesktop ? `. ${linkAction}` : ''
 	}`;
-	const spotifyLinkLabel = `Open ${trackName} by ${safeArtist} on Spotify (opens in a new tab)`;
+	const spotifyLinkLabel = `${isSearchLink ? 'Search for' : 'Open'} ${trackName} by ${safeArtist} on Spotify (opens in a new tab)`;
 
 	const inner = (
 		<TrackArtwork
@@ -58,7 +65,8 @@ export function LastTrackGridItemContent({
 			artworkUrl={artworkUrl}
 			playedAtUnix={playedAtUnix}
 			playedAtLabel={playedAtLabel}
-			source={sourceUrl ? 'spotify' : 'last.fm'}
+			source={isSearchLink ? 'Search Spotify' : sourceUrl ? 'spotify' : 'ListenBrainz'}
+			isSpotifyArtwork={Boolean(track.spotifyArtworkUrl)}
 			spotifyUrl={isDesktop ? sourceUrl : null}
 			spotifyLinkLabel={spotifyLinkLabel}
 		/>
@@ -97,14 +105,66 @@ function TrackArtwork({
 	playedAtUnix,
 	playedAtLabel,
 	source,
+	isSpotifyArtwork,
 	spotifyUrl,
 	spotifyLinkLabel,
 }: TrackArtworkProps) {
-	const hasArtwork = Boolean(artworkUrl);
+	const [failedArtworkUrl, setFailedArtworkUrl] = useState<string>();
+	const visibleArtwork = artworkUrl && artworkUrl !== failedArtworkUrl ? artworkUrl : null;
+	const sizes = '(min-width: 996px) 25vw, 50vw';
+
+	if (visibleArtwork && isSpotifyArtwork) {
+		return (
+			<div className="flex size-full min-h-0 flex-col gap-1.5 bg-card p-2.5">
+				<div className="relative min-h-0 flex-1">
+					<Image
+						src={visibleArtwork}
+						alt=""
+						fill
+						draggable={false}
+						sizes={sizes}
+						className="object-contain"
+						onError={() => setFailedArtworkUrl(visibleArtwork)}
+					/>
+				</div>
+				<TrackText
+					trackName={trackName}
+					safeArtist={safeArtist}
+					onArtwork={false}
+					spotifyUrl={spotifyUrl}
+					spotifyLinkLabel={spotifyLinkLabel}
+				/>
+				<div className="flex min-w-0 flex-wrap items-center justify-between gap-1.5">
+					<SpotifyTextLink
+						url={spotifyUrl}
+						onArtwork={false}
+						ariaLabel={spotifyLinkLabel}
+					>
+						<span className="inline-flex items-center bg-white px-2 py-1">
+							<Image
+								src="/spotify-logo-black.png"
+								alt="Spotify"
+								width={73}
+								height={20}
+							/>
+						</span>
+					</SpotifyTextLink>
+					<ActivityBadge
+						isOnline={isOnline}
+						playedAtUnix={playedAtUnix}
+						playedAtLabel={playedAtLabel}
+						onArtwork={false}
+					/>
+				</div>
+			</div>
+		);
+	}
+
+	const hasArtwork = visibleArtwork !== null;
 
 	return (
 		<>
-			{hasArtwork ? (
+			{visibleArtwork ? (
 				<div
 					className={cn(
 						'absolute inset-0',
@@ -113,13 +173,14 @@ function TrackArtwork({
 					)}
 				>
 					<Image
-						src={artworkUrl!}
+						src={visibleArtwork}
 						alt=""
 						fill
 						draggable={isDesktop ? false : undefined}
-						sizes="(min-width: 996px) 25vw, (min-width: 768px) 50vw, 50vw"
+						sizes={sizes}
 						className="object-cover transition-transform duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] motion-safe:group-hover/music:scale-[1.02] motion-reduce:transition-none"
 						aria-hidden="true"
+						onError={() => setFailedArtworkUrl(visibleArtwork)}
 					/>
 				</div>
 			) : (
@@ -170,6 +231,7 @@ function TrackArtwork({
 				playedAtUnix={playedAtUnix}
 				playedAtLabel={playedAtLabel}
 				onArtwork={hasArtwork}
+				className="absolute top-3 right-3 z-10"
 			/>
 
 			<TrackText
@@ -215,7 +277,7 @@ function SourceLabel({
 	spotifyUrl,
 	spotifyLinkLabel,
 }: {
-	source: 'spotify' | 'last.fm';
+	source: TrackArtworkProps['source'];
 	onArtwork: boolean;
 	spotifyUrl: string | null;
 	spotifyLinkLabel: string;
@@ -223,13 +285,14 @@ function SourceLabel({
 	return (
 		<span
 			className={cn(
-				`absolute top-3 left-3 z-10 hidden font-mono text-[10px] tracking-wide transition-colors md:inline`,
+				'absolute top-3 left-3 z-10 font-mono text-[10px] tracking-wide transition-colors',
+				source === 'Search Spotify' ? 'max-md:max-w-12' : 'hidden md:inline',
 				onArtwork ? `text-media-foreground` : 'text-muted-foreground',
 				spotifyUrl && 'leading-5',
 				spotifyUrl &&
 					'transition-transform duration-400 ease-in-out motion-safe:group-hover/grid-item:-translate-y-px motion-reduce:transition-none',
 			)}
-			aria-hidden={spotifyUrl ? undefined : true}
+			aria-hidden={spotifyUrl || source === 'Search Spotify' ? undefined : true}
 		>
 			<SpotifyTextLink url={spotifyUrl} onArtwork={onArtwork} ariaLabel={spotifyLinkLabel}>
 				{source}
@@ -243,11 +306,13 @@ function ActivityBadge({
 	playedAtUnix,
 	playedAtLabel,
 	onArtwork,
+	className,
 }: {
 	isOnline: boolean;
 	playedAtUnix: number | null;
 	playedAtLabel: string | null;
 	onArtwork: boolean;
+	className?: string;
 }) {
 	const relativeTime = useSyncExternalStore(
 		subscribeRelativeTime,
@@ -258,7 +323,7 @@ function ActivityBadge({
 	return (
 		<span
 			className={cn(
-				`absolute top-3 right-3 z-10 inline-flex items-center gap-1.5 rounded-full border px-2 py-1 text-[10px] font-medium tracking-wide uppercase backdrop-blur-md transition-colors`,
+				'inline-flex items-center gap-1.5 rounded-full border px-2 py-1 text-[10px] font-medium tracking-wide uppercase backdrop-blur-md transition-colors',
 				isOnline
 					? onArtwork
 						? 'border-media-primary/30 bg-media-background/80 text-media-foreground shadow-lg shadow-media-primary/20'
@@ -266,6 +331,7 @@ function ActivityBadge({
 					: onArtwork
 						? 'border-white/10 bg-media-background/80 text-media-foreground'
 						: 'border-foreground/10 bg-foreground/10 text-foreground',
+				className,
 			)}
 		>
 			{isOnline ? (
@@ -277,6 +343,7 @@ function ActivityBadge({
 			) : (
 				<>
 					<Clock className="size-3" aria-hidden="true" />
+					<span className="sr-only lg:not-sr-only">Last played</span>
 					<span>{relativeTime}</span>
 				</>
 			)}
@@ -417,11 +484,10 @@ function MusicEmptyState() {
 				className="absolute top-3 left-3 font-mono text-[10px] tracking-wide text-muted-foreground"
 				aria-hidden="true"
 			>
-				last.fm
+				ListenBrainz
 			</span>
 			<div className="absolute inset-x-3 bottom-3 z-10 flex flex-col gap-0.5">
-				<p className="text-sm/tight font-semibold text-foreground">Not scrobbling</p>
-				<p className="text-xs text-muted-foreground">No recent activity</p>
+				<p className="text-sm/tight font-semibold text-foreground">No recent music</p>
 			</div>
 		</div>
 	);

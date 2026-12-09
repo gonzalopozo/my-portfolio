@@ -1,30 +1,37 @@
 import { HttpResponse } from 'msw/http';
 import type { z } from '../../lib/zod';
-import type { lastFmRecentTracksSchema, spotifyOEmbedSchema } from '../../lib/schemas/music';
+import type { ListenBrainzListen, spotifyOEmbedSchema } from '../../lib/schemas/music';
 
-export const LASTFM_ENDPOINT = 'https://ws.audioscrobbler.com/2.0/';
+export const LISTENBRAINZ_FIXTURE_USERNAME = 'fixture';
+const LISTENBRAINZ_USER_URL = `https://api.listenbrainz.org/1/user/${LISTENBRAINZ_FIXTURE_USERNAME}`;
+export const LISTENBRAINZ_PLAYING_NOW_ENDPOINT = `${LISTENBRAINZ_USER_URL}/playing-now`;
+export const LISTENBRAINZ_HISTORY_ENDPOINT = `${LISTENBRAINZ_USER_URL}/listens`;
+export const COVER_ART_RELEASE_ID = 'f1418001-7f1e-46af-bfdb-95faeded8841';
+export const COVER_ART_ENDPOINT = `https://coverartarchive.org/release/${COVER_ART_RELEASE_ID}/front-500`;
 export const SPOTIFY_ARTWORK_ENDPOINT = 'https://open.spotify.com/oembed';
 export const SPOTIFY_TRACK_URL = 'https://open.spotify.com/track/3qovVqQWqHRZ8B';
 export const SPOTIFY_THUMBNAIL_URL =
 	'https://image-cdn-fa.spotifycdn.com/image/ab67616d00001e020e61ccc192d563f763decbb8';
 
-type LastFmTrack = NonNullable<
-	z.infer<typeof lastFmRecentTracksSchema>['recenttracks']['track']
->[number];
 type SpotifyArtwork = z.infer<typeof spotifyOEmbedSchema>;
 
-export function buildLastFmTrack(overrides: Partial<LastFmTrack> = {}): LastFmTrack {
+export function buildListen(
+	overrides: Partial<ListenBrainzListen['track_metadata']> = {},
+): ListenBrainzListen {
 	return {
-		name: 'Come Together',
-		artist: { '#text': 'The Beatles' },
-		album: { '#text': 'Abbey Road' },
-		url: 'https://www.last.fm/music/The+Beatles/_/Come+Together',
-		...overrides,
+		track_metadata: {
+			track_name: 'Come Together',
+			artist_name: 'The Beatles',
+			release_name: 'Abbey Road',
+			...overrides,
+		},
 	};
 }
 
-export function lastFmResponse(tracks: LastFmTrack[] = []) {
-	return HttpResponse.json({ recenttracks: { track: tracks } });
+export function listenBrainzResponse(listens: ListenBrainzListen[] = [], playingNow = false) {
+	return HttpResponse.json({
+		payload: { count: listens.length, listens, playing_now: playingNow },
+	});
 }
 
 export function buildSpotifyArtwork(overrides: Partial<SpotifyArtwork> = {}): SpotifyArtwork {

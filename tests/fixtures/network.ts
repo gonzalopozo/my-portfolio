@@ -4,7 +4,12 @@ import { resolve } from 'node:path';
 import { passthrough } from 'msw';
 import { http, HttpResponse } from 'msw/http';
 import { createNetworkServer } from './network-server';
-import { LASTFM_ENDPOINT, lastFmResponse } from './music';
+import {
+	buildListen,
+	LISTENBRAINZ_HISTORY_ENDPOINT,
+	LISTENBRAINZ_PLAYING_NOW_ENDPOINT,
+	listenBrainzResponse,
+} from './music';
 import { readFixture } from './blob';
 import { ogImageFixture } from './og-image';
 
@@ -33,12 +38,27 @@ export function startFixtureNetwork() {
 			http.get('https://example.com/ci-og.png', ({ request }) =>
 				ogImageFixture(new URL(request.url)),
 			),
-			http.get(LASTFM_ENDPOINT, async () => {
-				const scenario = await readFile(`${directory}/music.txt`, 'utf8');
-				if (scenario.trim() === 'failure') return new HttpResponse('{}', { status: 503 });
-				if (scenario.trim() === 'empty') return lastFmResponse();
-				throw new Error('Unknown music fixture scenario.');
-			}),
+			...[LISTENBRAINZ_PLAYING_NOW_ENDPOINT, LISTENBRAINZ_HISTORY_ENDPOINT].map((endpoint) =>
+				http.get(endpoint, async () => {
+					const scenario = (await readFile(`${directory}/music.txt`, 'utf8')).trim();
+					const isPlayingNow = endpoint === LISTENBRAINZ_PLAYING_NOW_ENDPOINT;
+					if (scenario === 'failure') return new HttpResponse(null, { status: 503 });
+					if (scenario === 'empty') return listenBrainzResponse([], isPlayingNow);
+					if (scenario === 'playing') {
+						return listenBrainzResponse(
+							isPlayingNow ? [buildListen()] : [],
+							isPlayingNow,
+						);
+					}
+					if (scenario === 'history') {
+						return listenBrainzResponse(
+							isPlayingNow ? [] : [{ ...buildListen(), listened_at: 1_767_225_600 }],
+							isPlayingNow,
+						);
+					}
+					throw new Error('Unknown music fixture scenario.');
+				}),
+			),
 			...(process.env.TEST_NETWORK_PHASE === 'build'
 				? [http.get(/^https:\/\/fonts\.(googleapis|gstatic)\.com\//, () => passthrough())]
 				: []),
