@@ -195,7 +195,7 @@ positions and row heights; mobile never enables dragging.
 
 Mobile home has this fixed reading order:
 
-1. Introduction, with a small color portrait, complete text, status, CV, and About me action.
+1. Introduction, with a left-aligned emoji, complete text, status, CV, and About me action.
 2. First published experience, when available.
 3. Map and first social link, paired.
 4. First project.

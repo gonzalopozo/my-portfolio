@@ -7,8 +7,11 @@ const fixtures = vi.hoisted(() => ({
 	// cspell:disable-next-line
 	blurDataURL: 'data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7',
 }));
-vi.mock('@/public/cv_pic.png', () => ({
-	default: { src: '/cv_pic.png', width: 400, height: 533, ...fixtures },
+vi.mock('@/public/emoji_me.png', () => ({
+	default: { src: '/emoji_me.png', width: 887, height: 887, ...fixtures },
+}));
+vi.mock('@/public/emoji_me_hover.png', () => ({
+	default: { src: '/emoji_me_hover.png', width: 887, height: 887 },
 }));
 vi.mock('@/public/arroyomolinos.jpg', () => ({
 	default: { src: '/arroyomolinos.jpg', width: 640, height: 480, ...fixtures },
