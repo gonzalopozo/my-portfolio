@@ -1,0 +1,4500 @@
+{
+  "version": "2.26",
+  "children": [
+    {
+      "type": "page",
+      "id": "page",
+      "name": "Page 1",
+      "children": [
+        {
+          "type": "frame",
+          "id": "VG2hD",
+          "x": 0,
+          "y": 0,
+          "name": "00 - CURRENT",
+          "fill": "#FFFEFC",
+          "cornerRadius": 24,
+          "layout": "vertical",
+          "gap": 16,
+          "padding": 24,
+          "children": [
+            {
+              "type": "frame",
+              "id": "WgKLy",
+              "name": "Design direction",
+              "layout": "vertical",
+              "gap": 4,
+              "children": [
+                {
+                  "type": "text",
+                  "id": "GnsYr",
+                  "name": "Layout title",
+                  "fill": "#22201F",
+                  "content": "00 - CURRENT · Reference",
+                  "fontFamily": "Geist",
+                  "fontSize": 22,
+                  "fontWeight": "700"
+                },
+                {
+                  "type": "text",
+                  "id": "z61ov7",
+                  "name": "Layout summary",
+                  "fill": "#66615D",
+                  "content": "The portrait and the current desktop and mobile layouts.",
+                  "fontFamily": "Geist",
+                  "fontSize": 14,
+                  "fontWeight": "normal"
+                }
+              ]
+            },
+            {
+              "type": "frame",
+              "id": "b3nM59",
+              "name": "Card previews",
+              "gap": 16,
+              "children": [
+                {
+                  "type": "frame",
+                  "id": "oINVZ",
+                  "name": "Desktop light rest",
+                  "theme": {
+                    "mode": "light"
+                  },
+                  "fill": "$background",
+                  "cornerRadius": 20,
+                  "layout": "vertical",
+                  "gap": 10,
+                  "padding": 14,
+                  "children": [
+                    {
+                      "type": "text",
+                      "id": "kJT7Y",
+                      "name": "Preview label",
+                      "fill": "$muted",
+                      "content": "Desktop · Light · Rest",
+                      "fontFamily": "Geist",
+                      "fontSize": 12,
+                      "fontWeight": "600"
+                    },
+                    {
+                      "type": "frame",
+                      "id": "ReAxw",
+                      "name": "Introduction card",
+                      "clip": true,
+                      "width": 592,
+                      "height": 287,
+                      "fill": "$card",
+                      "cornerRadius": 32,
+                      "layout": "none",
+                      "children": [
+                        {
+                          "type": "rectangle",
+                          "id": "sNJbT",
+                          "x": 236,
+                          "y": 0,
+                          "name": "Portrait divider",
+                          "fill": "$border",
+                          "width": 1,
+                          "height": 287
+                        },
+                        {
+                          "type": "rectangle",
+                          "cornerRadius": 16,
+                          "id": "dD4vz",
+                          "x": 24,
+                          "y": 20,
+                          "name": "Profile artwork",
+                          "fill": [
+                            {
+                              "type": "image",
+                              "enabled": true,
+                              "url": "../public/cv_pic.png",
+                              "mode": "contain"
+                            },
+                            {
+                              "type": "color",
+                              "color": "#808080",
+                              "enabled": true,
+                              "blendMode": "saturation"
+                            }
+                          ],
+                          "width": 185,
+                          "height": 247
+                        },
+                        {
+                          "type": "text",
+                          "id": "yWuH4",
+                          "x": 256,
+                          "y": 35,
+                          "name": "Professional role",
+                          "fill": "$primary",
+                          "content": "Full Stack Developer",
+                          "fontFamily": "Geist",
+                          "fontSize": 12,
+                          "fontWeight": "600"
+                        },
+                        {
+                          "type": "frame",
+                          "id": "Ywfme",
+                          "x": 445,
+                          "y": 20,
+                          "name": "Download CV",
+                          "width": 132,
+                          "height": 44,
+                          "fill": "$secondary",
+                          "cornerRadius": 22,
+                          "gap": 8,
+                          "justifyContent": "center",
+                          "alignItems": "center",
+                          "children": [
+                            {
+                              "type": "text",
+                              "id": "lSqUW",
+                              "name": "Action label",
+                              "fill": "$text",
+                              "content": "Download CV",
+                              "fontFamily": "Geist",
+                              "fontSize": 14,
+                              "fontWeight": "500"
+                            },
+                            {
+                              "type": "icon",
+                              "id": "tSZBI",
+                              "name": "Action icon",
+                              "width": 16,
+                              "height": 16,
+                              "icon": "file-down",
+                              "library": "lucide",
+                              "fill": "$text"
+                            }
+                          ]
+                        },
+                        {
+                          "type": "frame",
+                          "id": "V3zgxt",
+                          "x": 256,
+                          "y": 74,
+                          "name": "Availability",
+                          "width": 316,
+                          "height": 36,
+                          "fill": "$secondary",
+                          "cornerRadius": 12,
+                          "gap": 7,
+                          "padding": [
+                            0,
+                            12
+                          ],
+                          "alignItems": "center",
+                          "children": [
+                            {
+                              "type": "ellipse",
+                              "id": "OWh0e",
+                              "name": "Status dot",
+                              "fill": "$primary",
+                              "width": 7,
+                              "height": 7
+                            },
+                            {
+                              "type": "text",
+                              "id": "b65IiZ",
+                              "name": "Status message",
+                              "fill": "$text",
+                              "content": "OPEN TO WORK",
+                              "fontFamily": "Geist",
+                              "fontSize": 12,
+                              "fontWeight": "600"
+                            }
+                          ]
+                        },
+                        {
+                          "type": "text",
+                          "id": "pJLKG",
+                          "x": 256,
+                          "y": 128,
+                          "name": "Greeting",
+                          "fill": "$text",
+                          "content": "Hey, I'm Gonzalo.",
+                          "lineHeight": 1.17,
+                          "fontFamily": "Geist",
+                          "fontSize": 24,
+                          "fontWeight": "700",
+                          "letterSpacing": -0.6
+                        },
+                        {
+                          "type": "text",
+                          "id": "cTsK5",
+                          "x": 256,
+                          "y": 162,
+                          "name": "Introduction",
+                          "fill": "$muted",
+                          "textGrowth": "fixed-width",
+                          "width": 312,
+                          "content": "I love turning ideas into real products people can use. I care about thoughtful interfaces, solid backend foundations, and the kin…",
+                          "lineHeight": 1.43,
+                          "fontFamily": "Geist",
+                          "fontSize": 14,
+                          "fontWeight": "normal"
+                        },
+                        {
+                          "type": "frame",
+                          "id": "lgrFA",
+                          "x": 420,
+                          "y": 223,
+                          "name": "About Me",
+                          "width": 152,
+                          "height": 44,
+                          "fill": "$primary",
+                          "cornerRadius": 22,
+                          "gap": 8,
+                          "justifyContent": "center",
+                          "alignItems": "center",
+                          "children": [
+                            {
+                              "type": "text",
+                              "id": "yQVdL",
+                              "name": "Action label",
+                              "fill": "$onPrimary",
+                              "content": "About Me",
+                              "fontFamily": "Geist",
+                              "fontSize": 14,
+                              "fontWeight": "500"
+                            },
+                            {
+                              "type": "icon",
+                              "id": "sToKr",
+                              "name": "Action icon",
+                              "width": 16,
+                              "height": 16,
+                              "icon": "arrow-right",
+                              "library": "lucide",
+                              "fill": "$onPrimary"
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "OCvIh",
+                  "name": "Desktop dark hover",
+                  "theme": {
+                    "mode": "dark"
+                  },
+                  "fill": "$background",
+                  "cornerRadius": 20,
+                  "layout": "vertical",
+                  "gap": 10,
+                  "padding": 14,
+                  "children": [
+                    {
+                      "type": "text",
+                      "id": "iLLga",
+                      "name": "Preview label",
+                      "fill": "$muted",
+                      "content": "Desktop · Dark · Hover",
+                      "fontFamily": "Geist",
+                      "fontSize": 12,
+                      "fontWeight": "600"
+                    },
+                    {
+                      "type": "frame",
+                      "id": "u4Dzl",
+                      "name": "Introduction card",
+                      "clip": true,
+                      "width": 592,
+                      "height": 287,
+                      "fill": "$card",
+                      "cornerRadius": 32,
+                      "layout": "none",
+                      "children": [
+                        {
+                          "type": "rectangle",
+                          "id": "bNU4L",
+                          "x": 236,
+                          "y": 0,
+                          "name": "Portrait divider",
+                          "fill": "$border",
+                          "width": 1,
+                          "height": 287
+                        },
+                        {
+                          "type": "rectangle",
+                          "cornerRadius": 16,
+                          "id": "XFZ5X",
+                          "x": 24,
+                          "y": 20,
+                          "name": "Profile artwork",
+                          "fill": {
+                            "type": "image",
+                            "enabled": true,
+                            "url": "../public/cv_pic.png",
+                            "mode": "contain"
+                          },
+                          "width": 185,
+                          "height": 247
+                        },
+                        {
+                          "type": "text",
+                          "id": "T8z3gX",
+                          "x": 256,
+                          "y": 35,
+                          "name": "Professional role",
+                          "fill": "$primary",
+                          "content": "Full Stack Developer",
+                          "fontFamily": "Geist",
+                          "fontSize": 12,
+                          "fontWeight": "600"
+                        },
+                        {
+                          "type": "frame",
+                          "id": "UHp6I",
+                          "x": 445,
+                          "y": 20,
+                          "name": "Download CV",
+                          "width": 132,
+                          "height": 44,
+                          "fill": "$secondary",
+                          "cornerRadius": 22,
+                          "gap": 8,
+                          "justifyContent": "center",
+                          "alignItems": "center",
+                          "children": [
+                            {
+                              "type": "text",
+                              "id": "WZpN1",
+                              "name": "Action label",
+                              "fill": "$text",
+                              "content": "Download CV",
+                              "fontFamily": "Geist",
+                              "fontSize": 14,
+                              "fontWeight": "500"
+                            },
+                            {
+                              "type": "icon",
+                              "id": "gG1nO",
+                              "name": "Action icon",
+                              "width": 16,
+                              "height": 16,
+                              "icon": "file-down",
+                              "library": "lucide",
+                              "fill": "$text"
+                            }
+                          ]
+                        },
+                        {
+                          "type": "frame",
+                          "id": "n1oGyh",
+                          "x": 256,
+                          "y": 74,
+                          "name": "Availability",
+                          "width": 316,
+                          "height": 36,
+                          "fill": "$secondary",
+                          "cornerRadius": 12,
+                          "gap": 7,
+                          "padding": [
+                            0,
+                            12
+                          ],
+                          "alignItems": "center",
+                          "children": [
+                            {
+                              "type": "ellipse",
+                              "id": "qKmns",
+                              "name": "Status dot",
+                              "fill": "$primary",
+                              "width": 7,
+                              "height": 7
+                            },
+                            {
+                              "type": "text",
+                              "id": "Blfwg",
+                              "name": "Status message",
+                              "fill": "$text",
+                              "content": "OPEN TO WORK",
+                              "fontFamily": "Geist",
+                              "fontSize": 12,
+                              "fontWeight": "600"
+                            }
+                          ]
+                        },
+                        {
+                          "type": "text",
+                          "id": "gPgVN",
+                          "x": 256,
+                          "y": 128,
+                          "name": "Greeting",
+                          "fill": "$text",
+                          "content": "Hey, I'm Gonzalo.",
+                          "lineHeight": 1.17,
+                          "fontFamily": "Geist",
+                          "fontSize": 24,
+                          "fontWeight": "700",
+                          "letterSpacing": -0.6
+                        },
+                        {
+                          "type": "text",
+                          "id": "BcFrk",
+                          "x": 256,
+                          "y": 162,
+                          "name": "Introduction",
+                          "fill": "$muted",
+                          "textGrowth": "fixed-width",
+                          "width": 312,
+                          "content": "I love turning ideas into real products people can use. I care about thoughtful interfaces, solid backend foundations, and the kin…",
+                          "lineHeight": 1.43,
+                          "fontFamily": "Geist",
+                          "fontSize": 14,
+                          "fontWeight": "normal"
+                        },
+                        {
+                          "type": "frame",
+                          "id": "xc8yk",
+                          "x": 420,
+                          "y": 223,
+                          "name": "About Me",
+                          "width": 152,
+                          "height": 44,
+                          "fill": "$primary",
+                          "cornerRadius": 22,
+                          "gap": 8,
+                          "justifyContent": "center",
+                          "alignItems": "center",
+                          "children": [
+                            {
+                              "type": "text",
+                              "id": "qHC1z",
+                              "name": "Action label",
+                              "fill": "$onPrimary",
+                              "content": "About Me",
+                              "fontFamily": "Geist",
+                              "fontSize": 14,
+                              "fontWeight": "500"
+                            },
+                            {
+                              "type": "icon",
+                              "id": "NCFxO",
+                              "name": "Action icon",
+                              "width": 16,
+                              "height": 16,
+                              "icon": "arrow-right",
+                              "library": "lucide",
+                              "fill": "$onPrimary"
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "Z5OkTR",
+                  "name": "Mobile light rest",
+                  "theme": {
+                    "mode": "light"
+                  },
+                  "fill": "$background",
+                  "cornerRadius": 20,
+                  "layout": "vertical",
+                  "gap": 10,
+                  "padding": 14,
+                  "children": [
+                    {
+                      "type": "text",
+                      "id": "Sffua",
+                      "name": "Preview label",
+                      "fill": "$muted",
+                      "content": "Mobile · Light · 320px viewport",
+                      "fontFamily": "Geist",
+                      "fontSize": 12,
+                      "fontWeight": "600"
+                    },
+                    {
+                      "type": "frame",
+                      "id": "g7eHHH",
+                      "name": "Introduction card",
+                      "clip": true,
+                      "width": 288,
+                      "height": 423,
+                      "fill": "$card",
+                      "cornerRadius": 32,
+                      "layout": "none",
+                      "children": [
+                        {
+                          "type": "rectangle",
+                          "cornerRadius": 16,
+                          "id": "GOwee",
+                          "x": 20,
+                          "y": 20,
+                          "name": "Profile artwork",
+                          "fill": {
+                            "type": "image",
+                            "enabled": true,
+                            "url": "../public/cv_pic.png",
+                            "mode": "contain"
+                          },
+                          "width": 80,
+                          "height": 107
+                        },
+                        {
+                          "type": "frame",
+                          "id": "UUiNj",
+                          "x": 116,
+                          "y": 40,
+                          "name": "Greeting and role",
+                          "width": 152,
+                          "layout": "vertical",
+                          "gap": 4,
+                          "justifyContent": "center",
+                          "children": [
+                            {
+                              "type": "text",
+                              "id": "JIlHd",
+                              "name": "Professional role",
+                              "fill": "$primary",
+                              "textGrowth": "fixed-width",
+                              "width": "fill_container",
+                              "content": "Full Stack Developer",
+                              "lineHeight": 1.33,
+                              "fontFamily": "Geist",
+                              "fontSize": 12,
+                              "fontWeight": "600"
+                            },
+                            {
+                              "type": "text",
+                              "id": "gSdio",
+                              "name": "Greeting",
+                              "fill": "$text",
+                              "textGrowth": "fixed-width",
+                              "width": "fill_container",
+                              "content": "Hey, I'm Gonzalo.",
+                              "lineHeight": 1.17,
+                              "fontFamily": "Geist",
+                              "fontSize": 24,
+                              "fontWeight": "700",
+                              "letterSpacing": -0.6
+                            }
+                          ]
+                        },
+                        {
+                          "type": "frame",
+                          "id": "gRlmd",
+                          "x": 20,
+                          "y": 146,
+                          "name": "Availability",
+                          "width": 248,
+                          "height": 34,
+                          "fill": "$secondary",
+                          "cornerRadius": 12,
+                          "gap": 7,
+                          "padding": [
+                            0,
+                            12
+                          ],
+                          "alignItems": "center",
+                          "children": [
+                            {
+                              "type": "ellipse",
+                              "id": "VjtYH",
+                              "name": "Status dot",
+                              "fill": "$primary",
+                              "width": 7,
+                              "height": 7
+                            },
+                            {
+                              "type": "text",
+                              "id": "iGD7I",
+                              "name": "Status message",
+                              "fill": "$text",
+                              "content": "OPEN TO WORK",
+                              "fontFamily": "Geist",
+                              "fontSize": 12,
+                              "fontWeight": "600"
+                            }
+                          ]
+                        },
+                        {
+                          "type": "text",
+                          "id": "cl9Ni",
+                          "x": 20,
+                          "y": 199,
+                          "name": "Introduction",
+                          "fill": "$muted",
+                          "textGrowth": "fixed-width",
+                          "width": 248,
+                          "content": "I love turning ideas into real products people can use. I care about thoughtful interfaces, solid backend foundations, and the kind of curious, collaborative work that keeps improving the product, the code, and the people building it.",
+                          "lineHeight": 1.43,
+                          "fontFamily": "Geist",
+                          "fontSize": 14,
+                          "fontWeight": "normal"
+                        },
+                        {
+                          "type": "frame",
+                          "id": "bkR8p",
+                          "x": 20,
+                          "y": 359,
+                          "name": "Actions",
+                          "gap": 8,
+                          "children": [
+                            {
+                              "type": "frame",
+                              "id": "huvFb",
+                              "name": "Download CV",
+                              "width": 130,
+                              "height": 44,
+                              "fill": "$secondary",
+                              "cornerRadius": 22,
+                              "gap": 8,
+                              "justifyContent": "center",
+                              "alignItems": "center",
+                              "children": [
+                                {
+                                  "type": "text",
+                                  "id": "sZ2Fa",
+                                  "name": "Action label",
+                                  "fill": "$text",
+                                  "content": "Download CV",
+                                  "fontFamily": "Geist",
+                                  "fontSize": 14,
+                                  "fontWeight": "500"
+                                },
+                                {
+                                  "type": "icon",
+                                  "id": "Z6qETY",
+                                  "name": "Action icon",
+                                  "width": 16,
+                                  "height": 16,
+                                  "icon": "file-down",
+                                  "library": "lucide",
+                                  "fill": "$text"
+                                }
+                              ]
+                            },
+                            {
+                              "type": "frame",
+                              "id": "M1jk7N",
+                              "name": "About Me",
+                              "width": 110,
+                              "height": 44,
+                              "fill": "$primary",
+                              "cornerRadius": 22,
+                              "gap": 8,
+                              "justifyContent": "center",
+                              "alignItems": "center",
+                              "children": [
+                                {
+                                  "type": "text",
+                                  "id": "e3K91j",
+                                  "name": "Action label",
+                                  "fill": "$onPrimary",
+                                  "content": "About Me",
+                                  "fontFamily": "Geist",
+                                  "fontSize": 14,
+                                  "fontWeight": "500"
+                                },
+                                {
+                                  "type": "icon",
+                                  "id": "TVRFA",
+                                  "name": "Action icon",
+                                  "width": 16,
+                                  "height": 16,
+                                  "icon": "arrow-right",
+                                  "library": "lucide",
+                                  "fill": "$onPrimary"
+                                }
+                              ]
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "frame",
+          "id": "v7Zjb",
+          "x": 0,
+          "y": 640,
+          "name": "01 - VARIANT A",
+          "fill": "#FFFEFC",
+          "cornerRadius": 24,
+          "layout": "vertical",
+          "gap": 16,
+          "padding": 24,
+          "children": [
+            {
+              "type": "frame",
+              "id": "gl4Xf",
+              "name": "Design direction",
+              "layout": "vertical",
+              "gap": 4,
+              "children": [
+                {
+                  "type": "text",
+                  "id": "qN0SS",
+                  "name": "Layout title",
+                  "fill": "#22201F",
+                  "content": "01 - VARIANT A · Split introduction",
+                  "fontFamily": "Geist",
+                  "fontSize": 22,
+                  "fontWeight": "700"
+                },
+                {
+                  "type": "text",
+                  "id": "aEIqy",
+                  "name": "Layout summary",
+                  "fill": "#66615D",
+                  "content": "Availability sits below the artwork, and the two actions sit below the copy.",
+                  "fontFamily": "Geist",
+                  "fontSize": 14,
+                  "fontWeight": "normal"
+                }
+              ]
+            },
+            {
+              "type": "frame",
+              "id": "RjmRx",
+              "name": "Card previews",
+              "gap": 16,
+              "children": [
+                {
+                  "type": "frame",
+                  "id": "d2WS0K",
+                  "name": "Desktop light rest",
+                  "theme": {
+                    "mode": "light"
+                  },
+                  "fill": "$background",
+                  "cornerRadius": 20,
+                  "layout": "vertical",
+                  "gap": 10,
+                  "padding": 14,
+                  "children": [
+                    {
+                      "type": "text",
+                      "id": "UnV3e",
+                      "name": "Preview label",
+                      "fill": "$muted",
+                      "content": "Desktop · Light · Rest",
+                      "fontFamily": "Geist",
+                      "fontSize": 12,
+                      "fontWeight": "600"
+                    },
+                    {
+                      "type": "frame",
+                      "id": "K0NJTE",
+                      "name": "Introduction card",
+                      "clip": true,
+                      "width": 592,
+                      "height": 287,
+                      "fill": "$card",
+                      "cornerRadius": 32,
+                      "layout": "none",
+                      "children": [
+                        {
+                          "type": "rectangle",
+                          "id": "GLVS5",
+                          "x": 14,
+                          "y": 16,
+                          "name": "Profile artwork",
+                          "fill": {
+                            "type": "image",
+                            "enabled": true,
+                            "url": "../public/emoji_me.png",
+                            "mode": "contain"
+                          },
+                          "width": 204,
+                          "height": 204
+                        },
+                        {
+                          "type": "frame",
+                          "id": "ziI89",
+                          "x": 57,
+                          "y": 230,
+                          "name": "Availability",
+                          "width": 118,
+                          "height": 30,
+                          "fill": "$secondary",
+                          "cornerRadius": 15,
+                          "gap": 7,
+                          "padding": [
+                            0,
+                            12
+                          ],
+                          "alignItems": "center",
+                          "children": [
+                            {
+                              "type": "ellipse",
+                              "id": "u0fyoy",
+                              "name": "Status dot",
+                              "fill": "$primary",
+                              "width": 7,
+                              "height": 7
+                            },
+                            {
+                              "type": "text",
+                              "id": "rPqoy",
+                              "name": "Status message",
+                              "fill": "$text",
+                              "content": "Open to Work",
+                              "fontFamily": "Geist",
+                              "fontSize": 12,
+                              "fontWeight": "600"
+                            }
+                          ]
+                        },
+                        {
+                          "type": "frame",
+                          "id": "gmlhB",
+                          "x": 234,
+                          "y": 35,
+                          "name": "Greeting and role",
+                          "width": 338,
+                          "layout": "vertical",
+                          "gap": 4,
+                          "justifyContent": "center",
+                          "children": [
+                            {
+                              "type": "text",
+                              "id": "zKwEn",
+                              "name": "Professional role",
+                              "fill": "$muted",
+                              "textGrowth": "fixed-width",
+                              "width": "fill_container",
+                              "content": "Full Stack Developer",
+                              "lineHeight": 1.33,
+                              "fontFamily": "Geist",
+                              "fontSize": 12,
+                              "fontWeight": "600"
+                            },
+                            {
+                              "type": "text",
+                              "id": "JmA0A",
+                              "name": "Greeting",
+                              "fill": "$text",
+                              "textGrowth": "fixed-width",
+                              "width": "fill_container",
+                              "content": "Hey, I'm Gonzalo.",
+                              "lineHeight": 1.17,
+                              "fontFamily": "Geist",
+                              "fontSize": 24,
+                              "fontWeight": "700",
+                              "letterSpacing": -0.6
+                            }
+                          ]
+                        },
+                        {
+                          "type": "text",
+                          "id": "lc4Fy",
+                          "x": 234,
+                          "y": 95,
+                          "name": "Introduction",
+                          "fill": "$muted",
+                          "textGrowth": "fixed-width",
+                          "width": 338,
+                          "content": "I love turning ideas into real products people can use. I care about thoughtful interfaces, solid backend foundations, and the kind of curious, collaborative work that keeps improving the product, the code, and the people building it.",
+                          "lineHeight": 1.43,
+                          "fontFamily": "Geist",
+                          "fontSize": 14,
+                          "fontWeight": "normal"
+                        },
+                        {
+                          "type": "frame",
+                          "id": "Ujrjm",
+                          "x": 234,
+                          "y": 223,
+                          "name": "Actions",
+                          "gap": 8,
+                          "children": [
+                            {
+                              "type": "frame",
+                              "id": "Z0INXQ",
+                              "name": "Download CV",
+                              "width": 130,
+                              "height": 44,
+                              "fill": "$secondary",
+                              "cornerRadius": 22,
+                              "gap": 8,
+                              "justifyContent": "center",
+                              "alignItems": "center",
+                              "children": [
+                                {
+                                  "type": "text",
+                                  "id": "m7wa16",
+                                  "name": "Action label",
+                                  "fill": "$text",
+                                  "content": "Download CV",
+                                  "fontFamily": "Geist",
+                                  "fontSize": 14,
+                                  "fontWeight": "500"
+                                },
+                                {
+                                  "type": "icon",
+                                  "id": "mNAUl",
+                                  "name": "Action icon",
+                                  "width": 16,
+                                  "height": 16,
+                                  "icon": "file-down",
+                                  "library": "lucide",
+                                  "fill": "$text"
+                                }
+                              ]
+                            },
+                            {
+                              "type": "frame",
+                              "id": "S18MK",
+                              "name": "About Me",
+                              "width": 110,
+                              "height": 44,
+                              "fill": "$primary",
+                              "cornerRadius": 22,
+                              "gap": 8,
+                              "justifyContent": "center",
+                              "alignItems": "center",
+                              "children": [
+                                {
+                                  "type": "text",
+                                  "id": "kZ4Ub",
+                                  "name": "Action label",
+                                  "fill": "$onPrimary",
+                                  "content": "About Me",
+                                  "fontFamily": "Geist",
+                                  "fontSize": 14,
+                                  "fontWeight": "500"
+                                },
+                                {
+                                  "type": "icon",
+                                  "id": "TxS0X",
+                                  "name": "Action icon",
+                                  "width": 16,
+                                  "height": 16,
+                                  "icon": "arrow-right",
+                                  "library": "lucide",
+                                  "fill": "$onPrimary"
+                                }
+                              ]
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "vdOUi",
+                  "name": "Desktop dark hover",
+                  "theme": {
+                    "mode": "dark"
+                  },
+                  "fill": "$background",
+                  "cornerRadius": 20,
+                  "layout": "vertical",
+                  "gap": 10,
+                  "padding": 14,
+                  "children": [
+                    {
+                      "type": "text",
+                      "id": "jSY2M",
+                      "name": "Preview label",
+                      "fill": "$muted",
+                      "content": "Desktop · Dark · Hover",
+                      "fontFamily": "Geist",
+                      "fontSize": 12,
+                      "fontWeight": "600"
+                    },
+                    {
+                      "type": "frame",
+                      "id": "KimzD",
+                      "name": "Introduction card",
+                      "clip": true,
+                      "width": 592,
+                      "height": 287,
+                      "fill": "$card",
+                      "cornerRadius": 32,
+                      "layout": "none",
+                      "children": [
+                        {
+                          "type": "rectangle",
+                          "id": "tKNn3",
+                          "x": 14,
+                          "y": 16,
+                          "name": "Profile artwork",
+                          "fill": {
+                            "type": "image",
+                            "enabled": true,
+                            "url": "../public/emoji_me_hover.png",
+                            "mode": "contain"
+                          },
+                          "width": 204,
+                          "height": 204
+                        },
+                        {
+                          "type": "frame",
+                          "id": "D46ov",
+                          "x": 57,
+                          "y": 230,
+                          "name": "Availability",
+                          "width": 118,
+                          "height": 30,
+                          "fill": "$secondary",
+                          "cornerRadius": 15,
+                          "gap": 7,
+                          "padding": [
+                            0,
+                            12
+                          ],
+                          "alignItems": "center",
+                          "children": [
+                            {
+                              "type": "ellipse",
+                              "id": "Ij8hy",
+                              "name": "Status dot",
+                              "fill": "$primary",
+                              "width": 7,
+                              "height": 7
+                            },
+                            {
+                              "type": "text",
+                              "id": "X30Bv1",
+                              "name": "Status message",
+                              "fill": "$text",
+                              "content": "Open to Work",
+                              "fontFamily": "Geist",
+                              "fontSize": 12,
+                              "fontWeight": "600"
+                            }
+                          ]
+                        },
+                        {
+                          "type": "frame",
+                          "id": "gjFW9",
+                          "x": 234,
+                          "y": 35,
+                          "name": "Greeting and role",
+                          "width": 338,
+                          "layout": "vertical",
+                          "gap": 4,
+                          "justifyContent": "center",
+                          "children": [
+                            {
+                              "type": "text",
+                              "id": "u6OHk",
+                              "name": "Professional role",
+                              "fill": "$muted",
+                              "textGrowth": "fixed-width",
+                              "width": "fill_container",
+                              "content": "Full Stack Developer",
+                              "lineHeight": 1.33,
+                              "fontFamily": "Geist",
+                              "fontSize": 12,
+                              "fontWeight": "600"
+                            },
+                            {
+                              "type": "text",
+                              "id": "G9OVGi",
+                              "name": "Greeting",
+                              "fill": "$text",
+                              "textGrowth": "fixed-width",
+                              "width": "fill_container",
+                              "content": "Hey, I'm Gonzalo.",
+                              "lineHeight": 1.17,
+                              "fontFamily": "Geist",
+                              "fontSize": 24,
+                              "fontWeight": "700",
+                              "letterSpacing": -0.6
+                            }
+                          ]
+                        },
+                        {
+                          "type": "text",
+                          "id": "U99O0D",
+                          "x": 234,
+                          "y": 95,
+                          "name": "Introduction",
+                          "fill": "$muted",
+                          "textGrowth": "fixed-width",
+                          "width": 338,
+                          "content": "I love turning ideas into real products people can use. I care about thoughtful interfaces, solid backend foundations, and the kind of curious, collaborative work that keeps improving the product, the code, and the people building it.",
+                          "lineHeight": 1.43,
+                          "fontFamily": "Geist",
+                          "fontSize": 14,
+                          "fontWeight": "normal"
+                        },
+                        {
+                          "type": "frame",
+                          "id": "vxlvr",
+                          "x": 234,
+                          "y": 223,
+                          "name": "Actions",
+                          "gap": 8,
+                          "children": [
+                            {
+                              "type": "frame",
+                              "id": "b5Mzk",
+                              "name": "Download CV",
+                              "width": 130,
+                              "height": 44,
+                              "fill": "$secondary",
+                              "cornerRadius": 22,
+                              "gap": 8,
+                              "justifyContent": "center",
+                              "alignItems": "center",
+                              "children": [
+                                {
+                                  "type": "text",
+                                  "id": "Cp2Qi",
+                                  "name": "Action label",
+                                  "fill": "$text",
+                                  "content": "Download CV",
+                                  "fontFamily": "Geist",
+                                  "fontSize": 14,
+                                  "fontWeight": "500"
+                                },
+                                {
+                                  "type": "icon",
+                                  "id": "ifdTh",
+                                  "name": "Action icon",
+                                  "width": 16,
+                                  "height": 16,
+                                  "icon": "file-down",
+                                  "library": "lucide",
+                                  "fill": "$text"
+                                }
+                              ]
+                            },
+                            {
+                              "type": "frame",
+                              "id": "QcF2i",
+                              "name": "About Me",
+                              "width": 110,
+                              "height": 44,
+                              "fill": "$primary",
+                              "cornerRadius": 22,
+                              "gap": 8,
+                              "justifyContent": "center",
+                              "alignItems": "center",
+                              "children": [
+                                {
+                                  "type": "text",
+                                  "id": "b5Lf3",
+                                  "name": "Action label",
+                                  "fill": "$onPrimary",
+                                  "content": "About Me",
+                                  "fontFamily": "Geist",
+                                  "fontSize": 14,
+                                  "fontWeight": "500"
+                                },
+                                {
+                                  "type": "icon",
+                                  "id": "oUF7X",
+                                  "name": "Action icon",
+                                  "width": 16,
+                                  "height": 16,
+                                  "icon": "arrow-right",
+                                  "library": "lucide",
+                                  "fill": "$onPrimary"
+                                }
+                              ]
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "a6SI6",
+                  "name": "Mobile light rest",
+                  "theme": {
+                    "mode": "light"
+                  },
+                  "fill": "$background",
+                  "cornerRadius": 20,
+                  "layout": "vertical",
+                  "gap": 10,
+                  "padding": 14,
+                  "children": [
+                    {
+                      "type": "text",
+                      "id": "lyZRx",
+                      "name": "Preview label",
+                      "fill": "$muted",
+                      "content": "Mobile · Light · 320px viewport",
+                      "fontFamily": "Geist",
+                      "fontSize": 12,
+                      "fontWeight": "600"
+                    },
+                    {
+                      "type": "frame",
+                      "id": "E0Ndd",
+                      "name": "Introduction card",
+                      "clip": true,
+                      "width": 288,
+                      "height": 393,
+                      "fill": "$card",
+                      "cornerRadius": 32,
+                      "layout": "none",
+                      "children": [
+                        {
+                          "type": "rectangle",
+                          "id": "UmfCV",
+                          "x": 14,
+                          "y": 12,
+                          "name": "Profile artwork",
+                          "fill": {
+                            "type": "image",
+                            "enabled": true,
+                            "url": "../public/emoji_me.png",
+                            "mode": "contain"
+                          },
+                          "width": 116,
+                          "height": 116
+                        },
+                        {
+                          "type": "frame",
+                          "id": "GfRhU",
+                          "x": 143,
+                          "y": 32,
+                          "name": "Greeting and role",
+                          "width": 125,
+                          "layout": "vertical",
+                          "gap": 4,
+                          "justifyContent": "center",
+                          "children": [
+                            {
+                              "type": "text",
+                              "id": "P5tuZ",
+                              "name": "Professional role",
+                              "fill": "$muted",
+                              "textGrowth": "fixed-width",
+                              "width": "fill_container",
+                              "content": "Full Stack Developer",
+                              "lineHeight": 1.33,
+                              "fontFamily": "Geist",
+                              "fontSize": 12,
+                              "fontWeight": "600"
+                            },
+                            {
+                              "type": "text",
+                              "id": "TkxPT",
+                              "name": "Greeting",
+                              "fill": "$text",
+                              "textGrowth": "fixed-width",
+                              "width": "fill_container",
+                              "content": "Hey, I'm Gonzalo.",
+                              "lineHeight": 1.17,
+                              "fontFamily": "Geist",
+                              "fontSize": 24,
+                              "fontWeight": "700",
+                              "letterSpacing": -0.6
+                            }
+                          ]
+                        },
+                        {
+                          "type": "text",
+                          "id": "X3DN4G",
+                          "x": 20,
+                          "y": 138,
+                          "name": "Introduction",
+                          "fill": "$muted",
+                          "textGrowth": "fixed-width",
+                          "width": 248,
+                          "content": "I love turning ideas into real products people can use. I care about thoughtful interfaces, solid backend foundations, and the kind of curious, collaborative work that keeps improving the product, the code, and the people building it.",
+                          "lineHeight": 1.43,
+                          "fontFamily": "Geist",
+                          "fontSize": 14,
+                          "fontWeight": "normal"
+                        },
+                        {
+                          "type": "frame",
+                          "id": "rQwbK",
+                          "x": 20,
+                          "y": 292,
+                          "name": "Availability",
+                          "width": 118,
+                          "height": 30,
+                          "fill": "$secondary",
+                          "cornerRadius": 15,
+                          "gap": 7,
+                          "padding": [
+                            0,
+                            12
+                          ],
+                          "alignItems": "center",
+                          "children": [
+                            {
+                              "type": "ellipse",
+                              "id": "B6biIK",
+                              "name": "Status dot",
+                              "fill": "$primary",
+                              "width": 7,
+                              "height": 7
+                            },
+                            {
+                              "type": "text",
+                              "id": "ryWew",
+                              "name": "Status message",
+                              "fill": "$text",
+                              "content": "Open to Work",
+                              "fontFamily": "Geist",
+                              "fontSize": 12,
+                              "fontWeight": "600"
+                            }
+                          ]
+                        },
+                        {
+                          "type": "frame",
+                          "id": "zBOgn",
+                          "x": 20,
+                          "y": 329,
+                          "name": "Actions",
+                          "gap": 8,
+                          "children": [
+                            {
+                              "type": "frame",
+                              "id": "rEoXq",
+                              "name": "Download CV",
+                              "width": 130,
+                              "height": 44,
+                              "fill": "$secondary",
+                              "cornerRadius": 22,
+                              "gap": 8,
+                              "justifyContent": "center",
+                              "alignItems": "center",
+                              "children": [
+                                {
+                                  "type": "text",
+                                  "id": "oZwUt",
+                                  "name": "Action label",
+                                  "fill": "$text",
+                                  "content": "Download CV",
+                                  "fontFamily": "Geist",
+                                  "fontSize": 14,
+                                  "fontWeight": "500"
+                                },
+                                {
+                                  "type": "icon",
+                                  "id": "XVz3k",
+                                  "name": "Action icon",
+                                  "width": 16,
+                                  "height": 16,
+                                  "icon": "file-down",
+                                  "library": "lucide",
+                                  "fill": "$text"
+                                }
+                              ]
+                            },
+                            {
+                              "type": "frame",
+                              "id": "VkZms",
+                              "name": "About Me",
+                              "width": 110,
+                              "height": 44,
+                              "fill": "$primary",
+                              "cornerRadius": 22,
+                              "gap": 8,
+                              "justifyContent": "center",
+                              "alignItems": "center",
+                              "children": [
+                                {
+                                  "type": "text",
+                                  "id": "wBv54",
+                                  "name": "Action label",
+                                  "fill": "$onPrimary",
+                                  "content": "About Me",
+                                  "fontFamily": "Geist",
+                                  "fontSize": 14,
+                                  "fontWeight": "500"
+                                },
+                                {
+                                  "type": "icon",
+                                  "id": "TV9tb",
+                                  "name": "Action icon",
+                                  "width": 16,
+                                  "height": 16,
+                                  "icon": "arrow-right",
+                                  "library": "lucide",
+                                  "fill": "$onPrimary"
+                                }
+                              ]
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "frame",
+          "id": "Rv4Zz",
+          "x": 0,
+          "y": 1250,
+          "name": "02 - VARIANT B",
+          "fill": "#FFFEFC",
+          "cornerRadius": 24,
+          "layout": "vertical",
+          "gap": 16,
+          "padding": 24,
+          "children": [
+            {
+              "type": "frame",
+              "id": "QI9gP",
+              "name": "Design direction",
+              "layout": "vertical",
+              "gap": 4,
+              "children": [
+                {
+                  "type": "text",
+                  "id": "buQ6z",
+                  "name": "Layout title",
+                  "fill": "#22201F",
+                  "content": "02 - VARIANT B · Status with the greeting",
+                  "fontFamily": "Geist",
+                  "fontSize": 22,
+                  "fontWeight": "700"
+                },
+                {
+                  "type": "text",
+                  "id": "aHsgg",
+                  "name": "Layout summary",
+                  "fill": "#66615D",
+                  "content": "The artwork has the left side to itself, with availability grouped with the greeting.",
+                  "fontFamily": "Geist",
+                  "fontSize": 14,
+                  "fontWeight": "normal"
+                }
+              ]
+            },
+            {
+              "type": "frame",
+              "id": "FraBG",
+              "name": "Card previews",
+              "gap": 16,
+              "children": [
+                {
+                  "type": "frame",
+                  "id": "Wb1IW",
+                  "name": "Desktop light rest",
+                  "theme": {
+                    "mode": "light"
+                  },
+                  "fill": "$background",
+                  "cornerRadius": 20,
+                  "layout": "vertical",
+                  "gap": 10,
+                  "padding": 14,
+                  "children": [
+                    {
+                      "type": "text",
+                      "id": "gRiny",
+                      "name": "Preview label",
+                      "fill": "$muted",
+                      "content": "Desktop · Light · Rest",
+                      "fontFamily": "Geist",
+                      "fontSize": 12,
+                      "fontWeight": "600"
+                    },
+                    {
+                      "type": "frame",
+                      "id": "sUDHL",
+                      "name": "Introduction card",
+                      "clip": true,
+                      "width": 592,
+                      "height": 287,
+                      "fill": "$card",
+                      "cornerRadius": 32,
+                      "layout": "none",
+                      "children": [
+                        {
+                          "type": "rectangle",
+                          "id": "Hp85N",
+                          "x": 1,
+                          "y": 35,
+                          "name": "Profile artwork",
+                          "fill": {
+                            "type": "image",
+                            "enabled": true,
+                            "url": "../public/emoji_me.png",
+                            "mode": "contain"
+                          },
+                          "width": 218,
+                          "height": 218
+                        },
+                        {
+                          "type": "frame",
+                          "id": "JpY8b",
+                          "x": 227,
+                          "y": 20,
+                          "name": "Greeting and role",
+                          "width": 345,
+                          "layout": "vertical",
+                          "gap": 4,
+                          "justifyContent": "center",
+                          "children": [
+                            {
+                              "type": "text",
+                              "id": "uSaEG",
+                              "name": "Professional role",
+                              "fill": "$muted",
+                              "textGrowth": "fixed-width",
+                              "width": "fill_container",
+                              "content": "Full Stack Developer",
+                              "lineHeight": 1.33,
+                              "fontFamily": "Geist",
+                              "fontSize": 12,
+                              "fontWeight": "600"
+                            },
+                            {
+                              "type": "text",
+                              "id": "tHUCz",
+                              "name": "Greeting",
+                              "fill": "$text",
+                              "textGrowth": "fixed-width",
+                              "width": "fill_container",
+                              "content": "Hey, I'm Gonzalo.",
+                              "lineHeight": 1.17,
+                              "fontFamily": "Geist",
+                              "fontSize": 24,
+                              "fontWeight": "700",
+                              "letterSpacing": -0.6
+                            }
+                          ]
+                        },
+                        {
+                          "type": "frame",
+                          "id": "p98Xl",
+                          "x": 227,
+                          "y": 74,
+                          "name": "Availability",
+                          "width": 118,
+                          "height": 30,
+                          "fill": "$secondary",
+                          "cornerRadius": 15,
+                          "gap": 7,
+                          "padding": [
+                            0,
+                            12
+                          ],
+                          "alignItems": "center",
+                          "children": [
+                            {
+                              "type": "ellipse",
+                              "id": "w5o4x1",
+                              "name": "Status dot",
+                              "fill": "$primary",
+                              "width": 7,
+                              "height": 7
+                            },
+                            {
+                              "type": "text",
+                              "id": "wd4Nn",
+                              "name": "Status message",
+                              "fill": "$text",
+                              "content": "Open to Work",
+                              "fontFamily": "Geist",
+                              "fontSize": 12,
+                              "fontWeight": "600"
+                            }
+                          ]
+                        },
+                        {
+                          "type": "text",
+                          "id": "LQEYp",
+                          "x": 227,
+                          "y": 113,
+                          "name": "Introduction",
+                          "fill": "$muted",
+                          "textGrowth": "fixed-width",
+                          "width": 345,
+                          "content": "I love turning ideas into real products people can use. I care about thoughtful interfaces, solid backend foundations, and the kind of curious, collaborative work that keeps improving the product, the code, and the people building it.",
+                          "lineHeight": 1.43,
+                          "fontFamily": "Geist",
+                          "fontSize": 14,
+                          "fontWeight": "normal"
+                        },
+                        {
+                          "type": "frame",
+                          "id": "Z6rLXU",
+                          "x": 227,
+                          "y": 223,
+                          "name": "Actions",
+                          "gap": 8,
+                          "children": [
+                            {
+                              "type": "frame",
+                              "id": "H7x94",
+                              "name": "Download CV",
+                              "width": 130,
+                              "height": 44,
+                              "fill": "$secondary",
+                              "cornerRadius": 22,
+                              "gap": 8,
+                              "justifyContent": "center",
+                              "alignItems": "center",
+                              "children": [
+                                {
+                                  "type": "text",
+                                  "id": "RFrdI",
+                                  "name": "Action label",
+                                  "fill": "$text",
+                                  "content": "Download CV",
+                                  "fontFamily": "Geist",
+                                  "fontSize": 14,
+                                  "fontWeight": "500"
+                                },
+                                {
+                                  "type": "icon",
+                                  "id": "D2MDSV",
+                                  "name": "Action icon",
+                                  "width": 16,
+                                  "height": 16,
+                                  "icon": "file-down",
+                                  "library": "lucide",
+                                  "fill": "$text"
+                                }
+                              ]
+                            },
+                            {
+                              "type": "frame",
+                              "id": "dmdSV",
+                              "name": "About Me",
+                              "width": 110,
+                              "height": 44,
+                              "fill": "$primary",
+                              "cornerRadius": 22,
+                              "gap": 8,
+                              "justifyContent": "center",
+                              "alignItems": "center",
+                              "children": [
+                                {
+                                  "type": "text",
+                                  "id": "gnPgu",
+                                  "name": "Action label",
+                                  "fill": "$onPrimary",
+                                  "content": "About Me",
+                                  "fontFamily": "Geist",
+                                  "fontSize": 14,
+                                  "fontWeight": "500"
+                                },
+                                {
+                                  "type": "icon",
+                                  "id": "R1co4S",
+                                  "name": "Action icon",
+                                  "width": 16,
+                                  "height": 16,
+                                  "icon": "arrow-right",
+                                  "library": "lucide",
+                                  "fill": "$onPrimary"
+                                }
+                              ]
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "KvvRN",
+                  "name": "Desktop dark hover",
+                  "theme": {
+                    "mode": "dark"
+                  },
+                  "fill": "$background",
+                  "cornerRadius": 20,
+                  "layout": "vertical",
+                  "gap": 10,
+                  "padding": 14,
+                  "children": [
+                    {
+                      "type": "text",
+                      "id": "T5xtM",
+                      "name": "Preview label",
+                      "fill": "$muted",
+                      "content": "Desktop · Dark · Hover",
+                      "fontFamily": "Geist",
+                      "fontSize": 12,
+                      "fontWeight": "600"
+                    },
+                    {
+                      "type": "frame",
+                      "id": "xx3KQ",
+                      "name": "Introduction card",
+                      "clip": true,
+                      "width": 592,
+                      "height": 287,
+                      "fill": "$card",
+                      "cornerRadius": 32,
+                      "layout": "none",
+                      "children": [
+                        {
+                          "type": "rectangle",
+                          "id": "ke5lz",
+                          "x": 1,
+                          "y": 35,
+                          "name": "Profile artwork",
+                          "fill": {
+                            "type": "image",
+                            "enabled": true,
+                            "url": "../public/emoji_me_hover.png",
+                            "mode": "contain"
+                          },
+                          "width": 218,
+                          "height": 218
+                        },
+                        {
+                          "type": "frame",
+                          "id": "K6Mwln",
+                          "x": 227,
+                          "y": 20,
+                          "name": "Greeting and role",
+                          "width": 345,
+                          "layout": "vertical",
+                          "gap": 4,
+                          "justifyContent": "center",
+                          "children": [
+                            {
+                              "type": "text",
+                              "id": "vUzIS",
+                              "name": "Professional role",
+                              "fill": "$muted",
+                              "textGrowth": "fixed-width",
+                              "width": "fill_container",
+                              "content": "Full Stack Developer",
+                              "lineHeight": 1.33,
+                              "fontFamily": "Geist",
+                              "fontSize": 12,
+                              "fontWeight": "600"
+                            },
+                            {
+                              "type": "text",
+                              "id": "a2dZZ",
+                              "name": "Greeting",
+                              "fill": "$text",
+                              "textGrowth": "fixed-width",
+                              "width": "fill_container",
+                              "content": "Hey, I'm Gonzalo.",
+                              "lineHeight": 1.17,
+                              "fontFamily": "Geist",
+                              "fontSize": 24,
+                              "fontWeight": "700",
+                              "letterSpacing": -0.6
+                            }
+                          ]
+                        },
+                        {
+                          "type": "frame",
+                          "id": "Z97Qu",
+                          "x": 227,
+                          "y": 74,
+                          "name": "Availability",
+                          "width": 118,
+                          "height": 30,
+                          "fill": "$secondary",
+                          "cornerRadius": 15,
+                          "gap": 7,
+                          "padding": [
+                            0,
+                            12
+                          ],
+                          "alignItems": "center",
+                          "children": [
+                            {
+                              "type": "ellipse",
+                              "id": "YUHsC",
+                              "name": "Status dot",
+                              "fill": "$primary",
+                              "width": 7,
+                              "height": 7
+                            },
+                            {
+                              "type": "text",
+                              "id": "FXVau",
+                              "name": "Status message",
+                              "fill": "$text",
+                              "content": "Open to Work",
+                              "fontFamily": "Geist",
+                              "fontSize": 12,
+                              "fontWeight": "600"
+                            }
+                          ]
+                        },
+                        {
+                          "type": "text",
+                          "id": "Bak3A",
+                          "x": 227,
+                          "y": 113,
+                          "name": "Introduction",
+                          "fill": "$muted",
+                          "textGrowth": "fixed-width",
+                          "width": 345,
+                          "content": "I love turning ideas into real products people can use. I care about thoughtful interfaces, solid backend foundations, and the kind of curious, collaborative work that keeps improving the product, the code, and the people building it.",
+                          "lineHeight": 1.43,
+                          "fontFamily": "Geist",
+                          "fontSize": 14,
+                          "fontWeight": "normal"
+                        },
+                        {
+                          "type": "frame",
+                          "id": "fg2dz",
+                          "x": 227,
+                          "y": 223,
+                          "name": "Actions",
+                          "gap": 8,
+                          "children": [
+                            {
+                              "type": "frame",
+                              "id": "zATSa",
+                              "name": "Download CV",
+                              "width": 130,
+                              "height": 44,
+                              "fill": "$secondary",
+                              "cornerRadius": 22,
+                              "gap": 8,
+                              "justifyContent": "center",
+                              "alignItems": "center",
+                              "children": [
+                                {
+                                  "type": "text",
+                                  "id": "Mvy0l",
+                                  "name": "Action label",
+                                  "fill": "$text",
+                                  "content": "Download CV",
+                                  "fontFamily": "Geist",
+                                  "fontSize": 14,
+                                  "fontWeight": "500"
+                                },
+                                {
+                                  "type": "icon",
+                                  "id": "gdIjE",
+                                  "name": "Action icon",
+                                  "width": 16,
+                                  "height": 16,
+                                  "icon": "file-down",
+                                  "library": "lucide",
+                                  "fill": "$text"
+                                }
+                              ]
+                            },
+                            {
+                              "type": "frame",
+                              "id": "cw7Da",
+                              "name": "About Me",
+                              "width": 110,
+                              "height": 44,
+                              "fill": "$primary",
+                              "cornerRadius": 22,
+                              "gap": 8,
+                              "justifyContent": "center",
+                              "alignItems": "center",
+                              "children": [
+                                {
+                                  "type": "text",
+                                  "id": "o0OJi",
+                                  "name": "Action label",
+                                  "fill": "$onPrimary",
+                                  "content": "About Me",
+                                  "fontFamily": "Geist",
+                                  "fontSize": 14,
+                                  "fontWeight": "500"
+                                },
+                                {
+                                  "type": "icon",
+                                  "id": "HZRsH",
+                                  "name": "Action icon",
+                                  "width": 16,
+                                  "height": 16,
+                                  "icon": "arrow-right",
+                                  "library": "lucide",
+                                  "fill": "$onPrimary"
+                                }
+                              ]
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "KP0kE",
+                  "name": "Mobile light rest",
+                  "theme": {
+                    "mode": "light"
+                  },
+                  "fill": "$background",
+                  "cornerRadius": 20,
+                  "layout": "vertical",
+                  "gap": 10,
+                  "padding": 14,
+                  "children": [
+                    {
+                      "type": "text",
+                      "id": "EquAH",
+                      "name": "Preview label",
+                      "fill": "$muted",
+                      "content": "Mobile · Light · 320px viewport",
+                      "fontFamily": "Geist",
+                      "fontSize": 12,
+                      "fontWeight": "600"
+                    },
+                    {
+                      "type": "frame",
+                      "id": "NfGJM",
+                      "name": "Introduction card",
+                      "clip": true,
+                      "width": 288,
+                      "height": 372,
+                      "fill": "$card",
+                      "cornerRadius": 32,
+                      "layout": "none",
+                      "children": [
+                        {
+                          "type": "rectangle",
+                          "id": "jW5Z0",
+                          "x": 14,
+                          "y": 12,
+                          "name": "Profile artwork",
+                          "fill": {
+                            "type": "image",
+                            "enabled": true,
+                            "url": "../public/emoji_me.png",
+                            "mode": "contain"
+                          },
+                          "width": 116,
+                          "height": 116
+                        },
+                        {
+                          "type": "frame",
+                          "id": "toyky",
+                          "x": 143,
+                          "y": 18,
+                          "name": "Greeting and role",
+                          "width": 125,
+                          "layout": "vertical",
+                          "gap": 4,
+                          "justifyContent": "center",
+                          "children": [
+                            {
+                              "type": "text",
+                              "id": "d9EnVK",
+                              "name": "Professional role",
+                              "fill": "$muted",
+                              "textGrowth": "fixed-width",
+                              "width": "fill_container",
+                              "content": "Full Stack Developer",
+                              "lineHeight": 1.33,
+                              "fontFamily": "Geist",
+                              "fontSize": 12,
+                              "fontWeight": "600"
+                            },
+                            {
+                              "type": "text",
+                              "id": "UPnk2",
+                              "name": "Greeting",
+                              "fill": "$text",
+                              "textGrowth": "fixed-width",
+                              "width": "fill_container",
+                              "content": "Hey, I'm Gonzalo.",
+                              "lineHeight": 1.17,
+                              "fontFamily": "Geist",
+                              "fontSize": 24,
+                              "fontWeight": "700",
+                              "letterSpacing": -0.6
+                            }
+                          ]
+                        },
+                        {
+                          "type": "frame",
+                          "id": "UXcob",
+                          "x": 143,
+                          "y": 102,
+                          "name": "Availability",
+                          "width": 118,
+                          "height": 28,
+                          "fill": "$secondary",
+                          "cornerRadius": 15,
+                          "gap": 7,
+                          "padding": [
+                            0,
+                            12
+                          ],
+                          "alignItems": "center",
+                          "children": [
+                            {
+                              "type": "ellipse",
+                              "id": "giwcz",
+                              "name": "Status dot",
+                              "fill": "$primary",
+                              "width": 7,
+                              "height": 7
+                            },
+                            {
+                              "type": "text",
+                              "id": "YkwBG",
+                              "name": "Status message",
+                              "fill": "$text",
+                              "content": "Open to Work",
+                              "fontFamily": "Geist",
+                              "fontSize": 12,
+                              "fontWeight": "600"
+                            }
+                          ]
+                        },
+                        {
+                          "type": "text",
+                          "id": "oh3w3",
+                          "x": 20,
+                          "y": 146,
+                          "name": "Introduction",
+                          "fill": "$muted",
+                          "textGrowth": "fixed-width",
+                          "width": 248,
+                          "content": "I love turning ideas into real products people can use. I care about thoughtful interfaces, solid backend foundations, and the kind of curious, collaborative work that keeps improving the product, the code, and the people building it.",
+                          "lineHeight": 1.43,
+                          "fontFamily": "Geist",
+                          "fontSize": 14,
+                          "fontWeight": "normal"
+                        },
+                        {
+                          "type": "frame",
+                          "id": "SNwRx",
+                          "x": 20,
+                          "y": 308,
+                          "name": "Actions",
+                          "gap": 8,
+                          "children": [
+                            {
+                              "type": "frame",
+                              "id": "llhqu",
+                              "name": "Download CV",
+                              "width": 130,
+                              "height": 44,
+                              "fill": "$secondary",
+                              "cornerRadius": 22,
+                              "gap": 8,
+                              "justifyContent": "center",
+                              "alignItems": "center",
+                              "children": [
+                                {
+                                  "type": "text",
+                                  "id": "KXoeN",
+                                  "name": "Action label",
+                                  "fill": "$text",
+                                  "content": "Download CV",
+                                  "fontFamily": "Geist",
+                                  "fontSize": 14,
+                                  "fontWeight": "500"
+                                },
+                                {
+                                  "type": "icon",
+                                  "id": "ktSkd",
+                                  "name": "Action icon",
+                                  "width": 16,
+                                  "height": 16,
+                                  "icon": "file-down",
+                                  "library": "lucide",
+                                  "fill": "$text"
+                                }
+                              ]
+                            },
+                            {
+                              "type": "frame",
+                              "id": "hdfo0",
+                              "name": "About Me",
+                              "width": 110,
+                              "height": 44,
+                              "fill": "$primary",
+                              "cornerRadius": 22,
+                              "gap": 8,
+                              "justifyContent": "center",
+                              "alignItems": "center",
+                              "children": [
+                                {
+                                  "type": "text",
+                                  "id": "oX6fG",
+                                  "name": "Action label",
+                                  "fill": "$onPrimary",
+                                  "content": "About Me",
+                                  "fontFamily": "Geist",
+                                  "fontSize": 14,
+                                  "fontWeight": "500"
+                                },
+                                {
+                                  "type": "icon",
+                                  "id": "APusV",
+                                  "name": "Action icon",
+                                  "width": 16,
+                                  "height": 16,
+                                  "icon": "arrow-right",
+                                  "library": "lucide",
+                                  "fill": "$onPrimary"
+                                }
+                              ]
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "frame",
+          "id": "raf2i",
+          "x": 0,
+          "y": 1839,
+          "name": "03 - VARIANT C",
+          "fill": "#FFFEFC",
+          "cornerRadius": 24,
+          "layout": "vertical",
+          "gap": 16,
+          "padding": 24,
+          "children": [
+            {
+              "type": "frame",
+              "id": "mrPbI",
+              "name": "Design direction",
+              "layout": "vertical",
+              "gap": 4,
+              "children": [
+                {
+                  "type": "text",
+                  "id": "X58F1",
+                  "name": "Layout title",
+                  "fill": "#22201F",
+                  "content": "03 - VARIANT C · Shared footer",
+                  "fontFamily": "Geist",
+                  "fontSize": 22,
+                  "fontWeight": "700"
+                },
+                {
+                  "type": "text",
+                  "id": "pKrqd",
+                  "name": "Layout summary",
+                  "fill": "#66615D",
+                  "content": "A thin divider groups availability and both actions across the bottom.",
+                  "fontFamily": "Geist",
+                  "fontSize": 14,
+                  "fontWeight": "normal"
+                }
+              ]
+            },
+            {
+              "type": "frame",
+              "id": "v2Eiy",
+              "name": "Card previews",
+              "gap": 16,
+              "children": [
+                {
+                  "type": "frame",
+                  "id": "Lxxjv",
+                  "name": "Desktop light rest",
+                  "theme": {
+                    "mode": "light"
+                  },
+                  "fill": "$background",
+                  "cornerRadius": 20,
+                  "layout": "vertical",
+                  "gap": 10,
+                  "padding": 14,
+                  "children": [
+                    {
+                      "type": "text",
+                      "id": "LzpUg",
+                      "name": "Preview label",
+                      "fill": "$muted",
+                      "content": "Desktop · Light · Rest",
+                      "fontFamily": "Geist",
+                      "fontSize": 12,
+                      "fontWeight": "600"
+                    },
+                    {
+                      "type": "frame",
+                      "id": "ucKr3",
+                      "name": "Introduction card",
+                      "clip": true,
+                      "width": 592,
+                      "height": 287,
+                      "fill": "$card",
+                      "cornerRadius": 32,
+                      "layout": "none",
+                      "children": [
+                        {
+                          "type": "rectangle",
+                          "id": "H2Jc7",
+                          "x": 12,
+                          "y": 10,
+                          "name": "Profile artwork",
+                          "fill": {
+                            "type": "image",
+                            "enabled": true,
+                            "url": "../public/emoji_me.png",
+                            "mode": "contain"
+                          },
+                          "width": 204,
+                          "height": 204
+                        },
+                        {
+                          "type": "frame",
+                          "id": "EHSu3",
+                          "x": 225,
+                          "y": 28,
+                          "name": "Greeting and role",
+                          "width": 347,
+                          "layout": "vertical",
+                          "gap": 4,
+                          "justifyContent": "center",
+                          "children": [
+                            {
+                              "type": "text",
+                              "id": "QYOHw",
+                              "name": "Professional role",
+                              "fill": "$muted",
+                              "textGrowth": "fixed-width",
+                              "width": "fill_container",
+                              "content": "Full Stack Developer",
+                              "lineHeight": 1.33,
+                              "fontFamily": "Geist",
+                              "fontSize": 12,
+                              "fontWeight": "600"
+                            },
+                            {
+                              "type": "text",
+                              "id": "CD2Hy",
+                              "name": "Greeting",
+                              "fill": "$text",
+                              "textGrowth": "fixed-width",
+                              "width": "fill_container",
+                              "content": "Hey, I'm Gonzalo.",
+                              "lineHeight": 1.17,
+                              "fontFamily": "Geist",
+                              "fontSize": 24,
+                              "fontWeight": "700",
+                              "letterSpacing": -0.6
+                            }
+                          ]
+                        },
+                        {
+                          "type": "text",
+                          "id": "HWZi6",
+                          "x": 225,
+                          "y": 87,
+                          "name": "Introduction",
+                          "fill": "$muted",
+                          "textGrowth": "fixed-width",
+                          "width": 347,
+                          "content": "I love turning ideas into real products people can use. I care about thoughtful interfaces, solid backend foundations, and the kind of curious, collaborative work that keeps improving the product, the code, and the people building it.",
+                          "lineHeight": 1.43,
+                          "fontFamily": "Geist",
+                          "fontSize": 14,
+                          "fontWeight": "normal"
+                        },
+                        {
+                          "type": "rectangle",
+                          "id": "HbBBK",
+                          "x": 20,
+                          "y": 213,
+                          "name": "Footer divider",
+                          "fill": "$border",
+                          "width": 552,
+                          "height": 1
+                        },
+                        {
+                          "type": "frame",
+                          "id": "t5BG8A",
+                          "x": 20,
+                          "y": 233,
+                          "name": "Availability",
+                          "width": 118,
+                          "height": 30,
+                          "cornerRadius": 15,
+                          "gap": 7,
+                          "padding": [
+                            0,
+                            12
+                          ],
+                          "alignItems": "center",
+                          "children": [
+                            {
+                              "type": "ellipse",
+                              "id": "NGDg0",
+                              "name": "Status dot",
+                              "fill": "$primary",
+                              "width": 7,
+                              "height": 7
+                            },
+                            {
+                              "type": "text",
+                              "id": "zytWQ",
+                              "name": "Status message",
+                              "fill": "$text",
+                              "content": "Open to Work",
+                              "fontFamily": "Geist",
+                              "fontSize": 12,
+                              "fontWeight": "600"
+                            }
+                          ]
+                        },
+                        {
+                          "type": "frame",
+                          "id": "x3MSAS",
+                          "x": 324,
+                          "y": 226,
+                          "name": "Actions",
+                          "gap": 8,
+                          "children": [
+                            {
+                              "type": "frame",
+                              "id": "T36qB",
+                              "name": "Download CV",
+                              "width": 130,
+                              "height": 44,
+                              "fill": "$secondary",
+                              "cornerRadius": 22,
+                              "gap": 8,
+                              "justifyContent": "center",
+                              "alignItems": "center",
+                              "children": [
+                                {
+                                  "type": "text",
+                                  "id": "HU0ZP",
+                                  "name": "Action label",
+                                  "fill": "$text",
+                                  "content": "Download CV",
+                                  "fontFamily": "Geist",
+                                  "fontSize": 14,
+                                  "fontWeight": "500"
+                                },
+                                {
+                                  "type": "icon",
+                                  "id": "uOgeU",
+                                  "name": "Action icon",
+                                  "width": 16,
+                                  "height": 16,
+                                  "icon": "file-down",
+                                  "library": "lucide",
+                                  "fill": "$text"
+                                }
+                              ]
+                            },
+                            {
+                              "type": "frame",
+                              "id": "War9q",
+                              "name": "About Me",
+                              "width": 110,
+                              "height": 44,
+                              "fill": "$primary",
+                              "cornerRadius": 22,
+                              "gap": 8,
+                              "justifyContent": "center",
+                              "alignItems": "center",
+                              "children": [
+                                {
+                                  "type": "text",
+                                  "id": "B0Fcwm",
+                                  "name": "Action label",
+                                  "fill": "$onPrimary",
+                                  "content": "About Me",
+                                  "fontFamily": "Geist",
+                                  "fontSize": 14,
+                                  "fontWeight": "500"
+                                },
+                                {
+                                  "type": "icon",
+                                  "id": "xhDZX",
+                                  "name": "Action icon",
+                                  "width": 16,
+                                  "height": 16,
+                                  "icon": "arrow-right",
+                                  "library": "lucide",
+                                  "fill": "$onPrimary"
+                                }
+                              ]
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "Vjjey",
+                  "name": "Desktop dark hover",
+                  "theme": {
+                    "mode": "dark"
+                  },
+                  "fill": "$background",
+                  "cornerRadius": 20,
+                  "layout": "vertical",
+                  "gap": 10,
+                  "padding": 14,
+                  "children": [
+                    {
+                      "type": "text",
+                      "id": "iBit1",
+                      "name": "Preview label",
+                      "fill": "$muted",
+                      "content": "Desktop · Dark · Hover",
+                      "fontFamily": "Geist",
+                      "fontSize": 12,
+                      "fontWeight": "600"
+                    },
+                    {
+                      "type": "frame",
+                      "id": "ITRfb",
+                      "name": "Introduction card",
+                      "clip": true,
+                      "width": 592,
+                      "height": 287,
+                      "fill": "$card",
+                      "cornerRadius": 32,
+                      "layout": "none",
+                      "children": [
+                        {
+                          "type": "rectangle",
+                          "id": "nGywy",
+                          "x": 12,
+                          "y": 10,
+                          "name": "Profile artwork",
+                          "fill": {
+                            "type": "image",
+                            "enabled": true,
+                            "url": "../public/emoji_me_hover.png",
+                            "mode": "contain"
+                          },
+                          "width": 204,
+                          "height": 204
+                        },
+                        {
+                          "type": "frame",
+                          "id": "i8zne5",
+                          "x": 225,
+                          "y": 28,
+                          "name": "Greeting and role",
+                          "width": 347,
+                          "layout": "vertical",
+                          "gap": 4,
+                          "justifyContent": "center",
+                          "children": [
+                            {
+                              "type": "text",
+                              "id": "c9OnBM",
+                              "name": "Professional role",
+                              "fill": "$muted",
+                              "textGrowth": "fixed-width",
+                              "width": "fill_container",
+                              "content": "Full Stack Developer",
+                              "lineHeight": 1.33,
+                              "fontFamily": "Geist",
+                              "fontSize": 12,
+                              "fontWeight": "600"
+                            },
+                            {
+                              "type": "text",
+                              "id": "EeIdK",
+                              "name": "Greeting",
+                              "fill": "$text",
+                              "textGrowth": "fixed-width",
+                              "width": "fill_container",
+                              "content": "Hey, I'm Gonzalo.",
+                              "lineHeight": 1.17,
+                              "fontFamily": "Geist",
+                              "fontSize": 24,
+                              "fontWeight": "700",
+                              "letterSpacing": -0.6
+                            }
+                          ]
+                        },
+                        {
+                          "type": "text",
+                          "id": "sGxbo",
+                          "x": 225,
+                          "y": 87,
+                          "name": "Introduction",
+                          "fill": "$muted",
+                          "textGrowth": "fixed-width",
+                          "width": 347,
+                          "content": "I love turning ideas into real products people can use. I care about thoughtful interfaces, solid backend foundations, and the kind of curious, collaborative work that keeps improving the product, the code, and the people building it.",
+                          "lineHeight": 1.43,
+                          "fontFamily": "Geist",
+                          "fontSize": 14,
+                          "fontWeight": "normal"
+                        },
+                        {
+                          "type": "rectangle",
+                          "id": "kPVUo",
+                          "x": 20,
+                          "y": 213,
+                          "name": "Footer divider",
+                          "fill": "$border",
+                          "width": 552,
+                          "height": 1
+                        },
+                        {
+                          "type": "frame",
+                          "id": "JEFli",
+                          "x": 20,
+                          "y": 233,
+                          "name": "Availability",
+                          "width": 118,
+                          "height": 30,
+                          "cornerRadius": 15,
+                          "gap": 7,
+                          "padding": [
+                            0,
+                            12
+                          ],
+                          "alignItems": "center",
+                          "children": [
+                            {
+                              "type": "ellipse",
+                              "id": "u1iJB",
+                              "name": "Status dot",
+                              "fill": "$primary",
+                              "width": 7,
+                              "height": 7
+                            },
+                            {
+                              "type": "text",
+                              "id": "K6tmg8",
+                              "name": "Status message",
+                              "fill": "$text",
+                              "content": "Open to Work",
+                              "fontFamily": "Geist",
+                              "fontSize": 12,
+                              "fontWeight": "600"
+                            }
+                          ]
+                        },
+                        {
+                          "type": "frame",
+                          "id": "r7WkI",
+                          "x": 324,
+                          "y": 226,
+                          "name": "Actions",
+                          "gap": 8,
+                          "children": [
+                            {
+                              "type": "frame",
+                              "id": "A1Ndy7",
+                              "name": "Download CV",
+                              "width": 130,
+                              "height": 44,
+                              "fill": "$secondary",
+                              "cornerRadius": 22,
+                              "gap": 8,
+                              "justifyContent": "center",
+                              "alignItems": "center",
+                              "children": [
+                                {
+                                  "type": "text",
+                                  "id": "QJaOy",
+                                  "name": "Action label",
+                                  "fill": "$text",
+                                  "content": "Download CV",
+                                  "fontFamily": "Geist",
+                                  "fontSize": 14,
+                                  "fontWeight": "500"
+                                },
+                                {
+                                  "type": "icon",
+                                  "id": "QL2gc",
+                                  "name": "Action icon",
+                                  "width": 16,
+                                  "height": 16,
+                                  "icon": "file-down",
+                                  "library": "lucide",
+                                  "fill": "$text"
+                                }
+                              ]
+                            },
+                            {
+                              "type": "frame",
+                              "id": "nJddu",
+                              "name": "About Me",
+                              "width": 110,
+                              "height": 44,
+                              "fill": "$primary",
+                              "cornerRadius": 22,
+                              "gap": 8,
+                              "justifyContent": "center",
+                              "alignItems": "center",
+                              "children": [
+                                {
+                                  "type": "text",
+                                  "id": "MFGuk",
+                                  "name": "Action label",
+                                  "fill": "$onPrimary",
+                                  "content": "About Me",
+                                  "fontFamily": "Geist",
+                                  "fontSize": 14,
+                                  "fontWeight": "500"
+                                },
+                                {
+                                  "type": "icon",
+                                  "id": "u12sFE",
+                                  "name": "Action icon",
+                                  "width": 16,
+                                  "height": 16,
+                                  "icon": "arrow-right",
+                                  "library": "lucide",
+                                  "fill": "$onPrimary"
+                                }
+                              ]
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "e9qrd",
+                  "name": "Mobile light rest",
+                  "theme": {
+                    "mode": "light"
+                  },
+                  "fill": "$background",
+                  "cornerRadius": 20,
+                  "layout": "vertical",
+                  "gap": 10,
+                  "padding": 14,
+                  "children": [
+                    {
+                      "type": "text",
+                      "id": "ZCzka",
+                      "name": "Preview label",
+                      "fill": "$muted",
+                      "content": "Mobile · Light · 320px viewport",
+                      "fontFamily": "Geist",
+                      "fontSize": 12,
+                      "fontWeight": "600"
+                    },
+                    {
+                      "type": "frame",
+                      "id": "yEVGC",
+                      "name": "Introduction card",
+                      "clip": true,
+                      "width": 288,
+                      "height": 408,
+                      "fill": "$card",
+                      "cornerRadius": 32,
+                      "layout": "none",
+                      "children": [
+                        {
+                          "type": "rectangle",
+                          "id": "Cxx09",
+                          "x": 14,
+                          "y": 12,
+                          "name": "Profile artwork",
+                          "fill": {
+                            "type": "image",
+                            "enabled": true,
+                            "url": "../public/emoji_me.png",
+                            "mode": "contain"
+                          },
+                          "width": 116,
+                          "height": 116
+                        },
+                        {
+                          "type": "frame",
+                          "id": "XQM7u",
+                          "x": 143,
+                          "y": 32,
+                          "name": "Greeting and role",
+                          "width": 125,
+                          "layout": "vertical",
+                          "gap": 4,
+                          "justifyContent": "center",
+                          "children": [
+                            {
+                              "type": "text",
+                              "id": "yaX2s",
+                              "name": "Professional role",
+                              "fill": "$muted",
+                              "textGrowth": "fixed-width",
+                              "width": "fill_container",
+                              "content": "Full Stack Developer",
+                              "lineHeight": 1.33,
+                              "fontFamily": "Geist",
+                              "fontSize": 12,
+                              "fontWeight": "600"
+                            },
+                            {
+                              "type": "text",
+                              "id": "F8HJpW",
+                              "name": "Greeting",
+                              "fill": "$text",
+                              "textGrowth": "fixed-width",
+                              "width": "fill_container",
+                              "content": "Hey, I'm Gonzalo.",
+                              "lineHeight": 1.17,
+                              "fontFamily": "Geist",
+                              "fontSize": 24,
+                              "fontWeight": "700",
+                              "letterSpacing": -0.6
+                            }
+                          ]
+                        },
+                        {
+                          "type": "text",
+                          "id": "eubUR",
+                          "x": 20,
+                          "y": 138,
+                          "name": "Introduction",
+                          "fill": "$muted",
+                          "textGrowth": "fixed-width",
+                          "width": 248,
+                          "content": "I love turning ideas into real products people can use. I care about thoughtful interfaces, solid backend foundations, and the kind of curious, collaborative work that keeps improving the product, the code, and the people building it.",
+                          "lineHeight": 1.43,
+                          "fontFamily": "Geist",
+                          "fontSize": 14,
+                          "fontWeight": "normal"
+                        },
+                        {
+                          "type": "frame",
+                          "id": "j2IPnl",
+                          "x": 20,
+                          "y": 302,
+                          "name": "Availability",
+                          "width": 118,
+                          "height": 30,
+                          "cornerRadius": 15,
+                          "gap": 7,
+                          "padding": [
+                            0,
+                            12
+                          ],
+                          "alignItems": "center",
+                          "children": [
+                            {
+                              "type": "ellipse",
+                              "id": "QZBkd",
+                              "name": "Status dot",
+                              "fill": "$primary",
+                              "width": 7,
+                              "height": 7
+                            },
+                            {
+                              "type": "text",
+                              "id": "vcamE",
+                              "name": "Status message",
+                              "fill": "$text",
+                              "content": "Open to Work",
+                              "fontFamily": "Geist",
+                              "fontSize": 12,
+                              "fontWeight": "600"
+                            }
+                          ]
+                        },
+                        {
+                          "type": "rectangle",
+                          "id": "XbFkN",
+                          "x": 20,
+                          "y": 294,
+                          "name": "Footer divider",
+                          "fill": "$border",
+                          "width": 248,
+                          "height": 1
+                        },
+                        {
+                          "type": "frame",
+                          "id": "C4nLr",
+                          "x": 20,
+                          "y": 344,
+                          "name": "Actions",
+                          "gap": 8,
+                          "children": [
+                            {
+                              "type": "frame",
+                              "id": "b8Cq5A",
+                              "name": "Download CV",
+                              "width": 130,
+                              "height": 44,
+                              "fill": "$secondary",
+                              "cornerRadius": 22,
+                              "gap": 8,
+                              "justifyContent": "center",
+                              "alignItems": "center",
+                              "children": [
+                                {
+                                  "type": "text",
+                                  "id": "mP5oP",
+                                  "name": "Action label",
+                                  "fill": "$text",
+                                  "content": "Download CV",
+                                  "fontFamily": "Geist",
+                                  "fontSize": 14,
+                                  "fontWeight": "500"
+                                },
+                                {
+                                  "type": "icon",
+                                  "id": "kqJQ8",
+                                  "name": "Action icon",
+                                  "width": 16,
+                                  "height": 16,
+                                  "icon": "file-down",
+                                  "library": "lucide",
+                                  "fill": "$text"
+                                }
+                              ]
+                            },
+                            {
+                              "type": "frame",
+                              "id": "DcFXF",
+                              "name": "About Me",
+                              "width": 110,
+                              "height": 44,
+                              "fill": "$primary",
+                              "cornerRadius": 22,
+                              "gap": 8,
+                              "justifyContent": "center",
+                              "alignItems": "center",
+                              "children": [
+                                {
+                                  "type": "text",
+                                  "id": "zFLIj",
+                                  "name": "Action label",
+                                  "fill": "$onPrimary",
+                                  "content": "About Me",
+                                  "fontFamily": "Geist",
+                                  "fontSize": 14,
+                                  "fontWeight": "500"
+                                },
+                                {
+                                  "type": "icon",
+                                  "id": "u3aF3",
+                                  "name": "Action icon",
+                                  "width": 16,
+                                  "height": 16,
+                                  "icon": "arrow-right",
+                                  "library": "lucide",
+                                  "fill": "$onPrimary"
+                                }
+                              ]
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "frame",
+          "id": "Uj1Yf",
+          "x": 0,
+          "y": 2464,
+          "name": "04 - VARIANT D",
+          "fill": "#FFFEFC",
+          "cornerRadius": 24,
+          "layout": "vertical",
+          "gap": 16,
+          "padding": 24,
+          "children": [
+            {
+              "type": "frame",
+              "id": "F074XR",
+              "name": "Design direction",
+              "layout": "vertical",
+              "gap": 4,
+              "children": [
+                {
+                  "type": "text",
+                  "id": "vcws2",
+                  "name": "Layout title",
+                  "fill": "#22201F",
+                  "content": "04 - VARIANT D · CV under the emoji",
+                  "fontFamily": "Geist",
+                  "fontSize": 22,
+                  "fontWeight": "700"
+                },
+                {
+                  "type": "text",
+                  "id": "QPD57",
+                  "name": "Layout summary",
+                  "fill": "#66615D",
+                  "content": "The document link sits under the artwork, and About Me follows the introduction.",
+                  "fontFamily": "Geist",
+                  "fontSize": 14,
+                  "fontWeight": "normal"
+                }
+              ]
+            },
+            {
+              "type": "frame",
+              "id": "U9OUV",
+              "name": "Card previews",
+              "gap": 16,
+              "children": [
+                {
+                  "type": "frame",
+                  "id": "oZDZj",
+                  "name": "Desktop light rest",
+                  "theme": {
+                    "mode": "light"
+                  },
+                  "fill": "$background",
+                  "cornerRadius": 20,
+                  "layout": "vertical",
+                  "gap": 10,
+                  "padding": 14,
+                  "children": [
+                    {
+                      "type": "text",
+                      "id": "EOtDR",
+                      "name": "Preview label",
+                      "fill": "$muted",
+                      "content": "Desktop · Light · Rest",
+                      "fontFamily": "Geist",
+                      "fontSize": 12,
+                      "fontWeight": "600"
+                    },
+                    {
+                      "type": "frame",
+                      "id": "JN3Gg",
+                      "name": "Introduction card",
+                      "clip": true,
+                      "width": 592,
+                      "height": 287,
+                      "fill": "$card",
+                      "cornerRadius": 32,
+                      "layout": "none",
+                      "children": [
+                        {
+                          "type": "rectangle",
+                          "id": "uFph1",
+                          "x": 13,
+                          "y": 14,
+                          "name": "Profile artwork",
+                          "fill": {
+                            "type": "image",
+                            "enabled": true,
+                            "url": "../public/emoji_me.png",
+                            "mode": "contain"
+                          },
+                          "width": 196,
+                          "height": 196
+                        },
+                        {
+                          "type": "frame",
+                          "id": "ZLEUs",
+                          "x": 45,
+                          "y": 223,
+                          "name": "Download CV",
+                          "width": 132,
+                          "height": 44,
+                          "fill": "$secondary",
+                          "cornerRadius": 22,
+                          "gap": 8,
+                          "justifyContent": "center",
+                          "alignItems": "center",
+                          "children": [
+                            {
+                              "type": "text",
+                              "id": "tp2df",
+                              "name": "Action label",
+                              "fill": "$text",
+                              "content": "Download CV",
+                              "fontFamily": "Geist",
+                              "fontSize": 14,
+                              "fontWeight": "500"
+                            },
+                            {
+                              "type": "icon",
+                              "id": "tyeYr",
+                              "name": "Action icon",
+                              "width": 16,
+                              "height": 16,
+                              "icon": "file-down",
+                              "library": "lucide",
+                              "fill": "$text"
+                            }
+                          ]
+                        },
+                        {
+                          "type": "frame",
+                          "id": "DMkz7",
+                          "x": 225,
+                          "y": 22,
+                          "name": "Greeting and role",
+                          "width": 345,
+                          "layout": "vertical",
+                          "gap": 4,
+                          "justifyContent": "center",
+                          "children": [
+                            {
+                              "type": "text",
+                              "id": "tgSK4",
+                              "name": "Professional role",
+                              "fill": "$muted",
+                              "textGrowth": "fixed-width",
+                              "width": "fill_container",
+                              "content": "Full Stack Developer",
+                              "lineHeight": 1.33,
+                              "fontFamily": "Geist",
+                              "fontSize": 12,
+                              "fontWeight": "600"
+                            },
+                            {
+                              "type": "text",
+                              "id": "Qz8m6",
+                              "name": "Greeting",
+                              "fill": "$text",
+                              "textGrowth": "fixed-width",
+                              "width": "fill_container",
+                              "content": "Hey, I'm Gonzalo.",
+                              "lineHeight": 1.17,
+                              "fontFamily": "Geist",
+                              "fontSize": 24,
+                              "fontWeight": "700",
+                              "letterSpacing": -0.6
+                            }
+                          ]
+                        },
+                        {
+                          "type": "frame",
+                          "id": "E3Srq",
+                          "x": 225,
+                          "y": 75,
+                          "name": "Availability",
+                          "width": 118,
+                          "height": 30,
+                          "fill": "$secondary",
+                          "cornerRadius": 15,
+                          "gap": 7,
+                          "padding": [
+                            0,
+                            12
+                          ],
+                          "alignItems": "center",
+                          "children": [
+                            {
+                              "type": "ellipse",
+                              "id": "KusId",
+                              "name": "Status dot",
+                              "fill": "$primary",
+                              "width": 7,
+                              "height": 7
+                            },
+                            {
+                              "type": "text",
+                              "id": "QoiKa",
+                              "name": "Status message",
+                              "fill": "$text",
+                              "content": "Open to Work",
+                              "fontFamily": "Geist",
+                              "fontSize": 12,
+                              "fontWeight": "600"
+                            }
+                          ]
+                        },
+                        {
+                          "type": "text",
+                          "id": "HFtyF",
+                          "x": 225,
+                          "y": 113,
+                          "name": "Introduction",
+                          "fill": "$muted",
+                          "textGrowth": "fixed-width",
+                          "width": 345,
+                          "content": "I love turning ideas into real products people can use. I care about thoughtful interfaces, solid backend foundations, and the kind of curious, collaborative work that keeps improving the product, the code, and the people building it.",
+                          "lineHeight": 1.43,
+                          "fontFamily": "Geist",
+                          "fontSize": 14,
+                          "fontWeight": "normal"
+                        },
+                        {
+                          "type": "frame",
+                          "id": "b39WZ3",
+                          "x": 225,
+                          "y": 223,
+                          "name": "About Me",
+                          "width": 113,
+                          "height": 44,
+                          "fill": "$primary",
+                          "cornerRadius": 22,
+                          "gap": 8,
+                          "justifyContent": "center",
+                          "alignItems": "center",
+                          "children": [
+                            {
+                              "type": "text",
+                              "id": "KdmJr",
+                              "name": "Action label",
+                              "fill": "$onPrimary",
+                              "content": "About Me",
+                              "fontFamily": "Geist",
+                              "fontSize": 14,
+                              "fontWeight": "500"
+                            },
+                            {
+                              "type": "icon",
+                              "id": "sFZ9D",
+                              "name": "Action icon",
+                              "width": 16,
+                              "height": 16,
+                              "icon": "arrow-right",
+                              "library": "lucide",
+                              "fill": "$onPrimary"
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "KwepH",
+                  "name": "Desktop dark hover",
+                  "theme": {
+                    "mode": "dark"
+                  },
+                  "fill": "$background",
+                  "cornerRadius": 20,
+                  "layout": "vertical",
+                  "gap": 10,
+                  "padding": 14,
+                  "children": [
+                    {
+                      "type": "text",
+                      "id": "GhU6b",
+                      "name": "Preview label",
+                      "fill": "$muted",
+                      "content": "Desktop · Dark · Hover",
+                      "fontFamily": "Geist",
+                      "fontSize": 12,
+                      "fontWeight": "600"
+                    },
+                    {
+                      "type": "frame",
+                      "id": "vxPXi",
+                      "name": "Introduction card",
+                      "clip": true,
+                      "width": 592,
+                      "height": 287,
+                      "fill": "$card",
+                      "cornerRadius": 32,
+                      "layout": "none",
+                      "children": [
+                        {
+                          "type": "rectangle",
+                          "id": "jSgkN",
+                          "x": 13,
+                          "y": 14,
+                          "name": "Profile artwork",
+                          "fill": {
+                            "type": "image",
+                            "enabled": true,
+                            "url": "../public/emoji_me_hover.png",
+                            "mode": "contain"
+                          },
+                          "width": 196,
+                          "height": 196
+                        },
+                        {
+                          "type": "frame",
+                          "id": "yZQSn",
+                          "x": 45,
+                          "y": 223,
+                          "name": "Download CV",
+                          "width": 132,
+                          "height": 44,
+                          "fill": "$secondary",
+                          "cornerRadius": 22,
+                          "gap": 8,
+                          "justifyContent": "center",
+                          "alignItems": "center",
+                          "children": [
+                            {
+                              "type": "text",
+                              "id": "C2nOWf",
+                              "name": "Action label",
+                              "fill": "$text",
+                              "content": "Download CV",
+                              "fontFamily": "Geist",
+                              "fontSize": 14,
+                              "fontWeight": "500"
+                            },
+                            {
+                              "type": "icon",
+                              "id": "LNELS",
+                              "name": "Action icon",
+                              "width": 16,
+                              "height": 16,
+                              "icon": "file-down",
+                              "library": "lucide",
+                              "fill": "$text"
+                            }
+                          ]
+                        },
+                        {
+                          "type": "frame",
+                          "id": "uDFHl",
+                          "x": 225,
+                          "y": 22,
+                          "name": "Greeting and role",
+                          "width": 345,
+                          "layout": "vertical",
+                          "gap": 4,
+                          "justifyContent": "center",
+                          "children": [
+                            {
+                              "type": "text",
+                              "id": "q23Mt6",
+                              "name": "Professional role",
+                              "fill": "$muted",
+                              "textGrowth": "fixed-width",
+                              "width": "fill_container",
+                              "content": "Full Stack Developer",
+                              "lineHeight": 1.33,
+                              "fontFamily": "Geist",
+                              "fontSize": 12,
+                              "fontWeight": "600"
+                            },
+                            {
+                              "type": "text",
+                              "id": "gkqXT",
+                              "name": "Greeting",
+                              "fill": "$text",
+                              "textGrowth": "fixed-width",
+                              "width": "fill_container",
+                              "content": "Hey, I'm Gonzalo.",
+                              "lineHeight": 1.17,
+                              "fontFamily": "Geist",
+                              "fontSize": 24,
+                              "fontWeight": "700",
+                              "letterSpacing": -0.6
+                            }
+                          ]
+                        },
+                        {
+                          "type": "frame",
+                          "id": "O2ugMx",
+                          "x": 225,
+                          "y": 75,
+                          "name": "Availability",
+                          "width": 118,
+                          "height": 30,
+                          "fill": "$secondary",
+                          "cornerRadius": 15,
+                          "gap": 7,
+                          "padding": [
+                            0,
+                            12
+                          ],
+                          "alignItems": "center",
+                          "children": [
+                            {
+                              "type": "ellipse",
+                              "id": "PTY2H",
+                              "name": "Status dot",
+                              "fill": "$primary",
+                              "width": 7,
+                              "height": 7
+                            },
+                            {
+                              "type": "text",
+                              "id": "QPO7q",
+                              "name": "Status message",
+                              "fill": "$text",
+                              "content": "Open to Work",
+                              "fontFamily": "Geist",
+                              "fontSize": 12,
+                              "fontWeight": "600"
+                            }
+                          ]
+                        },
+                        {
+                          "type": "text",
+                          "id": "l7No1",
+                          "x": 225,
+                          "y": 113,
+                          "name": "Introduction",
+                          "fill": "$muted",
+                          "textGrowth": "fixed-width",
+                          "width": 345,
+                          "content": "I love turning ideas into real products people can use. I care about thoughtful interfaces, solid backend foundations, and the kind of curious, collaborative work that keeps improving the product, the code, and the people building it.",
+                          "lineHeight": 1.43,
+                          "fontFamily": "Geist",
+                          "fontSize": 14,
+                          "fontWeight": "normal"
+                        },
+                        {
+                          "type": "frame",
+                          "id": "jUgf6",
+                          "x": 225,
+                          "y": 223,
+                          "name": "About Me",
+                          "width": 113,
+                          "height": 44,
+                          "fill": "$primary",
+                          "cornerRadius": 22,
+                          "gap": 8,
+                          "justifyContent": "center",
+                          "alignItems": "center",
+                          "children": [
+                            {
+                              "type": "text",
+                              "id": "Z6U2ni",
+                              "name": "Action label",
+                              "fill": "$onPrimary",
+                              "content": "About Me",
+                              "fontFamily": "Geist",
+                              "fontSize": 14,
+                              "fontWeight": "500"
+                            },
+                            {
+                              "type": "icon",
+                              "id": "kHrcy",
+                              "name": "Action icon",
+                              "width": 16,
+                              "height": 16,
+                              "icon": "arrow-right",
+                              "library": "lucide",
+                              "fill": "$onPrimary"
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "Dl3G6",
+                  "name": "Mobile light rest",
+                  "theme": {
+                    "mode": "light"
+                  },
+                  "fill": "$background",
+                  "cornerRadius": 20,
+                  "layout": "vertical",
+                  "gap": 10,
+                  "padding": 14,
+                  "children": [
+                    {
+                      "type": "text",
+                      "id": "zZ8s7",
+                      "name": "Preview label",
+                      "fill": "$muted",
+                      "content": "Mobile · Light · 320px viewport",
+                      "fontFamily": "Geist",
+                      "fontSize": 12,
+                      "fontWeight": "600"
+                    },
+                    {
+                      "type": "frame",
+                      "id": "PJU0N",
+                      "name": "Introduction card",
+                      "clip": true,
+                      "width": 288,
+                      "height": 372,
+                      "fill": "$card",
+                      "cornerRadius": 32,
+                      "layout": "none",
+                      "children": [
+                        {
+                          "type": "rectangle",
+                          "id": "J3fai",
+                          "x": 14,
+                          "y": 12,
+                          "name": "Profile artwork",
+                          "fill": {
+                            "type": "image",
+                            "enabled": true,
+                            "url": "../public/emoji_me.png",
+                            "mode": "contain"
+                          },
+                          "width": 116,
+                          "height": 116
+                        },
+                        {
+                          "type": "frame",
+                          "id": "xuaSD",
+                          "x": 143,
+                          "y": 18,
+                          "name": "Greeting and role",
+                          "width": 125,
+                          "layout": "vertical",
+                          "gap": 4,
+                          "justifyContent": "center",
+                          "children": [
+                            {
+                              "type": "text",
+                              "id": "sXXjb",
+                              "name": "Professional role",
+                              "fill": "$muted",
+                              "textGrowth": "fixed-width",
+                              "width": "fill_container",
+                              "content": "Full Stack Developer",
+                              "lineHeight": 1.33,
+                              "fontFamily": "Geist",
+                              "fontSize": 12,
+                              "fontWeight": "600"
+                            },
+                            {
+                              "type": "text",
+                              "id": "Q3fXaE",
+                              "name": "Greeting",
+                              "fill": "$text",
+                              "textGrowth": "fixed-width",
+                              "width": "fill_container",
+                              "content": "Hey, I'm Gonzalo.",
+                              "lineHeight": 1.17,
+                              "fontFamily": "Geist",
+                              "fontSize": 24,
+                              "fontWeight": "700",
+                              "letterSpacing": -0.6
+                            }
+                          ]
+                        },
+                        {
+                          "type": "frame",
+                          "id": "z4l1ti",
+                          "x": 143,
+                          "y": 102,
+                          "name": "Availability",
+                          "width": 118,
+                          "height": 28,
+                          "fill": "$secondary",
+                          "cornerRadius": 15,
+                          "gap": 7,
+                          "padding": [
+                            0,
+                            12
+                          ],
+                          "alignItems": "center",
+                          "children": [
+                            {
+                              "type": "ellipse",
+                              "id": "OIydw",
+                              "name": "Status dot",
+                              "fill": "$primary",
+                              "width": 7,
+                              "height": 7
+                            },
+                            {
+                              "type": "text",
+                              "id": "T1TGNN",
+                              "name": "Status message",
+                              "fill": "$text",
+                              "content": "Open to Work",
+                              "fontFamily": "Geist",
+                              "fontSize": 12,
+                              "fontWeight": "600"
+                            }
+                          ]
+                        },
+                        {
+                          "type": "text",
+                          "id": "Q06gh",
+                          "x": 20,
+                          "y": 146,
+                          "name": "Introduction",
+                          "fill": "$muted",
+                          "textGrowth": "fixed-width",
+                          "width": 248,
+                          "content": "I love turning ideas into real products people can use. I care about thoughtful interfaces, solid backend foundations, and the kind of curious, collaborative work that keeps improving the product, the code, and the people building it.",
+                          "lineHeight": 1.43,
+                          "fontFamily": "Geist",
+                          "fontSize": 14,
+                          "fontWeight": "normal"
+                        },
+                        {
+                          "type": "frame",
+                          "id": "UN4cB",
+                          "x": 20,
+                          "y": 308,
+                          "name": "Actions",
+                          "gap": 8,
+                          "children": [
+                            {
+                              "type": "frame",
+                              "id": "dakUI",
+                              "name": "Download CV",
+                              "width": 130,
+                              "height": 44,
+                              "fill": "$secondary",
+                              "cornerRadius": 22,
+                              "gap": 8,
+                              "justifyContent": "center",
+                              "alignItems": "center",
+                              "children": [
+                                {
+                                  "type": "text",
+                                  "id": "ZXADm",
+                                  "name": "Action label",
+                                  "fill": "$text",
+                                  "content": "Download CV",
+                                  "fontFamily": "Geist",
+                                  "fontSize": 14,
+                                  "fontWeight": "500"
+                                },
+                                {
+                                  "type": "icon",
+                                  "id": "uiwKq",
+                                  "name": "Action icon",
+                                  "width": 16,
+                                  "height": 16,
+                                  "icon": "file-down",
+                                  "library": "lucide",
+                                  "fill": "$text"
+                                }
+                              ]
+                            },
+                            {
+                              "type": "frame",
+                              "id": "P5eez",
+                              "name": "About Me",
+                              "width": 110,
+                              "height": 44,
+                              "fill": "$primary",
+                              "cornerRadius": 22,
+                              "gap": 8,
+                              "justifyContent": "center",
+                              "alignItems": "center",
+                              "children": [
+                                {
+                                  "type": "text",
+                                  "id": "VLce6",
+                                  "name": "Action label",
+                                  "fill": "$onPrimary",
+                                  "content": "About Me",
+                                  "fontFamily": "Geist",
+                                  "fontSize": 14,
+                                  "fontWeight": "500"
+                                },
+                                {
+                                  "type": "icon",
+                                  "id": "HCZ1M",
+                                  "name": "Action icon",
+                                  "width": 16,
+                                  "height": 16,
+                                  "icon": "arrow-right",
+                                  "library": "lucide",
+                                  "fill": "$onPrimary"
+                                }
+                              ]
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "frame",
+          "id": "M4YEf",
+          "x": 0,
+          "y": 3053,
+          "name": "05 - VARIANT E",
+          "fill": "#FFFEFC",
+          "cornerRadius": 24,
+          "layout": "vertical",
+          "gap": 16,
+          "padding": 24,
+          "children": [
+            {
+              "type": "frame",
+              "id": "pFWt0",
+              "name": "Design direction",
+              "layout": "vertical",
+              "gap": 4,
+              "children": [
+                {
+                  "type": "text",
+                  "id": "wyUGD",
+                  "name": "Layout title",
+                  "fill": "#22201F",
+                  "content": "05 - VARIANT E · Full-width description",
+                  "fontFamily": "Geist",
+                  "fontSize": 22,
+                  "fontWeight": "700"
+                },
+                {
+                  "type": "text",
+                  "id": "yjdSe",
+                  "name": "Layout summary",
+                  "fill": "#66615D",
+                  "content": "The description spans the card beneath the greeting and emoji.",
+                  "fontFamily": "Geist",
+                  "fontSize": 14,
+                  "fontWeight": "normal"
+                }
+              ]
+            },
+            {
+              "type": "frame",
+              "id": "TYpbf",
+              "name": "Card previews",
+              "gap": 16,
+              "children": [
+                {
+                  "type": "frame",
+                  "id": "ZABx6",
+                  "name": "Desktop light rest",
+                  "theme": {
+                    "mode": "light"
+                  },
+                  "fill": "$background",
+                  "cornerRadius": 20,
+                  "layout": "vertical",
+                  "gap": 10,
+                  "padding": 14,
+                  "children": [
+                    {
+                      "type": "text",
+                      "id": "MTuoa",
+                      "name": "Preview label",
+                      "fill": "$muted",
+                      "content": "Desktop · Light · Rest",
+                      "fontFamily": "Geist",
+                      "fontSize": 12,
+                      "fontWeight": "600"
+                    },
+                    {
+                      "type": "frame",
+                      "id": "iFbsj",
+                      "name": "Introduction card",
+                      "clip": true,
+                      "width": 592,
+                      "height": 287,
+                      "fill": "$card",
+                      "cornerRadius": 32,
+                      "layout": "none",
+                      "children": [
+                        {
+                          "type": "rectangle",
+                          "id": "Eu5JU",
+                          "x": 18,
+                          "y": 1,
+                          "name": "Profile artwork",
+                          "fill": {
+                            "type": "image",
+                            "enabled": true,
+                            "url": "../public/emoji_me.png",
+                            "mode": "contain"
+                          },
+                          "width": 164,
+                          "height": 164
+                        },
+                        {
+                          "type": "frame",
+                          "id": "WpI8u",
+                          "x": 216,
+                          "y": 39,
+                          "name": "Greeting and role",
+                          "width": 344,
+                          "layout": "vertical",
+                          "gap": 4,
+                          "justifyContent": "center",
+                          "children": [
+                            {
+                              "type": "text",
+                              "id": "vbL10",
+                              "name": "Professional role",
+                              "fill": "$muted",
+                              "textGrowth": "fixed-width",
+                              "width": "fill_container",
+                              "content": "Full Stack Developer",
+                              "lineHeight": 1.33,
+                              "fontFamily": "Geist",
+                              "fontSize": 12,
+                              "fontWeight": "600"
+                            },
+                            {
+                              "type": "text",
+                              "id": "oKGqa",
+                              "name": "Greeting",
+                              "fill": "$text",
+                              "textGrowth": "fixed-width",
+                              "width": "fill_container",
+                              "content": "Hey, I'm Gonzalo.",
+                              "lineHeight": 1.17,
+                              "fontFamily": "Geist",
+                              "fontSize": 28,
+                              "fontWeight": "700",
+                              "letterSpacing": -0.6
+                            }
+                          ]
+                        },
+                        {
+                          "type": "frame",
+                          "id": "NbnO2",
+                          "x": 216,
+                          "y": 99,
+                          "name": "Availability",
+                          "width": 118,
+                          "height": 30,
+                          "fill": "$secondary",
+                          "cornerRadius": 15,
+                          "gap": 7,
+                          "padding": [
+                            0,
+                            12
+                          ],
+                          "alignItems": "center",
+                          "children": [
+                            {
+                              "type": "ellipse",
+                              "id": "VOChI",
+                              "name": "Status dot",
+                              "fill": "$primary",
+                              "width": 7,
+                              "height": 7
+                            },
+                            {
+                              "type": "text",
+                              "id": "nexmI",
+                              "name": "Status message",
+                              "fill": "$text",
+                              "content": "Open to Work",
+                              "fontFamily": "Geist",
+                              "fontSize": 12,
+                              "fontWeight": "600"
+                            }
+                          ]
+                        },
+                        {
+                          "type": "text",
+                          "id": "D1YCV",
+                          "x": 24,
+                          "y": 158,
+                          "name": "Introduction",
+                          "fill": "$muted",
+                          "textGrowth": "fixed-width",
+                          "width": 544,
+                          "content": "I love turning ideas into real products people can use. I care about thoughtful interfaces, solid backend foundations, and the kind of curious, collaborative work that keeps improving the product, the code, and the people building it.",
+                          "lineHeight": 1.43,
+                          "fontFamily": "Geist",
+                          "fontSize": 14,
+                          "fontWeight": "normal"
+                        },
+                        {
+                          "type": "frame",
+                          "id": "FTBzy",
+                          "x": 24,
+                          "y": 223,
+                          "name": "Actions",
+                          "gap": 8,
+                          "children": [
+                            {
+                              "type": "frame",
+                              "id": "PlFDx",
+                              "name": "Download CV",
+                              "width": 130,
+                              "height": 44,
+                              "fill": "$secondary",
+                              "cornerRadius": 22,
+                              "gap": 8,
+                              "justifyContent": "center",
+                              "alignItems": "center",
+                              "children": [
+                                {
+                                  "type": "text",
+                                  "id": "pz4Mf",
+                                  "name": "Action label",
+                                  "fill": "$text",
+                                  "content": "Download CV",
+                                  "fontFamily": "Geist",
+                                  "fontSize": 14,
+                                  "fontWeight": "500"
+                                },
+                                {
+                                  "type": "icon",
+                                  "id": "KeiQ9",
+                                  "name": "Action icon",
+                                  "width": 16,
+                                  "height": 16,
+                                  "icon": "file-down",
+                                  "library": "lucide",
+                                  "fill": "$text"
+                                }
+                              ]
+                            },
+                            {
+                              "type": "frame",
+                              "id": "dCAEU",
+                              "name": "About Me",
+                              "width": 110,
+                              "height": 44,
+                              "fill": "$primary",
+                              "cornerRadius": 22,
+                              "gap": 8,
+                              "justifyContent": "center",
+                              "alignItems": "center",
+                              "children": [
+                                {
+                                  "type": "text",
+                                  "id": "vBRwh",
+                                  "name": "Action label",
+                                  "fill": "$onPrimary",
+                                  "content": "About Me",
+                                  "fontFamily": "Geist",
+                                  "fontSize": 14,
+                                  "fontWeight": "500"
+                                },
+                                {
+                                  "type": "icon",
+                                  "id": "s1iDE",
+                                  "name": "Action icon",
+                                  "width": 16,
+                                  "height": 16,
+                                  "icon": "arrow-right",
+                                  "library": "lucide",
+                                  "fill": "$onPrimary"
+                                }
+                              ]
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "SEQKz",
+                  "name": "Desktop dark hover",
+                  "theme": {
+                    "mode": "dark"
+                  },
+                  "fill": "$background",
+                  "cornerRadius": 20,
+                  "layout": "vertical",
+                  "gap": 10,
+                  "padding": 14,
+                  "children": [
+                    {
+                      "type": "text",
+                      "id": "i1SJDH",
+                      "name": "Preview label",
+                      "fill": "$muted",
+                      "content": "Desktop · Dark · Hover",
+                      "fontFamily": "Geist",
+                      "fontSize": 12,
+                      "fontWeight": "600"
+                    },
+                    {
+                      "type": "frame",
+                      "id": "jVNa0",
+                      "name": "Introduction card",
+                      "clip": true,
+                      "width": 592,
+                      "height": 287,
+                      "fill": "$card",
+                      "cornerRadius": 32,
+                      "layout": "none",
+                      "children": [
+                        {
+                          "type": "rectangle",
+                          "id": "BNECV",
+                          "x": 18,
+                          "y": 1,
+                          "name": "Profile artwork",
+                          "fill": {
+                            "type": "image",
+                            "enabled": true,
+                            "url": "../public/emoji_me_hover.png",
+                            "mode": "contain"
+                          },
+                          "width": 164,
+                          "height": 164
+                        },
+                        {
+                          "type": "frame",
+                          "id": "APRxz",
+                          "x": 216,
+                          "y": 39,
+                          "name": "Greeting and role",
+                          "width": 344,
+                          "layout": "vertical",
+                          "gap": 4,
+                          "justifyContent": "center",
+                          "children": [
+                            {
+                              "type": "text",
+                              "id": "zvvwT",
+                              "name": "Professional role",
+                              "fill": "$muted",
+                              "textGrowth": "fixed-width",
+                              "width": "fill_container",
+                              "content": "Full Stack Developer",
+                              "lineHeight": 1.33,
+                              "fontFamily": "Geist",
+                              "fontSize": 12,
+                              "fontWeight": "600"
+                            },
+                            {
+                              "type": "text",
+                              "id": "UcEmu",
+                              "name": "Greeting",
+                              "fill": "$text",
+                              "textGrowth": "fixed-width",
+                              "width": "fill_container",
+                              "content": "Hey, I'm Gonzalo.",
+                              "lineHeight": 1.17,
+                              "fontFamily": "Geist",
+                              "fontSize": 28,
+                              "fontWeight": "700",
+                              "letterSpacing": -0.6
+                            }
+                          ]
+                        },
+                        {
+                          "type": "frame",
+                          "id": "F4mUQ",
+                          "x": 216,
+                          "y": 99,
+                          "name": "Availability",
+                          "width": 118,
+                          "height": 30,
+                          "fill": "$secondary",
+                          "cornerRadius": 15,
+                          "gap": 7,
+                          "padding": [
+                            0,
+                            12
+                          ],
+                          "alignItems": "center",
+                          "children": [
+                            {
+                              "type": "ellipse",
+                              "id": "aYjxN",
+                              "name": "Status dot",
+                              "fill": "$primary",
+                              "width": 7,
+                              "height": 7
+                            },
+                            {
+                              "type": "text",
+                              "id": "rLQRF",
+                              "name": "Status message",
+                              "fill": "$text",
+                              "content": "Open to Work",
+                              "fontFamily": "Geist",
+                              "fontSize": 12,
+                              "fontWeight": "600"
+                            }
+                          ]
+                        },
+                        {
+                          "type": "text",
+                          "id": "IfBJ3",
+                          "x": 24,
+                          "y": 158,
+                          "name": "Introduction",
+                          "fill": "$muted",
+                          "textGrowth": "fixed-width",
+                          "width": 544,
+                          "content": "I love turning ideas into real products people can use. I care about thoughtful interfaces, solid backend foundations, and the kind of curious, collaborative work that keeps improving the product, the code, and the people building it.",
+                          "lineHeight": 1.43,
+                          "fontFamily": "Geist",
+                          "fontSize": 14,
+                          "fontWeight": "normal"
+                        },
+                        {
+                          "type": "frame",
+                          "id": "eAQuh",
+                          "x": 24,
+                          "y": 223,
+                          "name": "Actions",
+                          "gap": 8,
+                          "children": [
+                            {
+                              "type": "frame",
+                              "id": "MCPhY",
+                              "name": "Download CV",
+                              "width": 130,
+                              "height": 44,
+                              "fill": "$secondary",
+                              "cornerRadius": 22,
+                              "gap": 8,
+                              "justifyContent": "center",
+                              "alignItems": "center",
+                              "children": [
+                                {
+                                  "type": "text",
+                                  "id": "XhR7M",
+                                  "name": "Action label",
+                                  "fill": "$text",
+                                  "content": "Download CV",
+                                  "fontFamily": "Geist",
+                                  "fontSize": 14,
+                                  "fontWeight": "500"
+                                },
+                                {
+                                  "type": "icon",
+                                  "id": "J1LiK",
+                                  "name": "Action icon",
+                                  "width": 16,
+                                  "height": 16,
+                                  "icon": "file-down",
+                                  "library": "lucide",
+                                  "fill": "$text"
+                                }
+                              ]
+                            },
+                            {
+                              "type": "frame",
+                              "id": "ajTW6",
+                              "name": "About Me",
+                              "width": 110,
+                              "height": 44,
+                              "fill": "$primary",
+                              "cornerRadius": 22,
+                              "gap": 8,
+                              "justifyContent": "center",
+                              "alignItems": "center",
+                              "children": [
+                                {
+                                  "type": "text",
+                                  "id": "gSx6y",
+                                  "name": "Action label",
+                                  "fill": "$onPrimary",
+                                  "content": "About Me",
+                                  "fontFamily": "Geist",
+                                  "fontSize": 14,
+                                  "fontWeight": "500"
+                                },
+                                {
+                                  "type": "icon",
+                                  "id": "XeceE",
+                                  "name": "Action icon",
+                                  "width": 16,
+                                  "height": 16,
+                                  "icon": "arrow-right",
+                                  "library": "lucide",
+                                  "fill": "$onPrimary"
+                                }
+                              ]
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "ByfJH",
+                  "name": "Mobile light rest",
+                  "theme": {
+                    "mode": "light"
+                  },
+                  "fill": "$background",
+                  "cornerRadius": 20,
+                  "layout": "vertical",
+                  "gap": 10,
+                  "padding": 14,
+                  "children": [
+                    {
+                      "type": "text",
+                      "id": "vpTxZ",
+                      "name": "Preview label",
+                      "fill": "$muted",
+                      "content": "Mobile · Light · 320px viewport",
+                      "fontFamily": "Geist",
+                      "fontSize": 12,
+                      "fontWeight": "600"
+                    },
+                    {
+                      "type": "frame",
+                      "id": "akE1F",
+                      "name": "Introduction card",
+                      "clip": true,
+                      "width": 288,
+                      "height": 393,
+                      "fill": "$card",
+                      "cornerRadius": 32,
+                      "layout": "none",
+                      "children": [
+                        {
+                          "type": "rectangle",
+                          "id": "ON1n7",
+                          "x": 14,
+                          "y": 12,
+                          "name": "Profile artwork",
+                          "fill": {
+                            "type": "image",
+                            "enabled": true,
+                            "url": "../public/emoji_me.png",
+                            "mode": "contain"
+                          },
+                          "width": 116,
+                          "height": 116
+                        },
+                        {
+                          "type": "frame",
+                          "id": "IXuYC",
+                          "x": 143,
+                          "y": 32,
+                          "name": "Greeting and role",
+                          "width": 125,
+                          "layout": "vertical",
+                          "gap": 4,
+                          "justifyContent": "center",
+                          "children": [
+                            {
+                              "type": "text",
+                              "id": "ejXvq",
+                              "name": "Professional role",
+                              "fill": "$muted",
+                              "textGrowth": "fixed-width",
+                              "width": "fill_container",
+                              "content": "Full Stack Developer",
+                              "lineHeight": 1.33,
+                              "fontFamily": "Geist",
+                              "fontSize": 12,
+                              "fontWeight": "600"
+                            },
+                            {
+                              "type": "text",
+                              "id": "qd5Hr",
+                              "name": "Greeting",
+                              "fill": "$text",
+                              "textGrowth": "fixed-width",
+                              "width": "fill_container",
+                              "content": "Hey, I'm Gonzalo.",
+                              "lineHeight": 1.17,
+                              "fontFamily": "Geist",
+                              "fontSize": 24,
+                              "fontWeight": "700",
+                              "letterSpacing": -0.6
+                            }
+                          ]
+                        },
+                        {
+                          "type": "text",
+                          "id": "pMmA5",
+                          "x": 20,
+                          "y": 138,
+                          "name": "Introduction",
+                          "fill": "$muted",
+                          "textGrowth": "fixed-width",
+                          "width": 248,
+                          "content": "I love turning ideas into real products people can use. I care about thoughtful interfaces, solid backend foundations, and the kind of curious, collaborative work that keeps improving the product, the code, and the people building it.",
+                          "lineHeight": 1.43,
+                          "fontFamily": "Geist",
+                          "fontSize": 14,
+                          "fontWeight": "normal"
+                        },
+                        {
+                          "type": "frame",
+                          "id": "epcbf",
+                          "x": 20,
+                          "y": 292,
+                          "name": "Availability",
+                          "width": 118,
+                          "height": 30,
+                          "fill": "$secondary",
+                          "cornerRadius": 15,
+                          "gap": 7,
+                          "padding": [
+                            0,
+                            12
+                          ],
+                          "alignItems": "center",
+                          "children": [
+                            {
+                              "type": "ellipse",
+                              "id": "czxaK",
+                              "name": "Status dot",
+                              "fill": "$primary",
+                              "width": 7,
+                              "height": 7
+                            },
+                            {
+                              "type": "text",
+                              "id": "tk1UD",
+                              "name": "Status message",
+                              "fill": "$text",
+                              "content": "Open to Work",
+                              "fontFamily": "Geist",
+                              "fontSize": 12,
+                              "fontWeight": "600"
+                            }
+                          ]
+                        },
+                        {
+                          "type": "frame",
+                          "id": "XTvvo",
+                          "x": 20,
+                          "y": 329,
+                          "name": "Actions",
+                          "gap": 8,
+                          "children": [
+                            {
+                              "type": "frame",
+                              "id": "DdPcN",
+                              "name": "Download CV",
+                              "width": 130,
+                              "height": 44,
+                              "fill": "$secondary",
+                              "cornerRadius": 22,
+                              "gap": 8,
+                              "justifyContent": "center",
+                              "alignItems": "center",
+                              "children": [
+                                {
+                                  "type": "text",
+                                  "id": "PHMKl",
+                                  "name": "Action label",
+                                  "fill": "$text",
+                                  "content": "Download CV",
+                                  "fontFamily": "Geist",
+                                  "fontSize": 14,
+                                  "fontWeight": "500"
+                                },
+                                {
+                                  "type": "icon",
+                                  "id": "ctzhE",
+                                  "name": "Action icon",
+                                  "width": 16,
+                                  "height": 16,
+                                  "icon": "file-down",
+                                  "library": "lucide",
+                                  "fill": "$text"
+                                }
+                              ]
+                            },
+                            {
+                              "type": "frame",
+                              "id": "U6rK5m",
+                              "name": "About Me",
+                              "width": 110,
+                              "height": 44,
+                              "fill": "$primary",
+                              "cornerRadius": 22,
+                              "gap": 8,
+                              "justifyContent": "center",
+                              "alignItems": "center",
+                              "children": [
+                                {
+                                  "type": "text",
+                                  "id": "NfYNl",
+                                  "name": "Action label",
+                                  "fill": "$onPrimary",
+                                  "content": "About Me",
+                                  "fontFamily": "Geist",
+                                  "fontSize": 14,
+                                  "fontWeight": "500"
+                                },
+                                {
+                                  "type": "icon",
+                                  "id": "ESedf",
+                                  "name": "Action icon",
+                                  "width": 16,
+                                  "height": 16,
+                                  "icon": "arrow-right",
+                                  "library": "lucide",
+                                  "fill": "$onPrimary"
+                                }
+                              ]
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "themes": {
+    "mode": [
+      "light",
+      "dark"
+    ]
+  },
+  "variables": {
+    "background": {
+      "type": "color",
+      "value": [
+        {
+          "value": "#F4F2EF",
+          "theme": {
+            "mode": "light"
+          }
+        },
+        {
+          "value": "#151413",
+          "theme": {
+            "mode": "dark"
+          }
+        }
+      ]
+    },
+    "card": {
+      "type": "color",
+      "value": [
+        {
+          "value": "#FFFEFC",
+          "theme": {
+            "mode": "light"
+          }
+        },
+        {
+          "value": "#211F1D",
+          "theme": {
+            "mode": "dark"
+          }
+        }
+      ]
+    },
+    "text": {
+      "type": "color",
+      "value": [
+        {
+          "value": "#22201F",
+          "theme": {
+            "mode": "light"
+          }
+        },
+        {
+          "value": "#F5F2EE",
+          "theme": {
+            "mode": "dark"
+          }
+        }
+      ]
+    },
+    "muted": {
+      "type": "color",
+      "value": [
+        {
+          "value": "#66615D",
+          "theme": {
+            "mode": "light"
+          }
+        },
+        {
+          "value": "#BBB3AA",
+          "theme": {
+            "mode": "dark"
+          }
+        }
+      ]
+    },
+    "secondary": {
+      "type": "color",
+      "value": [
+        {
+          "value": "#E9E5E1",
+          "theme": {
+            "mode": "light"
+          }
+        },
+        {
+          "value": "#2E2B28",
+          "theme": {
+            "mode": "dark"
+          }
+        }
+      ]
+    },
+    "primary": {
+      "type": "color",
+      "value": [
+        {
+          "value": "#B73820",
+          "theme": {
+            "mode": "light"
+          }
+        },
+        {
+          "value": "#FF805F",
+          "theme": {
+            "mode": "dark"
+          }
+        }
+      ]
+    },
+    "onPrimary": {
+      "type": "color",
+      "value": [
+        {
+          "value": "#FFFFFF",
+          "theme": {
+            "mode": "light"
+          }
+        },
+        {
+          "value": "#21140F",
+          "theme": {
+            "mode": "dark"
+          }
+        }
+      ]
+    },
+    "border": {
+      "type": "color",
+      "value": [
+        {
+          "value": "#D6CFC8",
+          "theme": {
+            "mode": "light"
+          }
+        },
+        {
+          "value": "#49433E",
+          "theme": {
+            "mode": "dark"
+          }
+        }
+      ]
+    },
+    "active": {
+      "type": "color",
+      "value": [
+        {
+          "value": "#28704E",
+          "theme": {
+            "mode": "light"
+          }
+        },
+        {
+          "value": "#83C6A0",
+          "theme": {
+            "mode": "dark"
+          }
+        }
+      ]
+    }
+  },
+  "fileToken": "e3715e3e-59a8-45ea-b391-332de2ff7836"
+}

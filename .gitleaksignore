@@ -1,10 +1,11 @@
 # Reviewed historical false positives only. Keep each exception scoped to its
 # exact commit, file, rule, and line; review new findings independently.
 
-# Pencil document UUID in top-level fileToken metadata, consistent with the
-# vendor's public design examples. The application does not consume this field.
+# Pencil document UUIDs in top-level fileToken metadata, consistent with the
+# vendor's public design examples. The application does not consume this metadata.
 # Reference: https://docs.pencil.dev/core-concepts/build-a-design-system
 a47734bdd8c1f447e08367d48262bc5eba1b3025:designs/about-me-button-hover.pen:generic-api-key:3994
+13451ce73c203c0bd93642a82d16fcf514e75494:designs/info-grid-item-refresh.pen:generic-api-key:4499
 
 # The same fixed dummy verification value in two bundled Playwright guides.
 # Both occurrences belong to the "Fully Mocked Verification" example, where

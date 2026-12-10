@@ -11,22 +11,28 @@ test('the info card scrolls a long status with the keyboard and keeps both actio
 }) => {
 	const story = await mount('info-card');
 	const card = story.locator('[data-slot="card"]');
+	const introduction = card.getByRole('region', { name: 'Introduction' });
+	const availability = card.getByRole('region', { name: 'Availability' });
 	const cv = card.getByRole('link', { name: 'Download CV' });
-	const status = card.getByRole('status');
 	const aboutMe = card.getByRole('button', { name: 'About Me' });
-	await expect(cv).toBeVisible();
+	await page.keyboard.press(tabKey);
+	await expect(introduction).toBeFocused();
+	await page.keyboard.press(tabKey);
+	await expect(availability).toBeFocused();
+	expect(
+		await availability.evaluate((element) => element.scrollHeight - element.clientHeight),
+	).toBeGreaterThan(0);
+	await page.keyboard.press('ArrowDown');
+	await expect
+		.poll(() => availability.evaluate((element) => element.scrollTop))
+		.toBeGreaterThan(0);
 	await page.keyboard.press(tabKey);
 	await expect(cv).toBeFocused();
 	await page.keyboard.press(tabKey);
-	await expect(status).toBeFocused();
-	expect(await status.evaluate((element) => element.scrollHeight)).toBeGreaterThan(
-		await status.evaluate((element) => element.clientHeight),
-	);
-	await page.keyboard.press('ArrowDown');
-	await expect.poll(() => status.evaluate((element) => element.scrollTop)).toBeGreaterThan(0);
-	await page.keyboard.press(tabKey);
 	await expect(aboutMe).toBeFocused();
-	expect(fitsWithin(await bounds(aboutMe), await bounds(card))).toBe(true);
+	const cardBox = await bounds(card);
+	expect(fitsWithin(await bounds(cv), cardBox)).toBe(true);
+	expect(fitsWithin(await bounds(aboutMe), cardBox)).toBe(true);
 });
 
 test('the mobile social link receives pointer hits near the edge of the tile', async ({
