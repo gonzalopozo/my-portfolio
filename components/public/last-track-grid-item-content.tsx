@@ -72,8 +72,9 @@ export function LastTrackGridItemContent({
 		/>
 	);
 
+	// Rapid hover changes can briefly paint the artwork past the card's rounded corners.
 	const baseClassName =
-		'relative block size-full overflow-hidden focus-visible:ring-ring focus-visible:ring-2 focus-visible:ring-inset focus-visible:outline-none';
+		'relative block size-full overflow-hidden [clip-path:inset(0_round_var(--radius-4xl))] focus-visible:ring-ring focus-visible:ring-2 focus-visible:ring-inset focus-visible:outline-none';
 
 	if (sourceUrl && !isDesktop) {
 		return (
