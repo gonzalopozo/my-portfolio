@@ -31,9 +31,9 @@ interface ProjectMediaProps {
 }
 
 const PROJECT_STATUS_LABELS: Record<ProjectStatus, string> = {
-	active: 'Activo',
-	archived: 'Archivado',
-	'in-progress': 'En progreso',
+	active: 'Active',
+	archived: 'Archived',
+	'in-progress': 'In progress',
 };
 
 const PROJECT_STATUS_BADGE_VARIANTS: Record<ProjectStatus, 'default' | 'secondary' | 'outline'> = {
@@ -43,8 +43,8 @@ const PROJECT_STATUS_BADGE_VARIANTS: Record<ProjectStatus, 'default' | 'secondar
 };
 
 const PROJECT_DATE_FORMATTERS: Record<'summary' | 'full', Intl.DateTimeFormat> = {
-	summary: new Intl.DateTimeFormat('es-ES', { month: 'short', year: 'numeric' }),
-	full: new Intl.DateTimeFormat('es-ES', {
+	summary: new Intl.DateTimeFormat('en-GB', { month: 'short', year: 'numeric' }),
+	full: new Intl.DateTimeFormat('en-GB', {
 		day: '2-digit',
 		month: '2-digit',
 		year: 'numeric',
@@ -166,7 +166,7 @@ function ProjectGridItemVerticalContent({
 					) : null}
 
 					<p className="shrink-0 text-xs text-muted-foreground">
-						Actualizado en:{' '}
+						Updated on:{' '}
 						<span className="font-medium text-foreground">
 							{formatProjectDate(project.updatedAt, 'full')}
 						</span>
@@ -186,12 +186,12 @@ function ProjectGridItemVerticalContent({
 							<ProjectActionButton
 								href={project.repoUrl}
 								icon={Github}
-								label="Ver repositorio"
+								label="View repository"
 							/>
 							<ProjectActionButton
 								href={project.url}
 								icon={ArrowUpRight}
-								label="Abrir proyecto"
+								label="Open project"
 							/>
 						</div>
 					) : null}
@@ -243,7 +243,7 @@ function ProjectGridItemHorizontalContent({ project, skills }: ProjectGridItemCo
 					) : null}
 
 					<p className="mt-auto shrink-0 truncate text-xs text-muted-foreground">
-						Actualizado en:{' '}
+						Updated on:{' '}
 						<span className="font-medium text-foreground">
 							{formatProjectDate(project.updatedAt, 'full')}
 						</span>
@@ -254,12 +254,12 @@ function ProjectGridItemHorizontalContent({ project, skills }: ProjectGridItemCo
 					<ProjectActionButton
 						href={project.repoUrl}
 						icon={Github}
-						label="Ver repositorio"
+						label="View repository"
 					/>
 					<ProjectActionButton
 						href={project.url}
 						icon={ArrowUpRight}
-						label="Abrir proyecto"
+						label="Open project"
 					/>
 
 					<GridItemShowMoreButton

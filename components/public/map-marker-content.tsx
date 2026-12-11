@@ -48,7 +48,7 @@ export function ArroyomolinosTooltip() {
 				<span className="relative inline-flex size-1.5 rounded-full bg-status-active" />
 			</span>
 			<span className="text-[10px] leading-none font-medium">
-				Arroyomolinos, donde realmente crecí
+				Arroyomolinos, where I grew up
 			</span>
 		</div>
 	);
@@ -73,7 +73,7 @@ export function ArroyomolinosPopup({ className, onClose }: ArroyomolinosPopupPro
 					type="button"
 					onClick={onClose}
 					className="absolute top-2.5 right-2.5 z-10 flex size-11 cursor-pointer appearance-none items-center justify-center rounded-full border border-border bg-card text-card-foreground transition-[background-color,border-color,color,box-shadow] duration-200 ease-out outline-none select-none hover:border-border/80 hover:bg-card/95 hover:text-card-foreground hover:shadow-[0_10px_24px_-16px_rgba(15,23,42,0.6)] focus-visible:border-border/80 focus-visible:bg-card focus-visible:text-card-foreground focus-visible:shadow-[0_10px_24px_-16px_rgba(15,23,42,0.6)] focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-card focus-visible:outline-none md:size-7"
-					aria-label="Cerrar historia de Arroyomolinos"
+					aria-label="Close the Arroyomolinos story"
 				>
 					<X className="size-3.5" aria-hidden="true" />
 				</button>
@@ -82,7 +82,7 @@ export function ArroyomolinosPopup({ className, onClose }: ArroyomolinosPopupPro
 			<figure className="relative aspect-16/6.75 w-full overflow-hidden bg-secondary">
 				<Image
 					src={locationPhoto}
-					alt="Vista de Arroyomolinos, Madrid"
+					alt="View of Arroyomolinos, Madrid"
 					fill
 					sizes="(max-width: 768px) 14rem, 13rem"
 					placeholder="blur"

@@ -18,9 +18,9 @@ interface GridItemShowMoreButtonProps {
 }
 
 const VARIANT_CONFIG: Record<GridItemVariant, { section: PortfolioSection; label: string }> = {
-	about: { section: 'About me', label: '¡Conoce más de mí!' },
-	experience: { section: 'Experience', label: '¡Descubre mi experiencia!' },
-	project: { section: 'Projects', label: '¡Descubre mis proyectos!' },
+	about: { section: 'About me', label: 'Learn more about me' },
+	experience: { section: 'Experience', label: 'Explore my experience' },
+	project: { section: 'Projects', label: 'Explore my projects' },
 };
 
 export function GridItemShowMoreButton({

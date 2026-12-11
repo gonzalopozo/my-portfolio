@@ -12,8 +12,8 @@ test('the horizontal project stacks at a narrow container width and keeps its li
 	const story = await mount('project-horizontal');
 	const card = story.locator('[data-slot="card"]');
 	const media = card.locator('figure');
-	const repository = card.getByRole('link', { name: 'Ver repositorio' });
-	const liveProject = card.getByRole('link', { name: 'Abrir proyecto' });
+	const repository = card.getByRole('link', { name: 'View repository' });
+	const liveProject = card.getByRole('link', { name: 'Open project' });
 	await expect(card.getByRole('heading', { name: project.title })).toBeVisible();
 	await expect(media.getByText(project.title, { exact: true })).toBeVisible();
 	const wideMedia = await bounds(media);
@@ -52,8 +52,8 @@ test('the vertical project adjusts its typography and keeps the footer in the ca
 	expect(parseFloat(narrowTitleSize)).toBeLessThan(parseFloat(wideTitleSize));
 	const cardBox = await bounds(card);
 	const footer = card.locator('[data-slot="card-footer"]');
-	const repository = footer.getByRole('link', { name: 'Ver repositorio' });
-	const liveProject = footer.getByRole('link', { name: 'Abrir proyecto' });
+	const repository = footer.getByRole('link', { name: 'View repository' });
+	const liveProject = footer.getByRole('link', { name: 'Open project' });
 	const more = footer.getByRole('button', { name: 'View more' });
 	for (const control of [repository, liveProject, more]) {
 		expect(fitsWithin(await bounds(control), cardBox)).toBe(true);
