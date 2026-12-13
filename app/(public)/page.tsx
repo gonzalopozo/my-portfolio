@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import { connection } from 'next/server';
 import { Suspense } from 'react';
 import { ExperienceOverviewGridItemContent } from '@/components/public/experience-overview-grid-item-content';
 import { ExperienceGridItemContent } from '@/components/public/experience-grid-item-content';
@@ -27,6 +28,8 @@ export const metadata: Metadata = {
 };
 
 async function MusicCardContent() {
+	// Read the shared music cache when the card streams for an incoming request.
+	await connection();
 	const track = await getTrack();
 	return <LastTrackGridItemContent track={track} />;
 }
