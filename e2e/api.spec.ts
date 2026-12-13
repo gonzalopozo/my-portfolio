@@ -1,3 +1,4 @@
+// cspell:ignore Twitterbot vnd
 import { resolve, sep } from 'node:path';
 import { load } from 'cheerio';
 import { eq } from 'drizzle-orm';
@@ -76,6 +77,81 @@ test('invalid-session cleanup refuses cross-origin posts and clears cookies safe
 	expect(response.status()).toBe(303);
 	expect(new URL(response.headers().location, baseURL).pathname).toBe('/login');
 	expect(response.headers()['set-cookie']).toContain('Max-Age=0');
+});
+
+test('portfolio and CMS share icons while social previews belong to the homepage', async ({
+	request,
+	baseURL,
+}) => {
+	if (!baseURL) throw new Error('The production test origin is required.');
+	const origin = new URL(baseURL).origin;
+	const iconSelector = 'head link[rel="icon"], head link[rel="apple-touch-icon"]';
+	const socialSelector = 'meta[property^="og:"], meta[name^="twitter:"]';
+
+	async function readDocument(path: string) {
+		const response = await request.get(path, {
+			headers: { 'user-agent': 'Twitterbot/1.0' },
+			maxRedirects: 0,
+		});
+		expect(response.status()).toBe(200);
+		const html = load(await response.text());
+		const iconUrls = html(iconSelector)
+			.map((_, link) => link.attribs.href)
+			.get()
+			.sort();
+		return { html, iconUrls };
+	}
+
+	const { html: home, iconUrls } = await readDocument('/');
+	expect(iconUrls).toHaveLength(3);
+	expect(home('head link[rel="icon"][href^="/favicon.ico"]')).toHaveLength(1);
+	expect(home('head link[rel="icon"][type="image/png"][sizes="96x96"]')).toHaveLength(1);
+	const appleIcon = home('head link[rel="apple-touch-icon"][type="image/png"][sizes="180x180"]');
+	expect(appleIcon).toHaveLength(1);
+	for (const href of iconUrls) {
+		const icon = new URL(href, origin);
+		expect(icon.origin).toBe(origin);
+		const response = await request.get(icon.href, { maxRedirects: 0 });
+		const mimeType =
+			icon.pathname === '/favicon.ico'
+				? /^image\/(?:x-icon|vnd\.microsoft\.icon)\b/
+				: /^image\/png\b/;
+		expect(response.status()).toBe(200);
+		expect(response.headers()['content-type']).toMatch(mimeType);
+	}
+
+	const openGraphImage = home('head meta[property="og:image"]');
+	expect(openGraphImage).toHaveLength(1);
+	const image = new URL(openGraphImage.attr('content') ?? '');
+	expect(image.origin).toBe('https://gonzalopozo.dev');
+	expect(home('head meta[property="og:image:type"]').attr('content')).toBe('image/png');
+	expect(home('head meta[property="og:image:width"]').attr('content')).toBe('1672');
+	expect(home('head meta[property="og:image:height"]').attr('content')).toBe('941');
+	expect(home('head meta[property="og:image:alt"]').attr('content')?.trim()).toBe(
+		'Gonzalo Pozo’s full-stack developer portfolio, with a preview of its project, experience, and skills cards.',
+	);
+	expect(home('head meta[name="twitter:card"]').attr('content')).toBe('summary_large_image');
+	expect(home('head meta[name="twitter:image"]').attr('content')).toBe(image.href);
+	// Follow the deployed metadata path on the isolated server.
+	const imageResponse = await request.get(`${origin}${image.pathname}${image.search}`, {
+		maxRedirects: 0,
+	});
+	expect(imageResponse.status()).toBe(200);
+	expect(imageResponse.headers()['content-type']).toMatch(/^image\/png\b/);
+
+	const login = await readDocument('/login');
+	expect(login.iconUrls).toEqual(iconUrls);
+	expect(login.html(socialSelector)).toHaveLength(0);
+
+	const signIn = await request.post('/api/auth/sign-in/email', {
+		headers: { origin },
+		data: { email: fixtureUser.email, password: fixtureUser.password },
+	});
+	expect(signIn.status()).toBe(200);
+	const dashboard = await readDocument('/dashboard');
+	expect(dashboard.html('h1').text()).toContain('You are logged in:');
+	expect(dashboard.iconUrls).toEqual(iconUrls);
+	expect(dashboard.html(socialSelector)).toHaveLength(0);
 });
 
 test(
