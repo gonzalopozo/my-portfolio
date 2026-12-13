@@ -1,106 +1,127 @@
 {
-	"version": 1,
 	"skills": {
 		"accessibility-compliance": {
+			"computedHash": "c5405f5d1b482b925e807e8e83c3fd58eabd42b3b9a72348fbd730142670fab0",
 			"source": "wshobson/agents",
-			"sourceType": "github",
-			"computedHash": "36d3b046163c42251732b3127c042f6b8eb7d91fcbf7ef9ae79fde79e9c99369"
+			"sourceType": "github"
 		},
 		"agent-browser": {
-			"source": "vercel-labs/agent-browser",
-			"sourceType": "github",
+			"computedHash": "",
 			"skillPath": "skills/agent-browser/SKILL.md",
-			"computedHash": "80161e6836b3b40f4e83730a290deb40ac14d877d38c97ad5f6d71be37ce74c3"
+			"source": "vercel-labs/agent-browser",
+			"sourceType": "github"
 		},
 		"better-auth-best-practices": {
+			"computedHash": "2081fb62d4e71eff44a04b0c12f0260c80e671c23d2e676eb01d4deeef196645",
 			"source": "better-auth/skills",
-			"sourceType": "github",
-			"computedHash": "a4c830509e85557b59339d8d93a4e243e9e59c686e7678854d39230e12c2a6dc"
+			"sourceType": "github"
+		},
+		"create-readme": {
+			"commit": "661f6a79af554bc8dde726805b757a35b3a6224a",
+			"computedHash": "59e7a20cc6e183f31c0161a619b66f96d05656378c1cef886522b6845d33c953",
+			"skillPath": "skills/create-readme/SKILL.md",
+			"source": "github/awesome-copilot",
+			"sourceType": "github"
 		},
 		"drizzle-orm": {
+			"computedHash": "",
 			"source": "bobmatnyc/claude-mpm-skills",
-			"sourceType": "github",
-			"computedHash": "9aea7469d696c9b5fa54a84b7a92ea692872fb624fb028f866ab0f3deac84867"
+			"sourceType": "github"
 		},
 		"find-skills": {
+			"computedHash": "193031153017118858c7b4640dc04051cf53402e2f3674a66b9a8bdd2657d5f7",
 			"source": "vercel-labs/skills",
-			"sourceType": "github",
-			"computedHash": "d31e234f0c90694a670222cdd1dafa853e051d7066beda389f1097c22dadd461"
+			"sourceType": "github"
 		},
 		"frontend-design": {
+			"computedHash": "a7c81a25c7ea1972f7049cd0282545c72ae92237c1b45ba7b1370fab498f5f9b",
 			"source": "anthropics/skills",
-			"sourceType": "github",
-			"computedHash": "063a0e6448123cd359ad0044cc46b0e490cc7964d45ef4bb9fd842bd2ffbca67"
+			"sourceType": "github"
+		},
+		"good-readme": {
+			"computedHash": "d44286925cd572f1a009ba54e6d4c33821028a67aede20c152234319fc37863a",
+			"source": "evilmartians.com",
+			"sourceType": "well-known",
+			"sourceUrl": "https://evilmartians.com",
+			"wellKnownDigest": "sha256:bc1b83a4d6981a3d6ecbbc7937cfc8af7b27a744fe1496ebe7ad913ba522a689"
 		},
 		"next-best-practices": {
+			"computedHash": "9ea546a01ce0f1e93a6d3895b8f1d81177ec08257457d6a3848060b50b203191",
 			"source": "vercel-labs/next-skills",
-			"sourceType": "github",
-			"computedHash": "515ba75178bd44875812d9a560bdf14651f86709f89cf1d4f209638e879807f3"
+			"sourceType": "github"
 		},
 		"next-cache-components": {
+			"computedHash": "295b8b0b791c6efc3bcfaef2a379abfa3f45cbdc8fa13638c4b5992e18f90535",
 			"source": "vercel-labs/next-skills",
-			"sourceType": "github",
-			"computedHash": "a94b83ddcd2ff1c30722577f693b1bfe32f2e1a83abdd6c08c2d6cc6753b53c8"
+			"sourceType": "github"
 		},
 		"nextjs-app-router-patterns": {
+			"computedHash": "d1e52584644ff4aafad3bf584540a551b907da19304033fbc19e9d9fc53a8956",
 			"source": "wshobson/agents",
-			"sourceType": "github",
-			"computedHash": "d2f0a7065f7418fdb3ae88559f1f1426f40c26f2b5aebcd394797418d4bb3b04"
+			"sourceType": "github"
 		},
 		"playwright-best-practices": {
+			"computedHash": "",
 			"source": "currents-dev/playwright-best-practices-skill",
-			"sourceType": "github",
-			"computedHash": "320eaf861e3a0a923bfaad0726cb311a3fe30093378f8d26c89b9c5ae5c42b35"
+			"sourceType": "github"
 		},
 		"playwright-cli": {
+			"computedHash": "cfd8d06653ad6849c6747bbae9fa2f93fd723af9d2e45eabbb32a7508e40dd7f",
 			"source": "microsoft/playwright-cli",
-			"sourceType": "github",
-			"computedHash": "7075ab30f588019197a2f1518bb4c9d33d69d33352af079b5f9c60303ad3886e"
+			"sourceType": "github"
+		},
+		"readme-optimization": {
+			"commit": "2b1c9c90204bf3feafff44060962861984aa8a9a",
+			"computedHash": "ec3e32814dc730884e1888d471dd663dbe35791963f16b04390530fd4f6e30db",
+			"skillPath": "skills/readme-optimization/SKILL.md",
+			"source": "samber/developer-relations-skills",
+			"sourceType": "github"
 		},
 		"seo-audit": {
+			"computedHash": "270298e829b26b8d84f164242f7983112cefb4b8a19556e1cb2652a1263aff00",
 			"source": "coreyhaines31/marketingskills",
-			"sourceType": "github",
-			"computedHash": "ec3109d213dde1747614ad1112ef0e498e04b24e464538968e156dfbfadb2121"
+			"sourceType": "github"
 		},
 		"shadcn": {
+			"computedHash": "d9896e875cbe333ff4eb9e38f930a00898bc01033b423ba565cbca732454eeb7",
 			"source": "shadcn/ui",
-			"sourceType": "github",
-			"computedHash": "507f011a70e8b3ae242bdc0bb5b39fd91a1d4049a0f3c281991ccf84973d591c"
+			"sourceType": "github"
 		},
 		"tailwind-design-system": {
+			"computedHash": "ed12e3f057d4210b19e9053c5e487991d1e2c60af51ebb712a09b00cfbee64ef",
 			"source": "wshobson/agents",
-			"sourceType": "github",
-			"computedHash": "7ff2f4650597e98ca4cd8f01231fb432ab4d187d6b12e641485aa871a04448cc"
+			"sourceType": "github"
 		},
 		"typescript-advanced-types": {
+			"computedHash": "869a42ecef3fff1d3ed0c8e19844ab6e92e1e558da167d308678215f02861922",
 			"source": "wshobson/agents",
-			"sourceType": "github",
-			"computedHash": "3a3be8c925f96ac4e1280db28a01677e7ca5197f3792de2bbf35ab3bb324b6dd"
+			"sourceType": "github"
 		},
 		"vercel-composition-patterns": {
+			"computedHash": "",
 			"source": "vercel-labs/agent-skills",
-			"sourceType": "github",
-			"computedHash": "f98931159fa9c7fed043bcd18a891a46dcf89ababa38df13a4c5b7b30dc0ce07"
+			"sourceType": "github"
 		},
 		"vercel-react-best-practices": {
+			"computedHash": "",
 			"source": "vercel-labs/agent-skills",
-			"sourceType": "github",
-			"computedHash": "bbc31a48537b473ff4feea6360ef0de3bfdcbef26c14f4967a5deefe8ca801d3"
+			"sourceType": "github"
 		},
 		"vitest": {
+			"computedHash": "69f9bacf89e7a20a5d12dcf6ec0fce4cb452f6a6ace77bdb1bc747563f11ec13",
 			"source": "antfu/skills",
-			"sourceType": "github",
-			"computedHash": "669c7275f7e1379b06b2bcfa593603aead4c983b951c7e8edbc09640aa38d0a1"
+			"sourceType": "github"
 		},
 		"wcag-audit-patterns": {
+			"computedHash": "be2e41e8a821577028a5adb7153b65f78101c1abb338d3eb89911a90a91bacde",
 			"source": "wshobson/agents",
-			"sourceType": "github",
-			"computedHash": "df495bdd3466d293e019fa191422d0a3e6cb9c50f275189a70d9da25add075ac"
+			"sourceType": "github"
 		},
 		"web-design-guidelines": {
+			"computedHash": "4f68ae07187fb0d1fb78c88b503d089da4cf5a9d9625d1f2e425b1590bf96d92",
 			"source": "vercel-labs/agent-skills",
-			"sourceType": "github",
-			"computedHash": "a6a44d5498f7e8f68289902f3dedfc6f38ae0cee1e96527c80724cf27f727c2a"
+			"sourceType": "github"
 		}
-	}
+	},
+	"version": 2
 }
