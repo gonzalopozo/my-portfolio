@@ -13,6 +13,7 @@ gonzalopozo
 marketingskills
 mpm
 mts
+samber
 wshobson
 
 # shadcn registry
@@ -140,6 +141,8 @@ oembed
 recenttracks
 rels
 scdn
+scrobble
+scrobbles
 scrobbling
 spotify
 spotifycdn
@@ -172,6 +175,7 @@ uptime
 V8
 Vitest
 WebVitals
+Zstandard
 
 # Security report formats and OpenSSL certificate flags
 addext
