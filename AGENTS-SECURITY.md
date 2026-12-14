@@ -63,13 +63,12 @@ Styles permit inline declarations and style elements because React, Motion, Radi
 the grid, and Sonner require them. Sonner injects a nonce-free stylesheet. These
 allowances have a security cost and must be reassessed when dependencies change.
 
-Public browser connections allow only same origin and the six observed Carto
-origins. Public workers allow same origin and `blob:` for MapLibre 5.19.0. Images
+Public browser connections allow same origin, the exact portfolio WebSocket
+origins, and the six observed Carto origins. Public workers allow same origin and `blob:` for MapLibre 5.19.0. Images
 allow same origin, `data:`, public `blob:` URLs, and the configured Blob store origin.
 Remote image optimizer patterns are separate from browser CSP: optimized remote
-images arrive through same-origin `/_next/image`. Server-side ListenBrainz,
-Cover Art Archive, Spotify, Turso, and OG-image fetches do not require browser
-`connect-src` allowances.
+images arrive through same-origin `/_next/image`. Spotify, Upstash, Turso, and
+OG-image requests run on the server.
 
 ### Administrative nonces
 
