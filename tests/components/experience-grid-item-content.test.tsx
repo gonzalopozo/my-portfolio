@@ -1,6 +1,7 @@
-import { cleanup, render, screen } from '@testing-library/react';
+import { act, cleanup, render, screen, waitFor, within } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
 import { NuqsTestingAdapter } from 'nuqs/adapters/testing';
-import { afterEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { ExperienceGridItemContent } from '@/components/public/experience-grid-item-content';
 import { PortfolioSectionProvider } from '@/components/public/portfolio-section-provider';
 import type { ExperienceData } from '@/lib/types';
@@ -23,13 +24,31 @@ const experience: ExperienceData = {
 	experienceSkills: [{ skill: { id: 1, name: 'React', icon: null, customIconUrl: null } }],
 };
 
+let notifyResize: () => void;
+
+beforeEach(() => {
+	vi.stubGlobal(
+		'ResizeObserver',
+		class {
+			constructor(callback: ResizeObserverCallback) {
+				notifyResize = () => callback([], this);
+			}
+			observe() {}
+			unobserve() {}
+			disconnect() {}
+		},
+	);
+});
+
 afterEach(() => {
 	cleanup();
+	vi.restoreAllMocks();
+	vi.unstubAllGlobals();
 	window.history.replaceState(null, '', '/');
 });
 
 describe('experience card content', () => {
-	it('renders the record, ongoing dates, company link, and related skills', () => {
+	it('renders the record, ongoing dates, company link, and related skills', async () => {
 		render(
 			<NuqsTestingAdapter>
 				<PortfolioSectionProvider>
@@ -44,6 +63,11 @@ describe('experience card content', () => {
 		expect(screen.getByText('Jan 2023 – Present · Madrid')).toBeTruthy();
 		expect(screen.getByText('React')).toBeTruthy();
 		expect(screen.getByText(experience.description)).toBeTruthy();
+		const sectionButton = screen.getByRole('button', { name: 'View experience' });
+		expect(sectionButton).toBeVisible();
+		expect(screen.queryByRole('button', { name: 'Read full description' })).toBeNull();
+		await userEvent.click(sectionButton);
+		expect(screen.queryByRole('button', { name: 'View experience' })).toBeNull();
 	});
 
 	it('omits missing metadata and keeps the description available in category views', () => {
@@ -67,8 +91,51 @@ describe('experience card content', () => {
 		expect(screen.queryByRole('link')).toBeNull();
 		expect(screen.queryByText(/Present/)).toBeNull();
 		expect(screen.queryByRole('button', { name: 'View experience' })).toBeNull();
+		expect(screen.getByText(experience.description)).toBeVisible();
+	});
+
+	it('opens the complete description only when the text exceeds the preview height', async () => {
+		const user = userEvent.setup();
+		const description =
+			'Built accessible portfolio interfaces.\nDocumented the release workflow.';
+		render(
+			<NuqsTestingAdapter searchParams="?section=Experience">
+				<PortfolioSectionProvider>
+					<ExperienceGridItemContent experience={{ ...experience, description }} />
+				</PortfolioSectionProvider>
+			</NuqsTestingAdapter>,
+		);
+
+		const text = screen.getByText(
+			'Built accessible portfolio interfaces. Documented the release workflow.',
+		);
+		const preview = text.parentElement;
+		if (!preview) throw new Error('The description has no preview element.');
+		preview.style.maxHeight = '120px';
+		vi.spyOn(Element.prototype, 'getBoundingClientRect').mockReturnValue(
+			new DOMRect(0, 0, 360, 0),
+		);
+		const textBounds = vi.spyOn(text, 'getBoundingClientRect');
+		textBounds.mockReturnValue(new DOMRect(0, 0, 360, 120));
+		act(notifyResize);
+		expect(screen.queryByRole('button', { name: 'Read full description' })).toBeNull();
+
+		textBounds.mockReturnValue(new DOMRect(0, 0, 360, 140));
+		act(notifyResize);
+		const trigger = screen.getByRole('button', { name: 'Read full description' });
+		trigger.focus();
+		await user.keyboard('{Enter}');
+
+		const dialog = await screen.findByRole('dialog', {
+			name: 'Frontend Engineer at Example Studio',
+		});
+		const details = within(dialog).getByRole('region', { name: 'Experience details' });
+		expect(details.textContent).toContain(description);
 		expect(
-			screen.getByRole('region', { name: 'Frontend Engineer at Example Studio' }).textContent,
-		).toContain(experience.description);
+			within(dialog).getByRole('heading', { name: 'Frontend Engineer at Example Studio' }),
+		).toHaveFocus();
+		await user.keyboard('{Escape}');
+		await waitFor(() => expect(trigger).toHaveFocus());
+		expect(screen.queryByRole('dialog')).toBeNull();
 	});
 });
