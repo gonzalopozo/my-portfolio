@@ -7,11 +7,7 @@ import type { MusicIssue } from '@/lib/music-status';
 export function reportMusicIssues(issues: MusicIssue[], correlationId = randomUUID()): void {
 	for (const issue of issues) {
 		const level =
-			issue.integration === 'refresh' ||
-			(issue.integration.startsWith('listenbrainz-') &&
-				process.env.NODE_ENV !== 'development')
-				? 'error'
-				: 'warn';
+			issue.integration === 'refresh' || issue.code === 'database-error' ? 'error' : 'warn';
 		logOperation(level, {
 			operation: `music.${issue.integration}.${issue.operation}`,
 			classification: issue.code,

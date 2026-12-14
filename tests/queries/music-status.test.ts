@@ -24,12 +24,14 @@ describe('admin music diagnostics', () => {
 			track: null,
 			checkedAt: '2026-10-14T10:00:00.000Z',
 			correlationId: 'attempt-id',
+			lastReceiptAt: null,
 			integrations: [],
 		});
 		await expect(getAdminMusicStatus()).resolves.toEqual({
 			status: 'empty',
 			checkedAt: '2026-10-14T10:00:00.000Z',
 			correlationId: 'attempt-id',
+			lastReceiptAt: null,
 			integrations: [],
 		});
 		expect(vi.mocked(requireAdminPage).mock.invocationCallOrder[0]).toBeLessThan(

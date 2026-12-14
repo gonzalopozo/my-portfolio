@@ -10,6 +10,8 @@ export const metadata: Metadata = {
 	description: 'Consulta el estado de las integraciones de música del portfolio.',
 };
 
+export const maxDuration = 60;
+
 async function MusicStatusContent() {
 	return <MusicStatusPanel diagnostics={await getAdminMusicStatus()} />;
 }
@@ -23,8 +25,8 @@ export default async function MusicStatusDashboardPage() {
 				<div>
 					<h1 className="text-3xl font-semibold tracking-tight">Estado de la música</h1>
 					<p className="mt-1 text-muted-foreground">
-						Consulta el estado de ListenBrainz y las portadas y actualiza los datos de
-						la tarjeta de música
+						Consulta la recepción de Pano, la portada de Spotify y la entrega en directo
+						de la tarjeta de música
 					</p>
 				</div>
 			</div>
