@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import { unstable_rethrow } from 'next/navigation';
 import { connection } from 'next/server';
 import { Suspense } from 'react';
 import { ExperienceOverviewGridItemContent } from '@/components/public/experience-overview-grid-item-content';
@@ -13,9 +14,13 @@ import { getPublicExperiences } from '@/lib/queries/experiences';
 import { getPublicSocialLinks } from '@/lib/queries/social-links';
 import { getPublicProjects } from '@/lib/queries/projects';
 import { getPublicUsedSkills } from '@/lib/queries/skills';
-import { getTrack } from '@/lib/queries/music';
+import { getMusicState } from '@/lib/queries/music';
+import { EMPTY_MUSIC_STATE } from '@/lib/music-public-state';
+import { reportMusicIssues } from '@/lib/music-diagnostics';
+import { isMusicRedisConfigured } from '@/lib/music-redis';
+import { isPanoConfigured } from '@/lib/pano-playback';
 import { HobbiesGridItemContent } from '@/components/public/hobbies-grid-item-content';
-import { LastTrackGridItemContent } from '@/components/public/last-track-grid-item-content';
+import { LiveMusicCard } from '@/components/public/live-music-card';
 import { MapGridItem } from '@/components/public/map-grid-item';
 
 export const metadata: Metadata = {
@@ -28,10 +33,18 @@ export const metadata: Metadata = {
 };
 
 async function MusicCardContent() {
-	// Read the shared music cache when the card streams for an incoming request.
 	await connection();
-	const track = await getTrack();
-	return <LastTrackGridItemContent track={track} />;
+	const enabled = isPanoConfigured();
+	const state = await getMusicState().catch((error: unknown) => {
+		unstable_rethrow(error);
+		reportMusicIssues([
+			{ integration: 'pano', operation: 'persistence', code: 'database-error' },
+		]);
+		return EMPTY_MUSIC_STATE;
+	});
+	return (
+		<LiveMusicCard initialState={state} enabled={enabled} realtime={isMusicRedisConfigured()} />
+	);
 }
 
 async function PortfolioContent() {

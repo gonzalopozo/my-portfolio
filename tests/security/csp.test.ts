@@ -28,6 +28,17 @@ describe('CSP security boundaries', () => {
 		expect(publicPolicy).toContain('https://tiles-d.basemaps.cartocdn.com');
 		expect(publicPolicy).toContain("worker-src 'self' blob:");
 	});
+	it('permits exact music WebSocket origins on public pages', () => {
+		const musicOrigins = [
+			'https://www.gonzalopozo.dev',
+			'https://portfolio-preview.vercel.app',
+		];
+		const publicPolicy = buildCsp({ ...options, section: 'public', musicOrigins });
+		const admin = buildCsp({ ...options, section: 'admin', musicOrigins });
+		expect(publicPolicy).toContain('wss://www.gonzalopozo.dev');
+		expect(publicPolicy).toContain('wss://portfolio-preview.vercel.app');
+		expect(admin).not.toContain('wss://');
+	});
 	it.each(['preview', 'production'] as const)(
 		'accepts administrative nonce configuration on %s deployments',
 		(environment) => {

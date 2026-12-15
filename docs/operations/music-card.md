@@ -1,48 +1,98 @@
-# Set up the portfolio music card
+# Show Spotify playback on the portfolio with Pano
 
-The card reads your current or most recent track from ListenBrainz. You can
-keep using Spotify Free and Last.fm Free. ListenBrainz publishes listening
-history, including in its public data dumps. [ListenBrainz data policy](https://listenbrainz.org/about/)
+Pano reads playback on your device and sends the song and artist to the portfolio.
+Use it with the native Spotify apps on Windows and Android, including Spotify Free.
+The card shows the latest track Pano reports. When live playback expires, it keeps
+that song under **Last played**, even if you listened for only a few seconds. Pano
+waits briefly for metadata, so some quick skips and pauses never reach the site.
+[Pano Scrobbler](https://kawaiidango.github.io/pano-scrobbler/)
 
-## Connect your accounts
+## Set up the portfolio once
 
-1. Sign in to Last.fm. In **Settings → Applications**, find **Spotify
-   Scrobbling** and select **Connect** if it is disconnected. Sign in to
-   Spotify and authorize the connection. Play a song and look for it under
-   **Recent Tracks** on your Last.fm profile. [Last.fm Applications](https://www.last.fm/settings/applications)
-2. Sign in to ListenBrainz with a free MetaBrainz account. Open **Settings →
-   Connect services**, choose **Last.fm**, and enter your Last.fm username.
-   Use Last.fm as the single ListenBrainz import source for those Spotify plays
-   to avoid duplicates. [ListenBrainz connected services](https://listenbrainz.org/settings/music-services/details/)
-3. Open your ListenBrainz profile and play another song on Spotify. Check the
-   profile during the song and again after Last.fm records it. The import can
-   take time. The portfolio will show the latest completed listen whenever
-   the live track is absent. [ListenBrainz API](https://listenbrainz.readthedocs.io/en/latest/users/api/core.html)
+1. Apply the music migration through the project's release workflow. The app uses
+   the existing Turso database.
+2. Run this command twice to generate a different token for each device.
 
-## Configure the portfolio
+    ```sh
+    node -e "console.log(require('node:crypto').randomBytes(32).toString('hex'))"
+    ```
 
-Set the server-side variable `LISTENBRAINZ_USERNAME` to the username shown on
-your **ListenBrainz profile**. It is a public identifier and requires no API token.
-The example below uses a placeholder username.
+3. In the Vercel project's **Settings → Environment Variables**, set the tokens
+   as `PANO_WINDOWS_TOKEN` and `PANO_ANDROID_TOKEN` for Production. Leave out the
+   token for any device you do not use.
+4. Create an Upstash Redis database on its free plan. Set
+   `UPSTASH_REDIS_REST_URL` and `UPSTASH_REDIS_REST_TOKEN` as server-side Vercel
+   variables. The app uses the `portfolio:music:v1:production` channel. For protected
+   Preview acceptance, use synthetic Pano tokens, the synthetic Turso database, and
+   a separate Redis credential scoped to `portfolio:music:v1:preview`.
+   [Upstash setup](https://upstash.com/docs/redis/quickstarts/vercel-functions-app-router)
+   · [Upstash ACL tokens](https://upstash.com/docs/redis/features/restapi#rest-token-for-acl-users)
+5. Enable Fluid compute if it is off and deploy. The socket reconnects at the end of
+   Vercel's request lifetime. During a socket outage the open card refreshes from
+   Turso over HTTP. [Vercel WebSockets](https://vercel.com/docs/functions/websockets)
 
-```dotenv
-LISTENBRAINZ_USERNAME=your-listenbrainz-username
+Use the same production API URL on both devices.
+
+```text
+https://www.gonzalopozo.dev/api/music/pano/
 ```
 
-- **Local development**. Add the variable to `.env.local` and restart the
-  development server.
-- **Vercel**. Open the project’s **Settings → Environment Variables**. Add the
-  variable to **Production** and any **Preview** environment where you want
-  the card active. Deploy again using the project’s usual release workflow.
-  [Vercel environment variables](https://vercel.com/docs/environment-variables/managing-environment-variables)
-- **Disable the feed**. Leave the variable blank to show the card’s empty state.
-  After the cutover, the portfolio no longer uses the old Last.fm credentials.
+Pano appends the `1/…` paths. As you connect a device, use its own token. Leave
+both Pano tokens blank in an environment to disable its music card.
 
-## Check the connection
+## Windows desktop
 
-Open the homepage and check the card after a new track reaches ListenBrainz.
-In the admin dashboard, open **Music Status** and select **Actualizar estado**
-to refresh the portfolio’s cached view. The button reads what ListenBrainz has
-already imported. If the track is still absent, check the import status under
-ListenBrainz’s connected services. If only the cover is missing, the card can
-still display the song and artist.
+1. Open PowerShell and install Pano.
+
+    ```powershell
+    winget install -e --id kawaiiDango.pano-scrobbler
+    ```
+
+    You can also use the Windows installer on the official releases page.
+    [Pano downloads](https://kawaiidango.github.io/pano-scrobbler/)
+
+2. Open Pano and go to **Configure → Services**. Add a **ListenBrainz-like
+   instance**. Paste the portfolio API URL and the Windows token into
+   **Authentication token**. Save the connection. This option sends to the
+   portfolio directly using the ListenBrainz protocol.
+   [Custom service setup](https://docs.tapedeck.cc/tutorials/connect-a-player/)
+3. Enable **Spotify** under **Choose apps**. Enable **Scrobble music** and
+   **Submit now playing**. Turn off **Scrobble Spotify playing on other devices**
+   to avoid also reporting playback captured by Android. Leave Pano running in
+   the tray. [Pano release notes](https://github.com/kawaiiDango/pano-scrobbler/releases)
+4. Play a song in the Windows Spotify app and leave the portfolio open. Skip to
+   another song and check that the title and artist change on the open page.
+
+## Android
+
+1. Install the non-Play Store build through one of the distribution options on
+   Pano's official downloads page. [Pano downloads](https://kawaiidango.github.io/pano-scrobbler/)
+2. Open Pano and grant **notification access** when prompted so it can observe
+   Spotify playback. If Android blocks the permission for a sideloaded app,
+   follow Pano's instructions for your Android version.
+   [Pano notification-access FAQ](https://kawaiidango.github.io/pano-scrobbler/faq.html)
+3. Add a **ListenBrainz-like instance** in **Configure → Services**. Use the same
+   portfolio API URL and the Android token. Enable **Spotify** under **Choose
+   apps**, then enable **Scrobble music** and **Submit now playing**. Turn off
+   automatic app detection if you only want Spotify published.
+4. Play a track, lock your phone, and check the portfolio from another device.
+   If reports stop while Pano is in the background, check your device's battery
+   settings. [Pano background playback FAQ](https://kawaiidango.github.io/pano-scrobbler/faq.html)
+
+## Verify playback and artwork
+
+Open **Dashboard → Music Status**. **Última recepción de Pano** shows whether the
+portfolio received a report. **Búsqueda en Spotify** and **Portada de Spotify**
+show whether the app found a matching song and fetched its artwork. Use
+**Actualizar estado** to retry missing artwork for the current song.
+
+The public card shows the artist as soon as the track is saved. The server
+searches Spotify for an exact match and fetches its oEmbed thumbnail separately.
+If Spotify returns an error or the result is ambiguous, the card still shows
+the song, artist, and a Spotify link. [Spotify oEmbed](https://developer.spotify.com/personal/documentation/embeds/reference/oembed)
+
+Before promoting a protected Preview, verify that an open browser receives a
+WebSocket update from the deployed app after a synthetic Pano submission. Check
+that a known song also receives its exact track link and cover. The offline test
+suite exercises the protocol and fixtures. The Preview check covers Vercel's
+native socket upgrade and the runtime Chromium download.

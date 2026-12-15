@@ -64,6 +64,13 @@
 			"when": 1796817237831,
 			"tag": "0008_project_image_blur",
 			"breakpoints": true
+		},
+		{
+			"idx": 9,
+			"version": "6",
+			"when": 1797255838654,
+			"tag": "0009_music_playback",
+			"breakpoints": true
 		}
 	]
 }

@@ -1,167 +1,141 @@
 import 'server-only';
-import { randomUUID } from 'node:crypto';
-import { cacheLife, cacheTag } from 'next/cache';
-import { MUSIC_CACHE_TAG } from '@/lib/cache-tags';
-import { getCoverArtArchiveResult } from '@/lib/cover-art-archive';
-import { reportMusicIssues } from '@/lib/music-diagnostics';
-import { fetchMusicJson } from '@/lib/music-request';
-import type {
-	MusicIntegration,
-	MusicIntegrationStatus,
-	MusicResult,
-	MusicSnapshot,
-} from '@/lib/music-status';
-import { listenBrainzResponseSchema, type ListenBrainzListen } from '@/lib/schemas/music';
-import { getSpotifyOEmbedResult } from '@/lib/spotify-oembed';
-import { buildSpotifyTrackSearchUrl, validateSpotifyTrackUrl } from '@/lib/spotify-utils';
-import type { Track } from '@/lib/types';
 
-const skipped = { status: 'skipped', data: null, issues: [] } satisfies MusicResult<never>;
+import { randomUUID } from 'node:crypto';
+import { unstable_rethrow } from 'next/navigation';
+import { reportMusicIssues } from '@/lib/music-diagnostics';
+import { EMPTY_MUSIC_STATE, type MusicPublicState } from '@/lib/music-public-state';
+import { isMusicRedisConfigured } from '@/lib/music-redis';
+import type { MusicIntegrationStatus, MusicSnapshot } from '@/lib/music-status';
+import { readMusicRecord } from '@/lib/music-store';
+import { isPanoConfigured } from '@/lib/pano-playback';
+import {
+	buildSpotifyTrackSearchUrl,
+	validateSpotifyArtworkUrl,
+	validateSpotifyTrackUrl,
+} from '@/lib/spotify-utils';
+
 const playedAtFormatter = new Intl.DateTimeFormat('en-US', {
 	month: 'short',
 	day: 'numeric',
 	timeZone: 'UTC',
 });
 
-export async function getTrack(): Promise<Track | null> {
-	return (await getMusicSnapshot()).track;
+type MusicRecord = Awaited<ReturnType<typeof readMusicRecord>>;
+
+function toPublicState(record: MusicRecord, now = Date.now()): MusicPublicState {
+	if (!record) return EMPTY_MUSIC_STATE;
+	const { playback, match } = record;
+	const { trackName, artistName, albumName, observedAt, playingUntil, revision } = playback;
+	const exactUrl = validateSpotifyTrackUrl(match?.spotifyUrl);
+	const artworkUrl = exactUrl ? validateSpotifyArtworkUrl(match?.artworkUrl) : null;
+
+	return {
+		version: 1,
+		revision,
+		playingUntil,
+		track: {
+			isOnline: playingUntil !== null && playingUntil > now,
+			trackName,
+			artistName,
+			albumName,
+			artworkUrl,
+			spotifyUrl:
+				exactUrl ?? buildSpotifyTrackSearchUrl({ trackName, artistName, albumName }),
+			spotifyArtworkUrl: artworkUrl,
+			playedAtUnix: Math.floor(observedAt / 1000),
+			playedAtLabel: playedAtFormatter.format(observedAt),
+		},
+	};
+}
+
+export async function getMusicState(): Promise<MusicPublicState> {
+	return isPanoConfigured() ? toPublicState(await readMusicRecord()) : EMPTY_MUSIC_STATE;
 }
 
 export async function getMusicSnapshot(): Promise<MusicSnapshot> {
-	'use cache';
-	cacheLife({ stale: 30, revalidate: 60, expire: 300 });
-	cacheTag(MUSIC_CACHE_TAG);
+	const configured = isPanoConfigured();
+	const checkedAt = Date.now();
+	const readReference = randomUUID();
+	const integrations: MusicIntegrationStatus[] = [];
+	let record: MusicRecord = null;
 
-	const username = process.env.LISTENBRAINZ_USERNAME?.trim();
-	const [current, latest] = username
-		? await Promise.all([
-				getListen(username, 'listenbrainz-playing-now'),
-				getListen(username, 'listenbrainz-history'),
-			])
-		: [
-				{
-					status: 'failed',
-					data: null,
-					issues: [
+	try {
+		if (configured) record = await readMusicRecord();
+		integrations.push({
+			integration: 'pano',
+			status: configured ? (record ? 'success' : 'empty') : 'failed',
+			issues: configured
+				? []
+				: [
 						{
-							integration: 'listenbrainz-playing-now',
+							integration: 'pano',
 							operation: 'configuration',
 							code: 'missing-configuration',
 						},
 					],
-				} satisfies MusicResult<ListenBrainzListen>,
-				skipped,
-			];
-	const integrations = [
-		integrationStatus('listenbrainz-playing-now', current),
-		integrationStatus('listenbrainz-history', latest),
-	];
-	const listen = current.data ?? latest.data;
-	const track = listen
-		? await buildTrack(listen, current.status === 'success', integrations)
-		: null;
-	const issues = integrations.flatMap((integration) => integration.issues);
-	const correlationId = randomUUID();
-	if (issues.length) reportMusicIssues(issues, correlationId);
-
-	return {
-		track,
-		status: track
-			? issues.length
-				? 'degraded'
-				: 'healthy'
-			: issues.length
-				? 'unavailable'
-				: 'empty',
-		checkedAt: new Date().toISOString(),
-		correlationId,
-		integrations,
-	};
-}
-
-async function getListen(
-	username: string,
-	integration: 'listenbrainz-playing-now' | 'listenbrainz-history',
-): Promise<MusicResult<ListenBrainzListen>> {
-	const endpoint = integration === 'listenbrainz-playing-now' ? 'playing-now' : 'listens';
-	const url = new URL(
-		`https://api.listenbrainz.org/1/user/${encodeURIComponent(username.toWellFormed())}/${endpoint}`,
-	);
-	if (endpoint === 'listens') url.searchParams.set('count', '1');
-
-	const result = await fetchMusicJson(url, integration, fetch, {
-		'User-Agent': 'GonzaloPozoPortfolio/1.0 (https://gonzalopozo.dev)',
-	});
-	if (result.status !== 'success') return result;
-
-	const response = listenBrainzResponseSchema.safeParse(result.data);
-	if (!response.success) {
-		return {
+		});
+	} catch (error) {
+		unstable_rethrow(error);
+		const failure: MusicIntegrationStatus = {
+			integration: 'pano',
 			status: 'failed',
-			data: null,
-			issues: [{ integration, operation: 'validation', code: 'invalid-response' }],
+			issues: [{ integration: 'pano', operation: 'persistence', code: 'database-error' }],
 		};
+		reportMusicIssues(failure.issues, readReference);
+		integrations.push(failure);
 	}
 
-	const listen = response.data.payload.listens[0];
-	return listen
-		? { status: 'success', data: listen, issues: [] }
-		: { status: 'empty', data: null, issues: [] };
-}
-
-async function buildTrack(
-	listen: ListenBrainzListen,
-	isOnline: boolean,
-	integrations: MusicIntegrationStatus[],
-): Promise<Track> {
-	const metadata = listen.track_metadata;
-	const trackName = metadata.track_name;
-	const artistName = metadata.artist_name ?? null;
-	const albumName = metadata.release_name ?? null;
-	const mapping = metadata.mbid_mapping;
-	const additional = metadata.additional_info;
-
-	const candidates = [
-		additional?.spotify_id,
-		additional?.origin_url,
-		...(mapping?.url_rels ?? []).map(({ url }) => url),
-	];
-	const exactSpotifyUrl = candidates
-		.map((url) =>
-			validateSpotifyTrackUrl(
-				url?.replace(/^http:\/\/open\.spotify\.com\//, 'https://open.spotify.com/'),
-			),
-		)
-		.find((url) => url !== null);
-	const coverArt = await getCoverArtArchiveResult(
-		mapping?.caa_release_mbid ?? mapping?.release_mbid ?? additional?.release_mbid,
-	);
-	const spotifyArtwork =
-		!coverArt.data && exactSpotifyUrl ? await getSpotifyOEmbedResult(exactSpotifyUrl) : skipped;
-	const playedAtUnix = isOnline ? null : (listen.listened_at ?? null);
-
-	integrations.push(
-		integrationStatus('cover-art-archive', coverArt),
-		integrationStatus('spotify-artwork', spotifyArtwork),
-	);
-
-	return {
-		isOnline,
-		trackName,
-		artistName,
-		albumName,
-		artworkUrl: coverArt.data ?? spotifyArtwork.data,
-		spotifyUrl:
-			exactSpotifyUrl ?? buildSpotifyTrackSearchUrl({ trackName, artistName, albumName }),
-		spotifyArtworkUrl: spotifyArtwork.data,
-		playedAtUnix,
-		playedAtLabel: playedAtUnix === null ? null : playedAtFormatter.format(playedAtUnix * 1000),
+	const { match, playback } = record ?? {};
+	const delivery: MusicIntegrationStatus = {
+		integration: 'realtime',
+		status: 'skipped',
+		issues: [],
 	};
-}
+	if (configured && !isMusicRedisConfigured()) {
+		delivery.issues.push({
+			integration: 'realtime',
+			operation: 'configuration',
+			code: 'missing-configuration',
+		});
+	} else if (playback?.delivery === 'failed') {
+		delivery.status = 'failed';
+		delivery.issues.push({
+			integration: 'realtime',
+			operation: 'publish',
+			code: 'delivery-failed',
+		});
+	} else if (playback?.delivery === 'success') {
+		delivery.status = 'success';
+	}
+	integrations.push(
+		{
+			integration: 'spotify-search',
+			status: match?.searchStatus ?? 'skipped',
+			issues: match?.issues.filter((issue) => issue.integration === 'spotify-search') ?? [],
+		},
+		{
+			integration: 'spotify-artwork',
+			status: match?.artworkStatus ?? 'skipped',
+			issues: match?.issues.filter((issue) => issue.integration === 'spotify-artwork') ?? [],
+		},
+		delivery,
+	);
 
-function integrationStatus(
-	integration: MusicIntegration,
-	{ status, issues }: MusicResult<unknown>,
-): MusicIntegrationStatus {
-	return { integration, status, issues };
+	const { track } = toPublicState(record);
+	const hasIssues = integrations.some(({ issues }) => issues.length > 0);
+	const status = track
+		? hasIssues
+			? 'degraded'
+			: 'healthy'
+		: hasIssues
+			? 'unavailable'
+			: 'empty';
+	return {
+		track,
+		status,
+		checkedAt: new Date(match?.checkedAt ?? checkedAt).toISOString(),
+		lastReceiptAt: playback ? new Date(playback.lastReceiptAt).toISOString() : null,
+		correlationId: match?.correlationId ?? readReference,
+		integrations,
+	};
 }

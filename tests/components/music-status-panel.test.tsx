@@ -13,15 +13,15 @@ const diagnostics: MusicDiagnostics = {
 	status: 'degraded',
 	checkedAt: '2026-10-14T10:00:00.000Z',
 	correlationId: 'attempt-id',
+	lastReceiptAt: '2026-10-14T09:55:00.000Z',
 	integrations: [
-		{ integration: 'listenbrainz-playing-now', status: 'empty', issues: [] },
-		{ integration: 'listenbrainz-history', status: 'success', issues: [] },
+		{ integration: 'pano', status: 'success', issues: [] },
 		{
-			integration: 'cover-art-archive',
+			integration: 'spotify-search',
 			status: 'failed',
 			issues: [
 				{
-					integration: 'cover-art-archive',
+					integration: 'spotify-search',
 					operation: 'request',
 					code: 'timeout',
 				},
@@ -54,17 +54,17 @@ describe('music status panel', () => {
 				diagnostics={{
 					...diagnostics,
 					status: 'empty',
+					lastReceiptAt: null,
 					integrations: [
-						{ integration: 'listenbrainz-playing-now', status: 'empty', issues: [] },
-						{ integration: 'listenbrainz-history', status: 'empty', issues: [] },
-						{ integration: 'cover-art-archive', status: 'skipped', issues: [] },
+						{ integration: 'pano', status: 'empty', issues: [] },
+						{ integration: 'spotify-search', status: 'skipped', issues: [] },
 						{ integration: 'spotify-artwork', status: 'skipped', issues: [] },
 					],
 				}}
 			/>,
 		);
 		expect(screen.getByText('Sin canciones recientes')).toBeTruthy();
-		expect(screen.getByText('No hay canciones recientes.')).toBeTruthy();
+		expect(screen.getByText('Todavía no se ha recibido ninguna canción.')).toBeTruthy();
 		expect(screen.queryByText('Con incidencias')).toBeNull();
 	});
 

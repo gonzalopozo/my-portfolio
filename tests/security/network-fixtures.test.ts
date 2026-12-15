@@ -6,7 +6,13 @@ import { createServer } from 'node:http';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { startFixtureNetwork } from '../fixtures/network';
 import { putFixture, deleteFixture } from '../fixtures/blob';
-import { LISTENBRAINZ_HISTORY_ENDPOINT } from '../fixtures/music';
+import {
+	buildSpotifyArtwork,
+	SPOTIFY_ARTWORK_ENDPOINT,
+	SPOTIFY_TRACK_URL,
+} from '../fixtures/music';
+
+const artworkRequest = `${SPOTIFY_ARTWORK_ENDPOINT}?url=${encodeURIComponent(SPOTIFY_TRACK_URL)}`;
 
 let directory: string;
 let server: ReturnType<typeof startFixtureNetwork> | undefined;
@@ -21,7 +27,7 @@ beforeEach(async () => {
 	vi.stubEnv('VERCEL', undefined);
 	vi.stubEnv('TEST_FIXTURE_DIRECTORY', directory);
 	vi.stubEnv('TEST_NETWORK_PHASE', 'runtime');
-	await writeFile(`${directory}/music.txt`, 'empty');
+	await writeFile(`${directory}/music.txt`, 'artwork');
 	await writeFile(`${directory}/network-failures.txt`, '');
 });
 afterEach(async () => {
@@ -37,9 +43,7 @@ describe('isolated MSW fixtures', () => {
 		async (ci) => {
 			vi.stubEnv('CI', ci);
 			server = startFixtureNetwork();
-			expect(await (await fetch(LISTENBRAINZ_HISTORY_ENDPOINT)).json()).toEqual({
-				payload: { count: 0, listens: [], playing_now: false },
-			});
+			expect(await (await fetch(artworkRequest)).json()).toEqual(buildSpotifyArtwork());
 			expect(await readFile(`${directory}/network-failures.txt`, 'utf8')).toBe('');
 		},
 	);
@@ -48,7 +52,7 @@ describe('isolated MSW fixtures', () => {
 		async (phase) => {
 			const workerCode = `
 				const { parentPort } = require('node:worker_threads');
-				fetch('${LISTENBRAINZ_HISTORY_ENDPOINT}')
+				fetch('${artworkRequest}')
 					.then((response) => response.json())
 					.then((data) => parentPort.postMessage(data));
 			`;
@@ -57,7 +61,7 @@ describe('isolated MSW fixtures', () => {
 			const code = `
 				const { Worker } = require('node:worker_threads');
 				Promise.all([
-					fetch('${LISTENBRAINZ_HISTORY_ENDPOINT}').then((response) => response.json()),
+					fetch('${artworkRequest}').then((response) => response.json()),
 					new Promise((resolve, reject) => {
 						const worker = new Worker(${JSON.stringify(workerFile)});
 						worker.once('message', resolve);
@@ -73,10 +77,7 @@ describe('isolated MSW fixtures', () => {
 				},
 				timeout: 15_000,
 			});
-			expect(JSON.parse(stdout)).toEqual([
-				{ payload: { count: 0, listens: [], playing_now: false } },
-				{ payload: { count: 0, listens: [], playing_now: false } },
-			]);
+			expect(JSON.parse(stdout)).toEqual([buildSpotifyArtwork(), buildSpotifyArtwork()]);
 			expect(await readFile(`${directory}/network-failures.txt`, 'utf8')).toBe('');
 		},
 		20_000,
@@ -96,22 +97,20 @@ describe('isolated MSW fixtures', () => {
 		expect(() => startFixtureNetwork()).toThrow('isolated production harness');
 	});
 
-	it('reads ListenBrainz scenario changes without restarting interception', async () => {
+	it('reads Spotify artwork scenario changes without restarting interception', async () => {
 		server = startFixtureNetwork();
-		await expect((await fetch(LISTENBRAINZ_HISTORY_ENDPOINT)).json()).resolves.toEqual({
-			payload: { count: 0, listens: [], playing_now: false },
-		});
+		await expect((await fetch(artworkRequest)).json()).resolves.toEqual(buildSpotifyArtwork());
 		await writeFile(`${directory}/music.txt`, 'failure');
-		expect((await fetch(LISTENBRAINZ_HISTORY_ENDPOINT)).status).toBe(503);
-		await writeFile(`${directory}/music.txt`, 'empty');
-		expect((await fetch(LISTENBRAINZ_HISTORY_ENDPOINT)).status).toBe(200);
+		expect((await fetch(artworkRequest)).status).toBe(503);
+		await writeFile(`${directory}/music.txt`, 'artwork');
+		expect((await fetch(artworkRequest)).status).toBe(200);
 		expect(await readFile(`${directory}/network-failures.txt`, 'utf8')).toBe('');
 	});
 
 	it.each([
 		{ url: 'https://unexpected.example.test/private?api_key=secret', method: 'GET' },
-		{ url: 'https://api.listenbrainz.org/wrong-path?api_key=secret', method: 'GET' },
-		{ url: LISTENBRAINZ_HISTORY_ENDPOINT, method: 'POST' },
+		{ url: 'https://open.spotify.com/wrong-path?api_key=secret', method: 'GET' },
+		{ url: artworkRequest, method: 'POST' },
 		{ url: 'https://fonts.googleapis.com/css2?family=Geist', method: 'GET' },
 		{ url: 'https://fonts.googleapis.com.evil.test/css2', method: 'GET' },
 	])('blocks and records unexpected requests: $method $url', async ({ url, method }) => {
@@ -144,10 +143,10 @@ describe('isolated MSW fixtures', () => {
 	it('records a handler failure even when the caller catches it', async () => {
 		await writeFile(`${directory}/music.txt`, 'invalid');
 		server = startFixtureNetwork();
-		const response = await fetch(LISTENBRAINZ_HISTORY_ENDPOINT);
+		const response = await fetch(artworkRequest);
 		expect(response.status).toBe(500);
 		expect(await readFile(`${directory}/network-failures.txt`, 'utf8')).toBe(
-			'Handler failed: GET https://api.listenbrainz.org\n',
+			'Handler failed: GET https://open.spotify.com\n',
 		);
 	});
 

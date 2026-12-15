@@ -21,7 +21,7 @@ interface TrackArtworkProps {
 	artworkUrl: string | null;
 	playedAtUnix: number | null;
 	playedAtLabel: string | null;
-	source: 'spotify' | 'ListenBrainz' | 'Search Spotify';
+	source: 'spotify' | 'Search Spotify' | null;
 	isSpotifyArtwork: boolean;
 	spotifyUrl: string | null;
 	spotifyLinkLabel: string;
@@ -65,7 +65,7 @@ export function LastTrackGridItemContent({
 			artworkUrl={artworkUrl}
 			playedAtUnix={playedAtUnix}
 			playedAtLabel={playedAtLabel}
-			source={isSearchLink ? 'Search Spotify' : sourceUrl ? 'spotify' : 'ListenBrainz'}
+			source={isSearchLink ? 'Search Spotify' : sourceUrl ? 'spotify' : null}
 			isSpotifyArtwork={Boolean(track.spotifyArtworkUrl)}
 			spotifyUrl={isDesktop ? sourceUrl : null}
 			spotifyLinkLabel={spotifyLinkLabel}
@@ -221,12 +221,14 @@ function TrackArtwork({
 				</>
 			)}
 
-			<SourceLabel
-				source={source}
-				onArtwork={hasArtwork}
-				spotifyUrl={spotifyUrl}
-				spotifyLinkLabel={spotifyLinkLabel}
-			/>
+			{source && (
+				<SourceLabel
+					source={source}
+					onArtwork={hasArtwork}
+					spotifyUrl={spotifyUrl}
+					spotifyLinkLabel={spotifyLinkLabel}
+				/>
+			)}
 			<ActivityBadge
 				isOnline={isOnline}
 				playedAtUnix={playedAtUnix}
@@ -481,12 +483,6 @@ function MusicEmptyState() {
 			<div className="absolute inset-0 grid place-items-center">
 				<Music className="size-10 text-primary/40" aria-hidden="true" />
 			</div>
-			<span
-				className="absolute top-3 left-3 font-mono text-[10px] tracking-wide text-muted-foreground"
-				aria-hidden="true"
-			>
-				ListenBrainz
-			</span>
 			<div className="absolute inset-x-3 bottom-3 z-10 flex flex-col gap-0.5">
 				<p className="text-sm/tight font-semibold text-foreground">No recent music</p>
 			</div>

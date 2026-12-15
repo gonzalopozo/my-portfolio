@@ -150,7 +150,7 @@ leave invalidated entries temporarily fresh. The monotonic duration clock and th
 application's wall clock retain their normal behavior. This adjustment is confined
 to the guarded synthetic server and does not change deployed caching.
 
-ListenBrainz/Blob fixtures, synthetic Carto responses and real public-DNS/SSRF validation
+Music/Blob fixtures, synthetic Carto responses and real public-DNS/SSRF validation
 for the explicit example URL remain intact.
 Remote contracts create empty owned nonproduction Turso resources and Blob objects;
 SQLite fixtures do not establish remote transport fidelity.
@@ -207,8 +207,6 @@ for their entire execution group. No test depends on a previous test having run.
 - `blob-skill-icons`: invalid SVG, normalized upload, replacement and deletion in
   the custom SVG journey. Whole-directory assertions require coordination among
   its four browser copies; ordinary skill CRUD does not upload files.
-- `music-scenario`: provider failure/recovery and administrative music status.
-  Restore the empty provider scenario and refresh the shared cache before release.
 - `-exclusive-`: the following three journeys in each browser project:
   `CMS icon changes render publicly without loading icon catalogs in the browser`,
   `settings updates invalidate cached public content and unauthorized replay cannot mutate it`,
@@ -224,8 +222,7 @@ for their entire execution group. No test depends on a previous test having run.
 
 Public tests declare no resource locks: they assert valid layout, document-local
 navigation, accessibility and policy rather than exact mutable CMS values. Shallow
-section navigation retains each document's card data. Both music scenarios return a
-null public track. Add coordination if future assertions require an exact shared value.
+section navigation retains each document's card data. The music journey acquires exclusive access while changing playback state.
 
 Project reads use distinct `db.projects.read.admin` and `db.projects.read.public`
 operation names. The failure scenario affects only admin reads protected by
@@ -318,7 +315,7 @@ No new performance or concurrency acceptance result is claimed by this source ch
 
 ## Network fixture ownership
 
-MSW is a development dependency. The ListenBrainz and Spotify artwork suites opt into
+MSW is a development dependency. Spotify artwork tests opt into
 `tests/fixtures/setup-network.ts`, using shared endpoint constants and typed payload
 builders from `tests/fixtures/music.ts`. Tests declare exceptional responses beside
 their assertions. Interception starts before the suite, response overrides reset
@@ -340,9 +337,11 @@ boundary rule prevents deployed source from importing MSW or its network helpers
 
 Startup requires `APP_ENV=test`, `PORTFOLIO_TEST_BUILD=true`, no `VERCEL`,
 an owned `.ci/database-*` fixture directory and an explicit build/runtime network
-phase. The two ListenBrainz endpoints read `music.txt` on each request so tests
-can switch between empty, failed, active playback, and completed history. Blob
-and exact OG URL handlers delegate to the existing guarded fixtures.
+phase. The music journey sends authenticated Pano submissions through the real routes
+and starts from a reset music state. It seeds exact Spotify links and uses `music.txt`
+to switch oEmbed between a thumbnail and a service failure. Synthetic Redis messages
+drive the same socket protocol through the isolated HTTPS server. Blob and exact OG
+URL handlers delegate to the existing guarded fixtures.
 Local application requests pass through. Only the build phase allows HTTPS GETs to
 `fonts.googleapis.com` and `fonts.gstatic.com` for Next.js font downloads; runtime
 font requests and other unexpected destinations fail.
@@ -405,7 +404,7 @@ performs only bounded HTTP smoke; it never receives administrator credentials.
 | High: privacy and diagnostics (`lib/observability/*`, request error boundary)                                                              | Allowlisted provider diagnostics                                                                        | Log allowlist unit tests, database error sanitization and client error-boundary recovery                                                                                     | No raw token/body/session/record leakage; generic error screens; classified unexpected returned errors logged                                                           |
 | High: public runtime caching (`cache-tags.ts`, public query facades, `app/(public)/page.tsx`)                                              | Cache code present; mostly mocks                                                                        | Production settings mutation→public freshness; production delayed query cache miss/loading and data; SQL tag assertions                                                      | Real `next build`/`next start`; stale content replaced after authorized mutation; no per-user state in public entries                                                   |
 | High: async RSC, Suspense/error recovery (`app/(public)/page.tsx`, `components/loading/*`, route errors)                                   | Skeleton implementation; no RSC unit tests                                                              | Production delayed real SQL and generic server-read error/reset journeys                                                                                                     | Loading appears before delayed content; resolved content replaces fallback; private SQL details never rendered; reset recovers                                          |
-| High: music provider degradation                                                                                                           | ListenBrainz and artwork suites, admin music and action tests                                           | Production failure, refresh, active playback, and history                                                                                                                    | The public card shows the latest usable track, and protected diagnostics explain provider failures                                                                      |
+| High: music provider degradation                                                                                                           | Pano, persistence, search, artwork, and admin tests                                                     | Production playback, provider failure, artwork, expiry, and reconnect                                                                                                        | The public card shows the latest usable track, and protected diagnostics explain provider failures                                                                      |
 | Medium: login and feedback (`components/auth/login.tsx`, logout, invalid-session form)                                                     | No login component tests                                                                                | RTL pending/error/reset; production wrong credentials/login/logout and replay                                                                                                | Disable duplicate pending submit, expose role=alert, restore button on thrown network failure, generic feedback                                                         |
 | Medium: CMS clients (`components/admin/{skill-form,social-link-form,projects-dashboard,color-picker,music-status-panel,...}.tsx`)          | Existing component tests cover fields, state, sorting rollback, colors, feedback                        | Shared error component tests and real browser forms/validation/actions                                                                                                       | Observable success/error/pending behavior; semantic names/roles; native validation works                                                                                |
 | Medium: public clients (`components/public/*`)                                                                                             | Grid/layout/transition/media/theme/skills/cards/hobbies tests, colocated switcher and skills-pill tests | Existing responsive tests retained and baseURL fixed; public/login axe, navigation/404 and production hydration/CSP                                                          | Navigation/history/focus/reflow, touch targets and theme work in real browsers; automated WCAG failures block                                                           |

@@ -2,6 +2,10 @@ import next from 'next';
 import { createServer } from 'node:https';
 import { readFile } from 'node:fs/promises';
 import { resolve } from 'node:path';
+import { WebSocketServer } from 'ws';
+import { subscribeToMusicRevisions } from '../lib/music-redis';
+import { createMusicSocketHub } from '../lib/music-socket';
+import { isMusicPublicState } from '../lib/music-public-state';
 
 const directory = resolve(process.env.TEST_FIXTURE_DIRECTORY ?? '');
 if (
@@ -34,6 +38,29 @@ const server = createServer(
 		});
 	},
 );
+// The isolated server uses the same socket protocol with a loopback snapshot read.
+const origin = 'https://localhost:3443';
+const sockets = new WebSocketServer({ noServer: true, maxPayload: 1024 });
+const connectMusic = createMusicSocketHub({
+	subscribe: subscribeToMusicRevisions,
+	read: async () => {
+		const response = await fetch(`${origin}/api/music`, { signal: AbortSignal.timeout(5000) });
+		const state: unknown = await response.json();
+		if (!response.ok || !isMusicPublicState(state))
+			throw new Error('Invalid music fixture state.');
+		return state;
+	},
+});
+server.on('upgrade', (request, socket, head) => {
+	if (request.url !== '/api/music/live' || request.headers.origin !== origin) {
+		socket.destroy();
+		return;
+	}
+	sockets.handleUpgrade(request, socket, head, (client) => {
+		void connectMusic(client);
+	});
+});
+
 // Close failed connections so browsers can retry interrupted asset requests.
 server.on('clientError', (_error, socket) => {
 	socket.destroy();
@@ -41,6 +68,8 @@ server.on('clientError', (_error, socket) => {
 server.listen(3443, 'localhost');
 
 async function close() {
+	for (const client of sockets.clients) client.terminate();
+	sockets.close();
 	server.closeAllConnections();
 	server.close();
 	await application.close();

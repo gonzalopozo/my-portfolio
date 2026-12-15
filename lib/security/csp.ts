@@ -57,18 +57,25 @@ export function buildCsp({
 	isDevelopment,
 	blobHostname,
 	nonce,
+	musicOrigins = [],
 }: {
 	section: 'public' | 'admin';
 	mode: CspMode;
 	isDevelopment: boolean;
 	blobHostname?: string;
 	nonce?: string;
+	musicOrigins?: string[];
 }): string {
 	const isPublic = section === 'public';
 	if (nonce && (isPublic || !/^[A-Za-z0-9+/]{22,}={0,2}$/.test(nonce))) {
 		throw new Error('CSP nonces are only supported for administrative documents.');
 	}
 	const blobOrigin = getBlobOrigin(blobHostname);
+	const musicSources = isPublic
+		? musicOrigins
+				.filter((origin) => origin.startsWith('https://'))
+				.map((origin) => `wss://${new URL(origin).host}`)
+		: [];
 
 	const directives = [
 		"default-src 'self'",
@@ -78,7 +85,7 @@ export function buildCsp({
 		"style-src 'self' 'unsafe-inline'",
 		`img-src 'self' data:${isPublic ? ' blob:' : ''}${blobOrigin ? ` ${blobOrigin}` : ''}`,
 		"font-src 'self'",
-		`connect-src 'self'${isPublic ? ` ${CARTO_ORIGINS.join(' ')}` : ''}${
+		`connect-src 'self'${isPublic ? ` ${[...CARTO_ORIGINS, ...musicSources].join(' ')}` : ''}${
 			isDevelopment ? ' ws://localhost:* ws://127.0.0.1:*' : ''
 		}`,
 		`worker-src ${isPublic ? "'self' blob:" : "'none'"}`,
