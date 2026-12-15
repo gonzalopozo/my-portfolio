@@ -1,3 +1,5 @@
+import { AdminActionForm } from '@/components/admin/admin-action-form';
+import { Alert, AlertDescription } from '@/components/ui/alert';
 import { DeleteRecordButton } from '@/components/admin/delete-record-button';
 import { safeWebUrl } from '@/lib/security/urls';
 import { requireAdminPage } from '@/lib/admin';
@@ -13,14 +15,22 @@ import {
 } from '@/components/ui/table';
 import { Badge } from '@/components/ui/badge';
 import { getExperiences } from '@/lib/queries/experiences';
-import { deleteExperience } from '@/lib/actions/experiences';
-import { type ExperienceData } from '@/lib/types';
+import { parseExperienceLogoWarning } from '@/lib/experience-logo-feedback';
+import { deleteExperience, retryExperienceLogo } from '@/lib/actions/experiences';
 import { Plus, Pencil, Briefcase, ExternalLink, MapPin, Calendar } from 'lucide-react';
 import Link from 'next/link';
 
-export default async function ExperiencesDashboardPage() {
+export default async function ExperiencesDashboardPage({
+	searchParams,
+}: {
+	searchParams: Promise<Record<string, string | string[] | undefined>>;
+}) {
 	await requireAdminPage();
-	const experiencesData: ExperienceData[] = await getExperiences();
+	const [experiencesData, params] = await Promise.all([getExperiences(), searchParams]);
+	const warning = parseExperienceLogoWarning(params);
+	const retry = warning
+		? experiencesData.find(({ id, companyLogo }) => id === warning.id && companyLogo)
+		: undefined;
 
 	const formatDate = (date: Date | null) => {
 		if (!date) return null;
@@ -54,6 +64,25 @@ export default async function ExperiencesDashboardPage() {
 					</Link>
 				</Button>
 			</div>
+
+			{warning && retry && (
+				<Alert>
+					<AlertDescription>
+						<p>{warning.message}</p>
+						<AdminActionForm
+							action={retryExperienceLogo.bind(null, retry.id)}
+							fieldLabels={{}}
+							buttons={
+								<Button type="submit" size="sm" variant="outline">
+									Reintentar
+								</Button>
+							}
+						>
+							{null}
+						</AdminActionForm>
+					</AlertDescription>
+				</Alert>
+			)}
 
 			{/* Content */}
 			{experiencesData.length === 0 ? (

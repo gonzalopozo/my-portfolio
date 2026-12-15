@@ -1,4 +1,5 @@
 import { AdminActionForm } from '@/components/admin/admin-action-form';
+import { ExperienceLogoField } from '@/components/admin/experience-logo-field';
 import { EXPERIENCE_FIELDS } from '@/components/admin/admin-form-fields';
 import { requireAdminPage } from '@/lib/admin';
 import { SkillsMultiSelect } from '@/components/skills-multi-select';
@@ -94,19 +95,7 @@ export default async function NewExperienceDashboardPage() {
 							</p>
 						</div>
 
-						{/* Company Logo Field */}
-						<div className="space-y-2">
-							<Label htmlFor="companyLogo">Logo de la empresa</Label>
-							<Input
-								type="text"
-								name="companyLogo"
-								id="companyLogo"
-								placeholder="URL o nombre del logo"
-							/>
-							<p className="text-xs text-muted-foreground">
-								URL de la imagen del logo (opcional)
-							</p>
-						</div>
+						<ExperienceLogoField />
 
 						{/* Description Field */}
 						<div className="space-y-2">

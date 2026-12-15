@@ -169,7 +169,7 @@ export function AdminActionForm({
 	const submit: SubmitEventHandler<HTMLFormElement> = (event) => {
 		event.preventDefault();
 		if (!hydrated || submitting.current) return;
-		const formData = new FormData(event.currentTarget);
+		const formData = new FormData(event.currentTarget, event.nativeEvent.submitter);
 		submitting.current = true;
 		toast.dismiss(formId);
 		setResult(undefined);

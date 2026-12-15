@@ -4,17 +4,17 @@ import { NuqsTestingAdapter } from 'nuqs/adapters/testing';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { ExperienceGridItemContent } from '@/components/public/experience-grid-item-content';
 import { PortfolioSectionProvider } from '@/components/public/portfolio-section-provider';
-import type { ExperienceData } from '@/lib/types';
+import type { PublicExperienceData } from '@/lib/types';
 
 vi.mock('@/components/public/dynamic-icon', () => ({ DynamicIcon: () => null }));
 
-const experience: ExperienceData = {
+const experience: PublicExperienceData = {
 	id: 1,
 	role: 'Frontend Engineer',
 	company: 'Example Studio',
 	description: 'Built accessible portfolio interfaces.',
 	companyUrl: 'https://example.com',
-	companyLogo: null,
+	companyLogoBlobUrl: null,
 	location: 'Madrid',
 	startDate: new Date('2023-01-01'),
 	endDate: null,
@@ -23,6 +23,8 @@ const experience: ExperienceData = {
 	updatedAt: new Date('2023-01-01'),
 	experienceSkills: [{ skill: { id: 1, name: 'React', icon: null, customIconUrl: null } }],
 };
+const readMoreName = 'Read more about Frontend Engineer at Example Studio';
+const previewSelector = '[data-slot="experience-description-preview"]';
 
 let notifyResize: () => void;
 
@@ -62,10 +64,12 @@ describe('experience card content', () => {
 		);
 		expect(screen.getByText('Jan 2023 – Present · Madrid')).toBeTruthy();
 		expect(screen.getByText('React')).toBeTruthy();
-		expect(screen.getByText(experience.description)).toBeTruthy();
+		expect(
+			screen.getByText(experience.description, { selector: previewSelector }),
+		).toBeVisible();
 		const sectionButton = screen.getByRole('button', { name: 'View experience' });
 		expect(sectionButton).toBeVisible();
-		expect(screen.queryByRole('button', { name: 'Read full description' })).toBeNull();
+		expect(screen.queryByRole('button', { name: readMoreName })).toBeNull();
 		await userEvent.click(sectionButton);
 		expect(screen.queryByRole('button', { name: 'View experience' })).toBeNull();
 	});
@@ -91,7 +95,9 @@ describe('experience card content', () => {
 		expect(screen.queryByRole('link')).toBeNull();
 		expect(screen.queryByText(/Present/)).toBeNull();
 		expect(screen.queryByRole('button', { name: 'View experience' })).toBeNull();
-		expect(screen.getByText(experience.description)).toBeVisible();
+		expect(
+			screen.getByText(experience.description, { selector: previewSelector }),
+		).toBeVisible();
 	});
 
 	it('opens the complete description only when the text exceeds the preview height', async () => {
@@ -108,21 +114,22 @@ describe('experience card content', () => {
 
 		const text = screen.getByText(
 			'Built accessible portfolio interfaces. Documented the release workflow.',
+			{ selector: '[data-slot="experience-description-measurement"]' },
 		);
-		const preview = text.parentElement;
-		if (!preview) throw new Error('The description has no preview element.');
-		preview.style.maxHeight = '120px';
+		text.style.lineHeight = '20px';
+		expect(text).toHaveAttribute('aria-hidden', 'true');
 		vi.spyOn(Element.prototype, 'getBoundingClientRect').mockReturnValue(
 			new DOMRect(0, 0, 360, 0),
 		);
 		const textBounds = vi.spyOn(text, 'getBoundingClientRect');
 		textBounds.mockReturnValue(new DOMRect(0, 0, 360, 120));
 		act(notifyResize);
-		expect(screen.queryByRole('button', { name: 'Read full description' })).toBeNull();
+		expect(screen.queryByRole('button', { name: readMoreName })).toBeNull();
 
 		textBounds.mockReturnValue(new DOMRect(0, 0, 360, 140));
 		act(notifyResize);
-		const trigger = screen.getByRole('button', { name: 'Read full description' });
+		const trigger = screen.getByRole('button', { name: readMoreName });
+		expect(trigger).toHaveTextContent('Read more');
 		trigger.focus();
 		await user.keyboard('{Enter}');
 

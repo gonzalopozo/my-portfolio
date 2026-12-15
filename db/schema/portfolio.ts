@@ -32,6 +32,8 @@ export const experiences = sqliteTable('experiences', {
 	company: text().notNull(),
 	companyUrl: text(),
 	companyLogo: text(),
+	companyLogoBlobUrl: text(),
+	companyLogoImportedFrom: text(),
 	description: text().notNull(),
 	startDate: integer({ mode: 'timestamp_ms' }),
 	endDate: integer({ mode: 'timestamp_ms' }),

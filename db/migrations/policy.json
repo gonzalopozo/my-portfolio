@@ -43,5 +43,10 @@
 		"tag": "0008_project_image_blur",
 		"sha256": "115b6245892006af7c9b45e16246461b57cd182334d4681ebcb86481ddfb7a39",
 		"kind": "expand"
+	},
+	{
+		"tag": "0009_experience_logos",
+		"sha256": "bea10afa658075e22dec5821e3a4cdb382841ace4b4ccdadf06743613958b3af",
+		"kind": "expand"
 	}
 ]

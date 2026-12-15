@@ -25,5 +25,10 @@ export async function ogImageFixture(url: URL): Promise<Response> {
 			.toBuffer();
 		return new Response(new Uint8Array(bytes), { headers: { 'content-type': 'image/png' } });
 	}
+	if (url.href === 'https://example.com/ci-logo-unsupported.svg') {
+		return new Response('<svg xmlns="http://www.w3.org/2000/svg"></svg>', {
+			headers: { 'content-type': 'image/svg+xml' },
+		});
+	}
 	throw new Error('Unexpected OG fixture request.');
 }

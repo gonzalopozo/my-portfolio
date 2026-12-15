@@ -1,3 +1,4 @@
+import sharp from 'sharp';
 import type * as NextNavigation from 'next/navigation';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type * as SkillIconStorage from '@/lib/skill-icons/storage';
@@ -8,6 +9,7 @@ import {
 	projectSkills,
 	experiences,
 	experienceSkills,
+	experienceLogoOperations,
 	skills,
 	siteSettings,
 	employmentHistory,
@@ -18,6 +20,9 @@ import { eq } from 'drizzle-orm';
 const context = vi.hoisted(() => ({
 	db: undefined as unknown as ReturnType<typeof openDatabase>['db'],
 	allowed: true,
+	downloadLogo: vi.fn(),
+	putLogo: vi.fn(),
+	deleteLogo: vi.fn(),
 	updateTag: vi.fn(),
 	revalidatePath: vi.fn(),
 }));
@@ -47,6 +52,8 @@ vi.mock('next/navigation', async (importOriginal) => ({
 		throw new Error(`REDIRECT:${path}`);
 	},
 }));
+vi.mock('@/lib/og-image/direct-image', () => ({ downloadRasterImage: context.downloadLogo }));
+vi.mock('@/lib/blob', () => ({ put: context.putLogo, del: context.deleteLogo }));
 vi.mock('@/lib/og-image', () => ({
 	saveImageInVercelBlob: vi.fn(async () => ({
 		ok: false,
@@ -65,6 +72,8 @@ import * as experienceActions from '@/lib/actions/experiences';
 import * as skillActions from '@/lib/actions/skills';
 import * as socialActions from '@/lib/actions/social-links';
 import { updateSiteSettings } from '@/lib/actions/settings';
+import { reconcileExperienceLogos } from '@/lib/experience-logo';
+import { PUBLIC_EXPERIENCES_CACHE_TAG } from '@/lib/cache-tags';
 import { getProjects, getPublicProjects, getProjectById } from '@/lib/queries/projects';
 import { getPublicExperiences, getExperienceById } from '@/lib/queries/experiences';
 import {
@@ -201,7 +210,12 @@ describe('CMS actions against complete migrated databases', () => {
 		const row = await fixture.db.query.experiences.findFirst({
 			where: eq(experiences.role, 'Integration role'),
 		});
-		expect((await getExperienceById(row!.id))?.experienceSkills).toHaveLength(1);
+		expect(await getExperienceById(row!.id)).toMatchObject({
+			companyLogo: null,
+			companyLogoBlobUrl: null,
+			companyLogoImportedFrom: null,
+			experienceSkills: [{ skill: { id: 1 } }],
+		});
 		await expect(
 			experienceActions.updateExperience(
 				row!.id,
@@ -318,5 +332,202 @@ describe('CMS actions against complete migrated databases', () => {
 		expect(await fixture.db.select().from(projects)).toHaveLength(1);
 		expect(await fixture.db.select().from(siteSettings)).toHaveLength(1);
 		expect(context.updateTag).not.toHaveBeenCalled();
+	});
+});
+
+describe('experience logo lifecycle', () => {
+	const origin = 'https://fixture.public.blob.vercel-storage.com';
+	const source = 'https://example.com/logo.png';
+	const replacement = 'https://example.com/replacement.png';
+	const dashboard = 'REDIRECT:/dashboard/experiences';
+
+	beforeEach(async () => {
+		vi.stubEnv('BLOB_PUBLIC_HOSTNAME', origin);
+		vi.stubEnv('VERCEL_ENV', undefined);
+		vi.stubEnv('APP_ENV', 'test');
+		const bytes = await sharp({
+			create: { width: 256, height: 128, channels: 4, background: '#c4465180' },
+		})
+			.png()
+			.toBuffer();
+		context.downloadLogo.mockReset().mockResolvedValue({ bytes });
+		context.putLogo.mockReset().mockImplementation(async (path: string) => ({
+			url: `${origin}/${path}`,
+		}));
+		context.deleteLogo.mockReset().mockResolvedValue(undefined);
+	});
+
+	afterEach(() => {
+		vi.unstubAllEnvs();
+	});
+
+	it('creates with a logo after saving the experience and skills', async () => {
+		context.putLogo.mockImplementation(async (path: string) => {
+			const row = await fixture.db.query.experiences.findFirst({
+				where: eq(experiences.role, 'Integration role'),
+				with: { experienceSkills: true },
+			});
+			expect(row?.experienceSkills).toHaveLength(1);
+			expect(row?.companyLogoBlobUrl).toBeNull();
+			expect(await fixture.db.select().from(experienceLogoOperations)).toMatchObject([
+				{ state: 'pending', candidateUrl: `${origin}/${path}` },
+			]);
+			return { url: `${origin}/${path}` };
+		});
+		await expect(
+			experienceActions.createExperience(experienceForm({ companyLogo: source })),
+		).rejects.toThrow(dashboard);
+		const row = (await getPublicExperiences()).find(({ role }) => role === 'Integration role');
+		expect(row?.companyLogoBlobUrl).toMatch(/\/experience-logos\/2-.*\.webp$/);
+		expect(row).not.toHaveProperty('companyLogo');
+		expect(row).not.toHaveProperty('companyLogoImportedFrom');
+		expect(await getExperienceById(2)).toMatchObject({ companyLogoImportedFrom: source });
+		const [, uploaded, options] = context.putLogo.mock.calls[0];
+		expect(options).toMatchObject({ allowOverwrite: false, contentType: 'image/webp' });
+		expect(await sharp(uploaded).metadata()).toMatchObject({
+			width: 168,
+			height: 84,
+			format: 'webp',
+			hasAlpha: true,
+		});
+		expect(context.updateTag).toHaveBeenCalledWith(PUBLIC_EXPERIENCES_CACHE_TAG);
+	});
+
+	it('saves an experience when import fails and retries the persisted source', async () => {
+		context.downloadLogo.mockRejectedValueOnce(new Error('private upstream details'));
+		await expect(
+			experienceActions.createExperience(experienceForm({ companyLogo: source })),
+		).rejects.toThrow(`${dashboard}?logoWarning=create&experience=2`);
+		expect(await getExperienceById(2)).toMatchObject({
+			companyLogo: source,
+			companyLogoBlobUrl: null,
+			companyLogoImportedFrom: null,
+		});
+		await expect(experienceActions.retryExperienceLogo(2)).rejects.toThrow(dashboard);
+		expect(await getExperienceById(2)).toMatchObject({ companyLogoImportedFrom: source });
+	});
+
+	it('imports a legacy URL on save, reuses it on later saves and supports refresh', async () => {
+		await fixture.db.update(experiences).set({ companyLogo: source });
+		expect((await getPublicExperiences())[0].companyLogoBlobUrl).toBeNull();
+		expect(context.downloadLogo).not.toHaveBeenCalled();
+
+		const formData = experienceForm({ companyLogo: source });
+		await expect(experienceActions.updateExperience(1, formData)).rejects.toThrow(dashboard);
+		await expect(experienceActions.updateExperience(1, formData)).rejects.toThrow(dashboard);
+		expect(context.putLogo).toHaveBeenCalledTimes(1);
+
+		const oldLogo = (await getExperienceById(1))?.companyLogoBlobUrl;
+		formData.set('logoAction', 'refresh');
+		await expect(experienceActions.updateExperience(1, formData)).rejects.toThrow(dashboard);
+		expect(context.putLogo).toHaveBeenCalledTimes(2);
+		expect((await getExperienceById(1))?.companyLogoBlobUrl).not.toBe(oldLogo);
+		await reconcileExperienceLogos();
+		expect(context.deleteLogo).toHaveBeenCalledExactlyOnceWith(oldLogo, expect.anything());
+	});
+
+	it('keeps the previous logo when replacement fails and cleans up after replacement and removal', async () => {
+		await expect(
+			experienceActions.updateExperience(1, experienceForm({ companyLogo: source })),
+		).rejects.toThrow(dashboard);
+		const oldLogo = (await getExperienceById(1))?.companyLogoBlobUrl;
+
+		context.downloadLogo.mockRejectedValueOnce(new Error('private upstream details'));
+		const changes = experienceForm({ companyLogo: replacement, role: 'Saved alongside logo' });
+		await expect(experienceActions.updateExperience(1, changes)).rejects.toThrow(
+			`${dashboard}?logoWarning=update-retained&experience=1`,
+		);
+		expect(await getExperienceById(1)).toMatchObject({
+			role: 'Saved alongside logo',
+			companyLogo: replacement,
+			companyLogoBlobUrl: oldLogo,
+			companyLogoImportedFrom: source,
+		});
+		await reconcileExperienceLogos();
+		expect(context.deleteLogo).not.toHaveBeenCalled();
+
+		await expect(experienceActions.updateExperience(1, changes)).rejects.toThrow(dashboard);
+		const newLogo = (await getExperienceById(1))?.companyLogoBlobUrl;
+		expect(newLogo).not.toBe(oldLogo);
+		await expect(
+			experienceActions.updateExperience(
+				1,
+				experienceForm({ companyLogo: replacement, logoAction: 'remove' }),
+			),
+		).rejects.toThrow(dashboard);
+		expect(await getExperienceById(1)).toMatchObject({
+			companyLogo: null,
+			companyLogoBlobUrl: null,
+			companyLogoImportedFrom: null,
+		});
+		await reconcileExperienceLogos();
+		expect(context.deleteLogo).toHaveBeenCalledWith(oldLogo, expect.anything());
+		expect(context.deleteLogo).toHaveBeenCalledWith(newLogo, expect.anything());
+	});
+
+	it('keeps deletion intent after the experience is removed and retries an unsuccessful cleanup', async () => {
+		await expect(
+			experienceActions.updateExperience(1, experienceForm({ companyLogo: source })),
+		).rejects.toThrow(dashboard);
+		const logo = (await getExperienceById(1))?.companyLogoBlobUrl;
+		await experienceActions.deleteExperience(1);
+		expect(await getExperienceById(1)).toBeUndefined();
+
+		context.deleteLogo.mockRejectedValueOnce(new Error('temporary storage failure'));
+		expect(await reconcileExperienceLogos()).toMatchObject({ failed: 1 });
+		await fixture.db.update(experienceLogoOperations).set({ leaseUntil: 0 });
+		expect(await reconcileExperienceLogos()).toMatchObject({ failed: 0 });
+		expect(context.deleteLogo).toHaveBeenLastCalledWith(logo, expect.anything());
+	});
+
+	it('fences a delayed upload even if a newer edit reuses its source URL', async () => {
+		const started = Promise.withResolvers<string>();
+		const release = Promise.withResolvers<void>();
+		context.putLogo.mockImplementationOnce(async (path: string) => {
+			const url = `${origin}/${path}`;
+			started.resolve(url);
+			await release.promise;
+			return { url };
+		});
+		const older = experienceActions.updateExperience(
+			1,
+			experienceForm({ companyLogo: source }),
+		);
+		const abandoned = await started.promise;
+		try {
+			await expect(
+				experienceActions.updateExperience(1, experienceForm({ companyLogo: source })),
+			).rejects.toThrow(dashboard);
+		} finally {
+			release.resolve();
+			await expect(older).rejects.toThrow(dashboard);
+		}
+		expect((await getExperienceById(1))?.companyLogoBlobUrl).not.toBe(abandoned);
+		await reconcileExperienceLogos();
+		expect(context.deleteLogo).toHaveBeenCalledExactlyOnceWith(abandoned, expect.anything());
+	});
+
+	it('recovers ambiguous uploads and ignores foreign or unowned public references', async () => {
+		context.putLogo.mockRejectedValueOnce(new Error('upload response lost'));
+		await expect(
+			experienceActions.updateExperience(1, experienceForm({ companyLogo: source })),
+		).rejects.toThrow(`${dashboard}?logoWarning=update&experience=1`);
+		const [pending] = await fixture.db.select().from(experienceLogoOperations);
+		expect(pending.state).toBe('pending');
+		await reconcileExperienceLogos();
+		expect(context.deleteLogo).not.toHaveBeenCalled();
+
+		const foreignImage = pending.candidateUrl?.replace('fixture.public', 'preview.public');
+		await fixture.db.update(experiences).set({ companyLogoBlobUrl: foreignImage });
+		expect((await getPublicExperiences())[0].companyLogoBlobUrl).toBeNull();
+
+		await fixture.db
+			.update(experienceLogoOperations)
+			.set({ createdAt: Date.now() - 2 * 24 * 60 * 60 * 1000 });
+		await reconcileExperienceLogos();
+		expect(context.deleteLogo).toHaveBeenCalledExactlyOnceWith(
+			pending.candidateUrl,
+			expect.anything(),
+		);
 	});
 });

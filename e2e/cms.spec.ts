@@ -229,7 +229,7 @@ test('experience validation keeps edits and lists both corrections inline', asyn
 	try {
 		await page.goto('/dashboard/experiences/new');
 		const roleField = page.getByLabel('Puesto / Cargo');
-		const logo = page.getByLabel('Logo de la empresa', { exact: true });
+		const logo = page.getByLabel('URL del logo de la empresa', { exact: true });
 		const endDate = page.getByLabel('Fecha de fin');
 		const submit = page.getByRole('button', { name: 'Crear experiencia', exact: true });
 		await roleField.fill(role);
@@ -245,7 +245,7 @@ test('experience validation keeps edits and lists both corrections inline', asyn
 		await expect(alert).toHaveCount(1);
 		await expect(alert).toBeVisible();
 		await expect(alert).toContainText(
-			'Logo de la empresa. Usa una URL que empiece por https://.',
+			'URL del logo de la empresa. Usa una URL que empiece por https://.',
 		);
 		await expect(alert).toContainText(
 			'Fecha de fin. Debe ser igual o posterior a la fecha de inicio.',
@@ -990,3 +990,62 @@ test(
 		}
 	},
 );
+
+test('experience logos import, warn on failed replacement and can be removed', async ({
+	page,
+	context,
+}, testInfo) => {
+	await login(page);
+	const role = `Experience logo ${getTestNamespace(testInfo)}`;
+	const source = 'https://example.com/ci-og.png';
+	const unsupported = 'https://example.com/ci-logo-unsupported.svg';
+	const publicPage = await context.newPage();
+	const sourceField = page.getByLabel('URL del logo de la empresa', { exact: true });
+	const row = page.getByRole('row').filter({ has: page.getByText(role, { exact: true }) });
+	const publicLogo = publicPage
+		.locator('[data-slot="card"]')
+		.filter({ has: publicPage.getByRole('heading', { name: role, exact: true }) })
+		.locator('[data-slot="experience-company-logo"] img');
+
+	try {
+		await page.goto('/dashboard/experiences/new');
+		await page.getByLabel('Puesto / Cargo').fill(role);
+		await page.getByLabel('Empresa', { exact: true }).fill('Browser Company');
+		await page.getByLabel('Descripción', { exact: true }).fill('Company logo fixture');
+		await sourceField.fill(source);
+		await page.getByRole('button', { name: 'Crear experiencia', exact: true }).click();
+		await expect(page).toHaveURL(/\/dashboard\/experiences$/);
+
+		await publicPage.goto('/?section=Experience');
+		await expect(publicLogo).toBeVisible();
+		await expect
+			.poll(() => publicLogo.evaluate((image) => (image as HTMLImageElement).naturalWidth))
+			.toBeGreaterThan(0);
+		const logoSrc = await publicLogo.getAttribute('src');
+		expect(decodeURIComponent(logoSrc ?? '')).toContain('/experience-logos/');
+		await expect(publicPage.locator(`[src*="${source}"]`)).toHaveCount(0);
+
+		await row.getByRole('link', { name: 'Editar' }).click();
+		await expect(sourceField).toHaveValue(source);
+		await sourceField.fill(unsupported);
+		await page.getByRole('button', { name: 'Guardar cambios' }).click();
+		const warning = page.getByRole('alert').filter({ hasText: 'Se mantiene el anterior.' });
+		await expect(warning).toBeVisible();
+		await warning.getByRole('button', { name: 'Reintentar' }).click();
+		await expect(page).toHaveURL(/logoWarning=retry-retained/);
+		await publicPage.reload();
+		await expect(publicLogo).toHaveAttribute('src', logoSrc ?? '');
+
+		await row.getByRole('link', { name: 'Editar' }).click();
+		await expect(sourceField).toHaveValue(unsupported);
+		await expect(page.getByText(/Se mantiene el logo anterior/)).toBeVisible();
+		await page.getByRole('button', { name: 'Eliminar logo', exact: true }).click();
+		await expect(page).toHaveURL(/\/dashboard\/experiences$/);
+		await publicPage.reload();
+		await expect(publicPage.getByRole('heading', { name: role, exact: true })).toBeVisible();
+		await expect(publicLogo).toHaveCount(0);
+	} finally {
+		await publicPage.close();
+		await deleteOwnedRows(page, 'experiences', [role]);
+	}
+});

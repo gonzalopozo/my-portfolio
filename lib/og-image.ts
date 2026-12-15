@@ -1,28 +1,15 @@
 import 'server-only';
 import * as cheerio from 'cheerio';
 import { requireAdmin } from '@/lib/admin';
-import { put } from '@/lib/blob';
 import { entityIdSchema } from '@/lib/schemas/common';
 import { reportOgImageError } from '@/lib/og-image-errors';
 import type { OgImageStage, OgImageUploadResult } from '@/lib/og-image-feedback';
 import { ImageBudget, OgImageOperationError } from '@/lib/og-image/budget';
 import { downloadSource, resolvePublicAddresses } from '@/lib/og-image/network';
-import { generateBlurDataUrl, ogImageContentTypes, validateOgImage } from '@/lib/og-image/raster';
+import { generateBlurDataUrl } from '@/lib/og-image/raster';
+import { downloadRasterImage, parseSourceUrl } from '@/lib/og-image/direct-image';
+import { uploadImmutableImage } from '@/lib/og-image/blob-image';
 import { prepareImageUpload } from '@/lib/og-image/store';
-
-function parseSourceUrl(value: string, base?: URL): URL {
-	let url: URL;
-	try {
-		if (value.length > 2048) throw new Error('Invalid URL');
-		url = new URL(value, base);
-	} catch {
-		throw new OgImageOperationError('invalid-url');
-	}
-	if (url.protocol !== 'https:' || url.username || url.password) {
-		throw new OgImageOperationError('blocked-url');
-	}
-	return url;
-}
 
 /** Upload intent is durable before Blob is contacted, including ambiguous upload failures. */
 export async function saveImageInVercelBlob(
@@ -52,21 +39,12 @@ export async function saveImageInVercelBlob(
 			: page('meta[name="og:image"]');
 		const imageUrl = meta.attr('content')?.trim();
 		if (!imageUrl) throw new OgImageOperationError('missing-image');
-		stage = 'image-url';
-		const normalized = parseSourceUrl(imageUrl, webUrl);
-		stage = 'image-dns';
-		const imageAddresses = await resolvePublicAddresses(normalized, budget);
-		stage = 'image-fetch';
-		const image = await downloadSource(
-			normalized,
-			imageAddresses,
-			ogImageContentTypes,
-			budget,
-			() => {
-				stage = 'image-body';
+		const { bytes: image, format } = await downloadRasterImage(imageUrl, budget, {
+			base: webUrl,
+			onStage: (nextStage) => {
+				stage = nextStage;
 			},
-		);
-		const format = await validateOgImage(image, budget);
+		});
 		stage = 'placeholder';
 		const blurDataUrl = await generateBlurDataUrl(image, budget);
 		stage = 'persistence';
@@ -78,23 +56,7 @@ export async function saveImageInVercelBlob(
 		);
 		operationId = operation.id;
 		stage = 'upload';
-		try {
-			const uploaded = await budget.run(8000, (abortSignal) =>
-				put(operation.pathname, image, {
-					access: 'public',
-					contentType: format.contentType,
-					cacheControlMaxAge: 31536000,
-					addRandomSuffix: false,
-					allowOverwrite: false,
-					abortSignal,
-				}),
-			);
-			if (uploaded.url !== operation.candidateUrl)
-				throw new OgImageOperationError('upload-failed');
-		} catch (error) {
-			if (error instanceof OgImageOperationError) throw error;
-			throw new OgImageOperationError('upload-failed');
-		}
+		await uploadImmutableImage(operation, image, format.contentType, budget);
 		return { ok: true, url: operation.candidateUrl, operationId: operation.id, blurDataUrl };
 	} catch (error) {
 		return {

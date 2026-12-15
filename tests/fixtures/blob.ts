@@ -1,5 +1,5 @@
 import { mkdir, readFile, writeFile, rm } from 'node:fs/promises';
-import { resolve, dirname, sep } from 'node:path';
+import { resolve, dirname, extname, sep } from 'node:path';
 import { randomUUID } from 'node:crypto';
 import type { put, PutBlobResult } from '@vercel/blob';
 
@@ -11,7 +11,7 @@ function fixturePath(pathname: string) {
 		process.env.APP_ENV !== 'test' ||
 		process.env.VERCEL ||
 		!directory.startsWith(`${resolve('.ci')}/database-`) ||
-		!/^(?:skill-icons|og-images)\/[a-zA-Z0-9][a-zA-Z0-9.-]*$/.test(pathname)
+		!/^(?:skill-icons|og-images|experience-logos)\/[a-zA-Z0-9][a-zA-Z0-9.-]*$/.test(pathname)
 	)
 		throw new Error('Unsafe Blob fixture operation.');
 	const root = resolve(directory, 'blobs');
@@ -56,12 +56,17 @@ export async function deleteFixture(input: string | string[]) {
 	}
 }
 
+const fixtureContentTypes: Record<string, string> = {
+	'.svg': 'image/svg+xml',
+	'.webp': 'image/webp',
+};
+
 export async function readFixture(url: URL) {
 	try {
 		const body = await readFile(fixturePath(url.pathname.slice(1)));
 		return new Response(new Uint8Array(body), {
 			headers: {
-				'content-type': url.pathname.endsWith('.svg') ? 'image/svg+xml' : 'image/png',
+				'content-type': fixtureContentTypes[extname(url.pathname)] ?? 'image/png',
 			},
 		});
 	} catch {

@@ -5,7 +5,6 @@ import { db } from '@/db';
 import { projects } from '@/db/schema/portfolio';
 import { projectImageOperations as operations } from '@/db/schema/project-image-operations';
 import { getBlobPublicHostname } from '@/lib/blob-environment';
-import { del } from '@/lib/blob';
 import { isProjectImageUrl } from '@/lib/security/blob-ownership';
 import { reportOgImageError } from '@/lib/og-image-errors';
 import { logOperation } from '@/lib/observability/logger';
@@ -16,9 +15,10 @@ import type {
 } from '@/lib/og-image-feedback';
 import { ImageBudget, OgImageOperationError } from './budget';
 
+import { abandonedImageUploadAge, deleteUnreferencedImage } from './blob-image';
+
 type Transaction = Parameters<Parameters<typeof db.transaction>[0]>[0];
 type ImageOperation = typeof operations.$inferSelect;
-const DAY = 24 * 60 * 60 * 1000;
 
 function storeOrigin(): string {
 	const configured = getBlobPublicHostname();
@@ -184,17 +184,20 @@ export async function persistProjectImage(
 }
 
 async function deleteUnreferenced(url: string, operation: ImageOperation, budget: ImageBudget) {
-	if (
-		operation.storeOrigin !== storeOrigin() ||
-		!isProjectImageUrl(url, operation.projectId, operation.storeOrigin)
-	) {
-		throw new OgImageOperationError('delete-failed');
-	}
-	const [referenced] = await budget.run(3000, () =>
-		db.select({ id: projects.id }).from(projects).where(eq(projects.ogImageUrl, url)).limit(1),
+	await deleteUnreferencedImage(
+		url,
+		operation.storeOrigin === storeOrigin() &&
+			isProjectImageUrl(url, operation.projectId, operation.storeOrigin),
+		async () => {
+			const [referenced] = await db
+				.select({ id: projects.id })
+				.from(projects)
+				.where(eq(projects.ogImageUrl, url))
+				.limit(1);
+			return Boolean(referenced);
+		},
+		budget,
 	);
-	if (referenced) return;
-	await budget.run(2000, (abortSignal) => del(url, { abortSignal }));
 }
 
 /** A lease prevents duplicate workers; immutable URLs prevent reference resurrection. */
@@ -280,7 +283,10 @@ export async function reconcileProjectImages() {
 					eq(operations.storeOrigin, origin),
 					ne(operations.state, 'complete'),
 					lt(operations.leaseUntil, Date.now()),
-					or(ne(operations.state, 'pending'), lt(operations.createdAt, Date.now() - DAY)),
+					or(
+						ne(operations.state, 'pending'),
+						lt(operations.createdAt, Date.now() - abandonedImageUploadAge),
+					),
 				),
 			)
 			.orderBy(asc(operations.createdAt))

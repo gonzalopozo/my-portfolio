@@ -173,34 +173,42 @@ export async function validateOgImage(image: Buffer, budget: ImageBudget) {
 	}
 }
 
+async function resizeFirstFrame(image: Buffer, budget: ImageBudget, size: number, quality: number) {
+	return await budget.run(3000, async (signal) => {
+		const preview = sharp(image, {
+			page: 0,
+			pages: 1,
+			failOn: 'warning',
+			limitInputPixels: MAX_DECODED_PIXELS,
+		}).timeout({ seconds: 3 });
+		const stop = () => preview.destroy();
+		signal.addEventListener('abort', stop, { once: true });
+		try {
+			return await preview
+				.autoOrient()
+				.resize({ width: size, height: size, fit: 'inside', withoutEnlargement: true })
+				.webp({ quality })
+				.toBuffer();
+		} finally {
+			signal.removeEventListener('abort', stop);
+			preview.destroy();
+		}
+	});
+}
+
+/** The direct-image pipeline fully validates the raster before logo encoding. */
+export function optimizeCompanyLogo(image: Buffer, budget: ImageBudget) {
+	return resizeFirstFrame(image, budget, 168, 90);
+}
+
 /** Encode the first frame of an already validated original for Next.js to blur. */
 export async function generateBlurDataUrl(image: Buffer, budget: ImageBudget): Promise<string> {
 	identifyOgImage(image);
 	try {
-		return await budget.run(3000, async (signal) => {
-			const preview = sharp(image, {
-				page: 0,
-				pages: 1,
-				failOn: 'warning',
-				limitInputPixels: MAX_DECODED_PIXELS,
-			}).timeout({ seconds: 3 });
-			const stop = () => preview.destroy();
-			signal.addEventListener('abort', stop, { once: true });
-			try {
-				const bytes = await preview
-					.autoOrient()
-					.resize({ width: 10, height: 10, fit: 'inside', withoutEnlargement: true })
-					.webp({ quality: 40 })
-					.toBuffer();
-				const value = BLUR_DATA_URL_PREFIX + bytes.toString('base64');
-				if (!decodeBlurDataUrl(value))
-					throw new OgImageOperationError('placeholder-failed');
-				return value;
-			} finally {
-				signal.removeEventListener('abort', stop);
-				preview.destroy();
-			}
-		});
+		const bytes = await resizeFirstFrame(image, budget, 10, 40);
+		const value = BLUR_DATA_URL_PREFIX + bytes.toString('base64');
+		if (!decodeBlurDataUrl(value)) throw new OgImageOperationError('placeholder-failed');
+		return value;
 	} catch (error) {
 		if (error instanceof OgImageOperationError) throw error;
 		throw new OgImageOperationError('placeholder-failed');

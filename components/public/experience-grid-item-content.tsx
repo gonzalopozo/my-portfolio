@@ -1,7 +1,7 @@
 import { ExperienceGridItemLayout } from '@/components/public/experience-grid-item-layout';
 import { SkillsPills } from '@/components/public/skills-pills';
 import { safeWebUrl } from '@/lib/security/urls';
-import type { ExperienceData } from '@/lib/types';
+import type { PublicExperienceData } from '@/lib/types';
 
 const dateFormatter = new Intl.DateTimeFormat('en-GB', {
 	month: 'short',
@@ -9,7 +9,7 @@ const dateFormatter = new Intl.DateTimeFormat('en-GB', {
 	timeZone: 'UTC',
 });
 
-export function ExperienceGridItemContent({ experience }: { experience: ExperienceData }) {
+export function ExperienceGridItemContent({ experience }: { experience: PublicExperienceData }) {
 	const dates = experience.startDate
 		? `${dateFormatter.format(experience.startDate)} – ${experience.endDate ? dateFormatter.format(experience.endDate) : 'Present'}`
 		: experience.endDate
@@ -22,7 +22,9 @@ export function ExperienceGridItemContent({ experience }: { experience: Experien
 		<ExperienceGridItemLayout
 			role={experience.role}
 			company={experience.company}
+			experienceTitle={`${experience.role} at ${experience.company}`}
 			companyUrl={safeWebUrl(experience.companyUrl)}
+			companyLogoUrl={experience.companyLogoBlobUrl}
 			metadata={metadata}
 			description={experience.description}
 			skills={skills.length ? <SkillsPills skills={skills} limit={5} /> : null}

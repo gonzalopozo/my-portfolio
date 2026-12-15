@@ -53,7 +53,12 @@ import {
 	updateProjectOrder,
 	refreshProjectOgImage,
 } from '@/lib/actions/projects';
-import { createExperience, updateExperience, deleteExperience } from '@/lib/actions/experiences';
+import {
+	createExperience,
+	updateExperience,
+	deleteExperience,
+	retryExperienceLogo,
+} from '@/lib/actions/experiences';
 import { createSkill, updateSkill, deleteSkill } from '@/lib/actions/skills';
 import {
 	createSocialLink,
@@ -84,6 +89,7 @@ describe('administrative operation boundaries', () => {
 			() => createExperience(form),
 			() => updateExperience(1, form),
 			() => deleteExperience(1),
+			() => retryExperienceLogo(1),
 			() => createSkill(form),
 			() => updateSkill(1, form),
 			() => deleteSkill(1),

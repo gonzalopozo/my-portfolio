@@ -1,5 +1,6 @@
 'use client';
 
+import Image from 'next/image';
 import {
 	useLayoutEffect,
 	useRef,
@@ -19,7 +20,11 @@ import {
 } from '@/components/ui/dialog';
 import { cn } from '@/lib/utils';
 
-const descriptionClassName = 'wrap-anywhere whitespace-pre-line text-muted-foreground';
+const mobilePreviewLines = 6;
+const descriptionClassName =
+	'text-sm/relaxed wrap-anywhere whitespace-pre-line text-muted-foreground';
+const hiddenMeasurement = 'invisible absolute inset-x-0 top-0';
+const companyLogoSize = 'size-11 md:size-14';
 
 interface DescriptionFit {
 	overflows: boolean;
@@ -30,7 +35,9 @@ interface DescriptionFit {
 interface ExperienceGridItemLayoutProps {
 	role: string;
 	company: string;
+	experienceTitle: string;
 	companyUrl: string | undefined;
+	companyLogoUrl: string | null;
 	metadata: string;
 	description: string;
 	skills: ReactNode;
@@ -41,41 +48,51 @@ interface ExperienceGridItemLayoutProps {
 function ExperienceCardHeading({
 	role,
 	companyContent,
+	logo,
 	metadata,
 	compact = false,
 	headingRef,
 }: {
 	role: string;
 	companyContent: ReactNode;
+	logo: ReactNode;
 	metadata: string;
 	compact?: boolean;
 	headingRef?: Ref<HTMLHeadingElement>;
 }) {
 	return (
-		<div className="flex flex-col gap-1.5">
-			<h3
-				ref={headingRef}
-				tabIndex={-1}
-				className={cn(
-					'text-xl/tight font-bold tracking-tight text-balance wrap-anywhere md:text-2xl/tight',
-					compact && 'line-clamp-2',
-				)}
-			>
-				{role}
-			</h3>
-			<p className={cn('text-sm font-semibold wrap-anywhere', compact && 'truncate')}>
-				{companyContent}
-			</p>
-			{metadata && (
-				<p
+		<div
+			className={cn(
+				logo &&
+					'grid grid-cols-[minmax(0,1fr)_2.75rem] items-start gap-4 md:grid-cols-[minmax(0,1fr)_3.5rem]',
+			)}
+		>
+			<div className="flex flex-col gap-1.5">
+				<h3
+					ref={headingRef}
+					tabIndex={-1}
 					className={cn(
-						'text-xs wrap-anywhere text-muted-foreground',
-						compact && 'truncate',
+						'text-xl/tight font-bold tracking-tight text-balance wrap-anywhere md:text-2xl/tight',
+						compact && 'line-clamp-2',
 					)}
 				>
-					{metadata}
+					{role}
+				</h3>
+				<p className={cn('text-sm font-semibold wrap-anywhere', compact && 'truncate')}>
+					{companyContent}
 				</p>
-			)}
+				{metadata && (
+					<p
+						className={cn(
+							'text-xs wrap-anywhere text-muted-foreground',
+							compact && 'truncate',
+						)}
+					>
+						{metadata}
+					</p>
+				)}
+			</div>
+			{logo}
 		</div>
 	);
 }
@@ -130,17 +147,82 @@ function ExperienceDescriptionDialog({
 						{metadata || 'Experience details'}
 					</DialogDescription>
 				</div>
-				<p className={cn('text-sm/relaxed', descriptionClassName)}>{description}</p>
+				<p className={descriptionClassName}>{description}</p>
 				{skills}
 			</div>
 		</DialogContent>
 	);
 }
 
+function useCompanyLogo(companyLogoUrl: string | null) {
+	const [failedLogo, setFailedLogo] = useState<string>();
+	const logo =
+		companyLogoUrl && companyLogoUrl !== failedLogo ? (
+			<div
+				data-slot="experience-company-logo"
+				className={cn('rounded-2xl border bg-neutral-50 p-1.5', companyLogoSize)}
+			>
+				<Image
+					src={companyLogoUrl}
+					alt=""
+					width={168}
+					height={168}
+					sizes="(min-width: 768px) 42px, 30px"
+					className="size-full object-contain"
+					onError={() => setFailedLogo(companyLogoUrl)}
+				/>
+			</div>
+		) : null;
+	return logo;
+}
+
+function renderCompanyLink(company: string, companyUrl: string | undefined) {
+	return companyUrl ? (
+		<a
+			href={companyUrl}
+			target="_blank"
+			rel="noopener noreferrer"
+			className="rounded-sm underline underline-offset-4 focus-visible:outline-2 focus-visible:outline-ring"
+		>
+			{company}
+		</a>
+	) : null;
+}
+
+function ExperienceDescriptionPreview({
+	description,
+	previewLines,
+}: {
+	description: string;
+	previewLines: number | null;
+}) {
+	const previewStyle = {
+		'--description-mobile-lines': mobilePreviewLines,
+		'--description-desktop-lines': previewLines ?? undefined,
+	} as CSSProperties;
+	return (
+		<p
+			data-slot="experience-description-preview"
+			className={cn(
+				descriptionClassName,
+				'shrink-0 max-md:line-clamp-(--description-mobile-lines)',
+				previewLines === null && 'md:max-h-full md:overflow-clip',
+				previewLines === 0 && 'md:hidden',
+				Boolean(previewLines) && 'md:line-clamp-(--description-desktop-lines)',
+			)}
+			style={previewStyle}
+		>
+			{description}
+		</p>
+	);
+}
+
 export function ExperienceGridItemLayout({
 	role,
 	company,
+	experienceTitle,
 	companyUrl,
+	companyLogoUrl,
 	metadata,
 	description,
 	skills,
@@ -156,8 +238,7 @@ export function ExperienceGridItemLayout({
 	const headingSpaceRef = useRef<HTMLDivElement>(null);
 	const regularHeadingRef = useRef<HTMLDivElement>(null);
 	const descriptionSpaceRef = useRef<HTMLDivElement>(null);
-	const previewRef = useRef<HTMLDivElement>(null);
-	const descriptionRef = useRef<HTMLParagraphElement>(null);
+	const unclampedDescriptionRef = useRef<HTMLParagraphElement>(null);
 	const actionRef = useRef<HTMLDivElement>(null);
 	const triggerRef = useRef<HTMLButtonElement>(null);
 	const skillSpaceRef = useRef<HTMLDivElement>(null);
@@ -165,8 +246,7 @@ export function ExperienceGridItemLayout({
 
 	useLayoutEffect(() => {
 		const space = descriptionSpaceRef.current;
-		const preview = previewRef.current;
-		const text = descriptionRef.current;
+		const text = unclampedDescriptionRef.current;
 		const action = actionRef.current;
 		const headingSpace = headingSpaceRef.current;
 		const regularHeading = regularHeadingRef.current;
@@ -174,7 +254,6 @@ export function ExperienceGridItemLayout({
 		const regularSkills = regularSkillsRef.current;
 		if (
 			!space ||
-			!preview ||
 			!text ||
 			!action ||
 			!headingSpace ||
@@ -189,8 +268,7 @@ export function ExperienceGridItemLayout({
 			const { width, height } = space.getBoundingClientRect();
 			if (width === 0) return;
 
-			const previewStyle = window.getComputedStyle(preview);
-			const lineHeight = parseFloat(previewStyle.lineHeight);
+			const lineHeight = parseFloat(window.getComputedStyle(text).lineHeight);
 			const textHeight = text.getBoundingClientRect().height;
 			const isFixedHeight = window.getComputedStyle(space).flexGrow === '1';
 			const actionHeight = action.getBoundingClientRect().height;
@@ -201,11 +279,9 @@ export function ExperienceGridItemLayout({
 				regularHeading.getBoundingClientRect().height +
 				skillSpace.getBoundingClientRect().height -
 				regularSkills.getBoundingClientRect().height;
-			const availableHeight = isFixedHeight
-				? regularSpace
-				: parseFloat(previewStyle.maxHeight);
+			const availableHeight = isFixedHeight ? regularSpace : mobilePreviewLines * lineHeight;
 			// Ignore fractional-pixel rounding at an exact fit.
-			const tolerance = 0.02;
+			const tolerance = 0.5;
 			const overflows = textHeight > availableHeight + tolerance;
 			const compact = isFixedHeight && overflows && regularSpace < actionHeight + lineHeight;
 			const previewLines =
@@ -239,24 +315,11 @@ export function ExperienceGridItemLayout({
 		return () => observer.disconnect();
 	}, []);
 
-	const companyLink = companyUrl ? (
-		<a
-			href={companyUrl}
-			target="_blank"
-			rel="noopener noreferrer"
-			className="rounded-sm underline underline-offset-4 focus-visible:outline-2 focus-visible:outline-ring"
-		>
-			{company}
-		</a>
-	) : null;
+	const companyLink = renderCompanyLink(company, companyUrl);
 
+	const logo = useCompanyLogo(companyLogoUrl);
 	const headingProps = { role, companyContent: companyLink ?? company, metadata };
 	const condensedSkills = fit.compact ? compactSkills : null;
-	const hiddenMeasurement = 'invisible absolute inset-x-0 top-0';
-	const previewStyle =
-		fit.previewLines === null
-			? undefined
-			: ({ '--description-preview-height': `${fit.previewLines}lh` } as CSSProperties);
 
 	return (
 		<Dialog>
@@ -270,12 +333,16 @@ export function ExperienceGridItemLayout({
 						>
 							<ExperienceCardHeading
 								{...headingProps}
+								logo={
+									fit.compact && logo ? <div className={companyLogoSize} /> : logo
+								}
 								headingRef={fit.compact ? undefined : headingRef}
 							/>
 						</div>
 						{fit.compact && (
 							<ExperienceCardHeading
 								{...headingProps}
+								logo={logo}
 								compact
 								headingRef={headingRef}
 							/>
@@ -285,20 +352,22 @@ export function ExperienceGridItemLayout({
 						ref={descriptionSpaceRef}
 						className="relative flex min-h-0 flex-col md:flex-1"
 					>
-						<div
-							ref={previewRef}
-							className="shrink-0 overflow-clip text-sm/relaxed max-md:max-h-[6lh] md:max-h-(--description-preview-height,100%)"
-							style={previewStyle}
-							aria-hidden={fit.previewLines === 0 || undefined}
+						<ExperienceDescriptionPreview
+							description={description}
+							previewLines={fit.previewLines}
+						/>
+						<p
+							ref={unclampedDescriptionRef}
+							data-slot="experience-description-measurement"
+							className={cn(descriptionClassName, hiddenMeasurement)}
+							aria-hidden="true"
 						>
-							<p ref={descriptionRef} className={descriptionClassName}>
-								{description}
-							</p>
-						</div>
+							{description}
+						</p>
 						<div
 							ref={actionRef}
 							className={cn(
-								'h-12 shrink-0 pt-1 md:h-9',
+								'h-11 shrink-0 md:h-9 md:any-pointer-coarse:h-11',
 								!fit.overflows && hiddenMeasurement,
 							)}
 						>
@@ -307,11 +376,12 @@ export function ExperienceGridItemLayout({
 									<Button
 										ref={triggerRef}
 										type="button"
-										variant="secondary"
+										variant="link"
 										size="sm"
-										className="h-full max-w-full rounded-full whitespace-normal"
+										aria-label={`Read more about ${experienceTitle}`}
+										className="h-full min-w-11 items-start justify-start px-0 pt-1.5 pb-0 underline motion-reduce:transition-none"
 									>
-										Read full description
+										Read more
 									</Button>
 								</DialogTrigger>
 							)}
@@ -334,7 +404,7 @@ export function ExperienceGridItemLayout({
 				/>
 			</div>
 			<ExperienceDescriptionDialog
-				title={`${role} at ${company}`}
+				title={experienceTitle}
 				companyLink={companyLink}
 				metadata={metadata}
 				description={description}

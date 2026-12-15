@@ -25,6 +25,7 @@ export const experienceSchema = z
 		company: z.string().trim().min(1).max(200),
 		companyUrl: optionalWebUrlSchema,
 		companyLogo: optionalHttpsUrlSchema,
+		logoAction: z.enum(['refresh', 'remove']).optional(),
 		description: z.string().trim().min(1).max(10000),
 		startDate: optionalDate,
 		endDate: optionalDate,

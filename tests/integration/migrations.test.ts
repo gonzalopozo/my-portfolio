@@ -2,7 +2,15 @@ import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { temporaryDatabase } from '../fixtures/database';
 import { applyMigrations } from '../../scripts/database.mjs';
 import { openDatabase } from '../../db/client';
-import { projects, projectSkills, skills, users, accounts, sessions } from '../../db/schema';
+import {
+	experiences,
+	projects,
+	projectSkills,
+	skills,
+	users,
+	accounts,
+	sessions,
+} from '../../db/schema';
 import { eq } from 'drizzle-orm';
 
 let fixture: Awaited<ReturnType<typeof temporaryDatabase>>;
@@ -122,4 +130,25 @@ describe('project preview migration', () => {
 			legacy.client.close();
 		}
 	});
+});
+
+it('preserves a legacy experience logo source with both hosted fields initially empty', async () => {
+	const legacy = openDatabase({ url: `file:${fixture.directory}/legacy-experiences.db` });
+	const source = 'https://example.com/logo.png';
+	try {
+		await applyMigrations(legacy.client, false, 9);
+		await legacy.client.execute({
+			sql: 'INSERT INTO experiences (role, company, description, company_logo) VALUES (?, ?, ?, ?)',
+			args: ['Developer', 'Fixture Company', 'Legacy experience', source],
+		});
+		await applyMigrations(legacy.client);
+		const [row] = await legacy.db.select().from(experiences);
+		expect(row).toMatchObject({
+			companyLogo: source,
+			companyLogoBlobUrl: null,
+			companyLogoImportedFrom: null,
+		});
+	} finally {
+		legacy.client.close();
+	}
 });
