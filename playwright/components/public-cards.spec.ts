@@ -115,19 +115,15 @@ test('the desktop track keeps its separate keyboard links clear of the activity 
 	expect(fitsWithin(await bounds(artist), card)).toBe(true);
 });
 
-test('Spotify artwork stays intact with attribution and track text outside the image', async ({
-	mount,
-	page,
-}) => {
+test('Spotify artwork covers the music card without a logo', async ({ mount, page }) => {
 	await page.setViewportSize({ width: 390, height: 700 });
 	const story = await mount('music-spotify-artwork');
+	const card = story.locator('[data-slot="card"]');
 	const cover = story.locator('img[alt=""]');
-	const attribution = story.getByAltText('Spotify', { exact: true });
-	await expect(cover).toHaveCSS('object-fit', 'contain');
-	await expect(attribution).toBeVisible();
-	const coverBox = await bounds(cover);
-	const title = await bounds(story.getByText(track.trackName, { exact: true }));
-	expect(coverBox.y + coverBox.height).toBeLessThanOrEqual(title.y);
+	await expect(cover).toHaveCSS('object-fit', 'cover');
+	expect(fitsWithin(await bounds(card), await bounds(cover))).toBe(true);
+	await expect(story.getByAltText('Spotify', { exact: true })).toHaveCount(0);
+	await expect(story.getByText(track.trackName, { exact: true })).toBeVisible();
 	await expect(story.getByRole('link')).toHaveAttribute('href', track.spotifyUrl);
 });
 

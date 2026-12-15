@@ -58,7 +58,7 @@ export function startFixtureNetwork() {
 				return new HttpResponse(null, { status: 404 });
 			}),
 			...[SPOTIFY_THUMBNAIL_URL, SECOND_SPOTIFY_THUMBNAIL_URL].map((image) =>
-				http.get(image, () => ogImageFixture(new URL('https://example.com/ci-og.png'))),
+				http.get(image, () => ogImageFixture(new URL('https://example.com/ci-og.png'), 64)),
 			),
 			http.post(`${FIXTURE_REDIS_URL}/subscribe/:channel`, ({ request, params }) => {
 				const channel = params.channel;
