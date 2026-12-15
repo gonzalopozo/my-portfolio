@@ -5,7 +5,10 @@ import { resolve } from 'node:path';
 import { WebSocketServer } from 'ws';
 import { subscribeToMusicRevisions } from '../lib/music-redis';
 import { createMusicSocketHub } from '../lib/music-socket';
-import { isMusicPublicState } from '../lib/music-public-state';
+import { eq } from 'drizzle-orm';
+import { openDatabase } from '../db/client';
+import { musicPlayback, musicSpotifyMatches } from '../db/schema/music';
+import { toPublicState } from '../lib/music-state-conversion';
 
 const directory = resolve(process.env.TEST_FIXTURE_DIRECTORY ?? '');
 if (
@@ -38,18 +41,21 @@ const server = createServer(
 		});
 	},
 );
-// The isolated server uses the same socket protocol with a loopback snapshot read.
+// The isolated server reads snapshots directly from its fixture database.
 const origin = 'https://localhost:3443';
 const sockets = new WebSocketServer({ noServer: true, maxPayload: 1024 });
+const fixtureDatabase = openDatabase({ url: `file:${directory}/test.db` });
 const connectMusic = createMusicSocketHub({
 	subscribe: subscribeToMusicRevisions,
 	read: async () => {
-		const response = await fetch(`${origin}/api/music`, { signal: AbortSignal.timeout(5000) });
-		const state: unknown = await response.json();
-		if (!response.ok || !isMusicPublicState(state))
-			throw new Error('Invalid music fixture state.');
-		return state;
+		const records = await fixtureDatabase.db
+			.select({ playback: musicPlayback, match: musicSpotifyMatches })
+			.from(musicPlayback)
+			.leftJoin(musicSpotifyMatches, eq(musicPlayback.trackKey, musicSpotifyMatches.trackKey))
+			.where(eq(musicPlayback.id, 1));
+		return toPublicState(records.at(0) ?? null);
 	},
+	onError: () => console.error('Music fixture socket snapshot or subscription failed.'),
 });
 server.on('upgrade', (request, socket, head) => {
 	if (request.url !== '/api/music/live' || request.headers.origin !== origin) {
@@ -70,6 +76,7 @@ server.listen(3443, 'localhost');
 async function close() {
 	for (const client of sockets.clients) client.terminate();
 	sockets.close();
+	fixtureDatabase.client.close();
 	server.closeAllConnections();
 	server.close();
 	await application.close();

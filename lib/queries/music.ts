@@ -4,49 +4,11 @@ import { randomUUID } from 'node:crypto';
 import { unstable_rethrow } from 'next/navigation';
 import { reportMusicIssues } from '@/lib/music-diagnostics';
 import { EMPTY_MUSIC_STATE, type MusicPublicState } from '@/lib/music-public-state';
+import { toPublicState, type MusicRecord } from '@/lib/music-state-conversion';
 import { isMusicRedisConfigured } from '@/lib/music-redis';
 import type { MusicIntegrationStatus, MusicSnapshot } from '@/lib/music-status';
 import { readMusicRecord } from '@/lib/music-store';
 import { isPanoConfigured } from '@/lib/pano-playback';
-import {
-	buildSpotifyTrackSearchUrl,
-	validateSpotifyArtworkUrl,
-	validateSpotifyTrackUrl,
-} from '@/lib/spotify-utils';
-
-const playedAtFormatter = new Intl.DateTimeFormat('en-US', {
-	month: 'short',
-	day: 'numeric',
-	timeZone: 'UTC',
-});
-
-type MusicRecord = Awaited<ReturnType<typeof readMusicRecord>>;
-
-function toPublicState(record: MusicRecord, now = Date.now()): MusicPublicState {
-	if (!record) return EMPTY_MUSIC_STATE;
-	const { playback, match } = record;
-	const { trackName, artistName, albumName, observedAt, playingUntil, revision } = playback;
-	const exactUrl = validateSpotifyTrackUrl(match?.spotifyUrl);
-	const artworkUrl = exactUrl ? validateSpotifyArtworkUrl(match?.artworkUrl) : null;
-
-	return {
-		version: 1,
-		revision,
-		playingUntil,
-		track: {
-			isOnline: playingUntil !== null && playingUntil > now,
-			trackName,
-			artistName,
-			albumName,
-			artworkUrl,
-			spotifyUrl:
-				exactUrl ?? buildSpotifyTrackSearchUrl({ trackName, artistName, albumName }),
-			spotifyArtworkUrl: artworkUrl,
-			playedAtUnix: Math.floor(observedAt / 1000),
-			playedAtLabel: playedAtFormatter.format(observedAt),
-		},
-	};
-}
 
 export async function getMusicState(): Promise<MusicPublicState> {
 	return isPanoConfigured() ? toPublicState(await readMusicRecord()) : EMPTY_MUSIC_STATE;
