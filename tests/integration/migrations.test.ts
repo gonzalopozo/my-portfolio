@@ -136,7 +136,7 @@ it('preserves a legacy experience logo source with both hosted fields initially 
 	const legacy = openDatabase({ url: `file:${fixture.directory}/legacy-experiences.db` });
 	const source = 'https://example.com/logo.png';
 	try {
-		await applyMigrations(legacy.client, false, 9);
+		await applyMigrations(legacy.client, false, 10);
 		await legacy.client.execute({
 			sql: 'INSERT INTO experiences (role, company, description, company_logo) VALUES (?, ?, ?, ?)',
 			args: ['Developer', 'Fixture Company', 'Legacy experience', source],
