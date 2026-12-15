@@ -1,4 +1,5 @@
 import next from 'next';
+import { createServer as createHttpServer } from 'node:http';
 import { createServer } from 'node:https';
 import { readFile } from 'node:fs/promises';
 import { resolve } from 'node:path';
@@ -28,7 +29,14 @@ Object.defineProperty(performance, 'timeOrigin', {
 	get: () => wallNow() - monotonicNow(),
 });
 // Same isolated production output, with the real TLS origin supplied to Next's request adapter.
-const application = next({ dev: false, hostname: 'localhost', port: 3443 });
+// Next installs an upgrade listener on its httpServer. Keep it separate from
+// the HTTPS server whose music upgrade is handled below.
+const application = next({
+	dev: false,
+	hostname: 'localhost',
+	port: 3443,
+	httpServer: createHttpServer(),
+});
 await application.prepare();
 const handler = application.getRequestHandler();
 const server = createServer(
