@@ -2,6 +2,7 @@
 import type { Page, Response } from '@playwright/test';
 import { test, expect } from './fixtures';
 import { fixtureUser, fixtureVisitor } from '../tests/fixtures/database';
+import { readFixture } from '../tests/fixtures/blob';
 import { readFile, readdir, mkdir } from 'node:fs/promises';
 import { getTestNamespace, writeFixtureScenario } from './fixture-support';
 
@@ -1014,6 +1015,23 @@ test('experience logos import, warn on failed replacement and can be removed', a
 	const source = 'https://example.com/ci-og.png';
 	const unsupported = 'https://example.com/ci-logo-unsupported.svg';
 	const publicPage = await context.newPage();
+	if (process.env.APP_ENV === 'test' && process.env.PORTFOLIO_TEST_BUILD === 'true') {
+		await publicPage.route('**/_next/image?**', async (route) => {
+			const sourceUrl = new URL(route.request().url()).searchParams.get('url');
+			if (
+				!sourceUrl?.startsWith(
+					'https://fixture.public.blob.vercel-storage.com/experience-logos/',
+				)
+			)
+				return route.fallback();
+			const response = await readFixture(new URL(sourceUrl));
+			await route.fulfill({
+				status: response.status,
+				contentType: response.headers.get('content-type') ?? 'image/webp',
+				body: Buffer.from(await response.arrayBuffer()),
+			});
+		});
+	}
 	const sourceField = page.getByLabel('URL del logo de la empresa', { exact: true });
 	const row = page.getByRole('row').filter({ has: page.getByText(role, { exact: true }) });
 	const publicLogo = publicPage
