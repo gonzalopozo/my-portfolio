@@ -1,3 +1,4 @@
+// cspell:ignore pageerror
 import type { Page, Response } from '@playwright/test';
 import { test, expect } from './fixtures';
 import { fixtureUser, fixtureVisitor } from '../tests/fixtures/database';
@@ -996,6 +997,19 @@ test('experience logos import, warn on failed replacement and can be removed', a
 	context,
 }, testInfo) => {
 	await login(page);
+	const navigationErrors: string[] = [];
+	function recordNavigationError(message: string) {
+		if (
+			message.includes('Route "/dashboard/experiences":') &&
+			message.includes('encountered uncached data during prerendering or a navigation')
+		) {
+			navigationErrors.push(message);
+		}
+	}
+	page.on('pageerror', (error) => recordNavigationError(error.message));
+	page.on('console', (message) => {
+		if (message.type() === 'error') recordNavigationError(message.text());
+	});
 	const role = `Experience logo ${getTestNamespace(testInfo)}`;
 	const source = 'https://example.com/ci-og.png';
 	const unsupported = 'https://example.com/ci-logo-unsupported.svg';
@@ -1044,6 +1058,7 @@ test('experience logos import, warn on failed replacement and can be removed', a
 		await publicPage.reload();
 		await expect(publicPage.getByRole('heading', { name: role, exact: true })).toBeVisible();
 		await expect(publicLogo).toHaveCount(0);
+		expect(navigationErrors).toEqual([]);
 	} finally {
 		await publicPage.close();
 		await deleteOwnedRows(page, 'experiences', [role]);

@@ -1,3 +1,4 @@
+import { Suspense } from 'react';
 import { AdminActionForm } from '@/components/admin/admin-action-form';
 import { Alert, AlertDescription } from '@/components/ui/alert';
 import { DeleteRecordButton } from '@/components/admin/delete-record-button';
@@ -14,17 +15,54 @@ import {
 	TableRow,
 } from '@/components/ui/table';
 import { Badge } from '@/components/ui/badge';
+import { Skeleton } from '@/components/ui/skeleton';
 import { getExperiences } from '@/lib/queries/experiences';
 import { parseExperienceLogoWarning } from '@/lib/experience-logo-feedback';
 import { deleteExperience, retryExperienceLogo } from '@/lib/actions/experiences';
 import { Plus, Pencil, Briefcase, ExternalLink, MapPin, Calendar } from 'lucide-react';
 import Link from 'next/link';
 
-export default async function ExperiencesDashboardPage({
-	searchParams,
-}: {
+interface ExperiencesPageProps {
 	searchParams: Promise<Record<string, string | string[] | undefined>>;
-}) {
+}
+
+export default function ExperiencesDashboardPage({ searchParams }: ExperiencesPageProps) {
+	return (
+		<div className="space-y-6">
+			<div className="flex flex-wrap items-center justify-between gap-4">
+				<div>
+					<h1 className="text-3xl font-semibold tracking-tight">Experiencias</h1>
+					<p className="mt-1 text-muted-foreground">
+						Gestiona tu experiencia laboral y profesional
+					</p>
+				</div>
+				<Button asChild size="lg" className="gap-2">
+					<Link href="/dashboard/experiences/new">
+						<Plus className="size-4" />
+						Nueva Experiencia
+					</Link>
+				</Button>
+			</div>
+
+			<Suspense
+				fallback={
+					<Card aria-busy="true">
+						<CardContent>
+							<p role="status" className="sr-only">
+								Cargando experiencias
+							</p>
+							<Skeleton className="h-48 w-full" />
+						</CardContent>
+					</Card>
+				}
+			>
+				<ExperiencesDashboardContent searchParams={searchParams} />
+			</Suspense>
+		</div>
+	);
+}
+
+async function ExperiencesDashboardContent({ searchParams }: ExperiencesPageProps) {
 	await requireAdminPage();
 	const [experiencesData, params] = await Promise.all([getExperiences(), searchParams]);
 	const warning = parseExperienceLogoWarning(params);
@@ -48,23 +86,7 @@ export default async function ExperiencesDashboardPage({
 	};
 
 	return (
-		<div className="space-y-6">
-			{/* Header */}
-			<div className="flex flex-wrap items-center justify-between gap-4">
-				<div>
-					<h1 className="text-3xl font-semibold tracking-tight">Experiencias</h1>
-					<p className="mt-1 text-muted-foreground">
-						Gestiona tu experiencia laboral y profesional
-					</p>
-				</div>
-				<Button asChild size="lg" className="gap-2">
-					<Link href="/dashboard/experiences/new">
-						<Plus className="size-4" />
-						Nueva Experiencia
-					</Link>
-				</Button>
-			</div>
-
+		<>
 			{warning && retry && (
 				<Alert>
 					<AlertDescription>
@@ -230,6 +252,6 @@ export default async function ExperiencesDashboardPage({
 					</CardContent>
 				</Card>
 			)}
-		</div>
+		</>
 	);
 }
