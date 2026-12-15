@@ -47,4 +47,25 @@ describe('safe music logs', () => {
 		const event = JSON.parse(vi.mocked(console.warn).mock.calls[0][0]);
 		expect(event).toMatchObject({ status: 503 });
 	});
+
+	it('logs the browser setup step and error name with the lookup reference', () => {
+		const correlationId = '00000000-0000-0000-0000-000000000000';
+		reportMusicIssues(
+			[
+				{
+					integration: 'spotify-search',
+					operation: 'request-interception',
+					code: 'browser-request-interception-failed',
+					browserErrorName: 'ProtocolError',
+				},
+			],
+			correlationId,
+		);
+		expect(JSON.parse(vi.mocked(console.warn).mock.calls[0][0])).toMatchObject({
+			operation: 'music.spotify-search.request-interception',
+			classification: 'browser-request-interception-failed',
+			browserErrorName: 'ProtocolError',
+			reference: correlationId,
+		});
+	});
 });

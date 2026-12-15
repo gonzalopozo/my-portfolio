@@ -15,6 +15,8 @@ export type MusicIssueCode =
 	| 'browser-unavailable'
 	| 'browser-launch-failed'
 	| 'browser-page-failed'
+	| 'browser-service-worker-bypass-failed'
+	| 'browser-request-interception-failed'
 	| 'browser-navigation-failed'
 	| 'browser-extraction-failed'
 	| 'browser-cleanup-failed'
@@ -32,6 +34,8 @@ export interface MusicIssue {
 		| 'dependency'
 		| 'launch'
 		| 'page'
+		| 'service-worker-bypass'
+		| 'request-interception'
 		| 'navigation'
 		| 'extraction'
 		| 'cleanup'
@@ -41,6 +45,13 @@ export interface MusicIssue {
 		| 'refresh';
 	code: MusicIssueCode;
 	httpStatus?: number;
+	browserErrorName?:
+		| 'Error'
+		| 'ProtocolError'
+		| 'TargetCloseError'
+		| 'TimeoutError'
+		| 'TypeError'
+		| 'UnsupportedOperation';
 }
 
 export type MusicResult<T> =
@@ -79,6 +90,10 @@ export const MUSIC_ISSUE_MESSAGES: Record<MusicIssueCode, string> = {
 	'browser-unavailable': 'El navegador para buscar en Spotify no está disponible.',
 	'browser-launch-failed': 'No se pudo iniciar el navegador para buscar en Spotify.',
 	'browser-page-failed': 'No se pudo abrir la página de búsqueda en el navegador.',
+	'browser-service-worker-bypass-failed':
+		'No se pudo omitir el trabajador de servicio en la página de búsqueda.',
+	'browser-request-interception-failed':
+		'No se pudo configurar la interceptación de peticiones del navegador.',
 	'browser-navigation-failed': 'No se pudo cargar la página de búsqueda de Spotify.',
 	'browser-extraction-failed': 'No se pudieron leer los resultados de búsqueda de Spotify.',
 	'browser-cleanup-failed': 'No se pudo cerrar el navegador de búsqueda.',

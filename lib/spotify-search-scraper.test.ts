@@ -60,6 +60,8 @@ describe('selectFirstValidatedSpotifyTrackUrl', () => {
 function createBrowser() {
 	const renderedResult = { candidates: [candidate] };
 	const page: SpotifyBrowserPage = {
+		bypassServiceWorker: vi.fn(async () => undefined),
+		restrictRequests: vi.fn(async () => undefined),
 		goto: vi.fn(async () => undefined),
 		waitForSelector: vi.fn(async () => undefined),
 		evaluate: async <T>() => renderedResult as T,
@@ -193,6 +195,28 @@ describe('scraper failure diagnostics', () => {
 		expect(browser.close).toHaveBeenCalledOnce();
 	});
 
+	it('reports the request interception step if it reaches the browser deadline', async () => {
+		vi.useFakeTimers();
+		const { browserLauncher, browser, page } = createBrowser();
+		vi.mocked(page.restrictRequests).mockImplementation(() => new Promise(() => {}));
+		const pending = findExactSpotifyTrackResult(searchInput, {
+			browserLauncher,
+			timeoutMs: 10,
+		});
+		await vi.advanceTimersByTimeAsync(10);
+		const result = await pending;
+		expect(result.issues).toEqual([
+			{
+				integration: 'spotify-search',
+				operation: 'request-interception',
+				code: 'timeout',
+				browserErrorName: 'TimeoutError',
+			},
+		]);
+		expect(page.goto).not.toHaveBeenCalled();
+		expect(browser.close).toHaveBeenCalledOnce();
+	});
+
 	it('distinguishes a valid title mismatch from scraper failure', async () => {
 		const { browserLauncher, page } = createBrowser();
 		vi.mocked(page.evaluate).mockResolvedValue({ candidates: [] });
@@ -212,12 +236,51 @@ describe('scraper HTTP and page failures', () => {
 	});
 
 	it('reports page creation failures and closes the launched browser', async () => {
-		const { browserLauncher, browser } = createBrowser();
-		vi.mocked(browser.newPage).mockRejectedValue(new Error('page failed'));
+		const { browserLauncher, browser, page } = createBrowser();
+		const error = new Error('sensitive page failure details');
+		error.name = 'TargetCloseError';
+		vi.mocked(browser.newPage).mockRejectedValue(error);
 		const result = await findExactSpotifyTrackResult(searchInput, { browserLauncher });
-		expect(result.issues[0].code).toBe('browser-page-failed');
+		expect(result.issues).toEqual([
+			{
+				integration: 'spotify-search',
+				operation: 'page',
+				code: 'browser-page-failed',
+				browserErrorName: 'TargetCloseError',
+			},
+		]);
+		expect(page.bypassServiceWorker).not.toHaveBeenCalled();
 		expect(browser.close).toHaveBeenCalledOnce();
 	});
+
+	it.each([
+		{
+			method: 'bypassServiceWorker',
+			operation: 'service-worker-bypass',
+			code: 'browser-service-worker-bypass-failed',
+		},
+		{
+			method: 'restrictRequests',
+			operation: 'request-interception',
+			code: 'browser-request-interception-failed',
+		},
+	] as const)(
+		'reports a $operation failure before navigation',
+		async ({ method, operation, code }) => {
+			const { browserLauncher, browser, page } = createBrowser();
+			const error = new Error('sensitive browser setup details');
+			error.name = 'unrecognized error name';
+			vi.mocked(page[method]).mockRejectedValue(error);
+			const result = await findExactSpotifyTrackResult(searchInput, { browserLauncher });
+			expect(result).toEqual({
+				status: 'failed',
+				data: null,
+				issues: [{ integration: 'spotify-search', operation, code }],
+			});
+			expect(page.goto).not.toHaveBeenCalled();
+			expect(browser.close).toHaveBeenCalledOnce();
+		},
+	);
 
 	it('reports malformed extracted data rather than a legitimate no-match outcome', async () => {
 		const { browserLauncher, page } = createBrowser();
