@@ -105,6 +105,8 @@ export async function createSpotifyBrowserLauncher() {
 				args: [
 					'--no-sandbox',
 					'--disable-setuid-sandbox',
+					// Use Sparticuz's serverless renderer startup mode.
+					'--no-zygote',
 					'--disable-dev-shm-usage',
 					'--disable-gpu',
 				],
