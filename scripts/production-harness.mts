@@ -6,7 +6,12 @@ import { createServer } from 'node:net';
 import { createRequire } from 'node:module';
 import { temporaryDatabase, fixtureUser } from '../tests/fixtures/database';
 import { seedProductionProjectImages } from '../tests/fixtures/production-project-images';
-import { LISTENBRAINZ_FIXTURE_USERNAME } from '../tests/fixtures/music';
+import {
+	FIXTURE_ANDROID_TOKEN,
+	FIXTURE_REDIS_TOKEN,
+	FIXTURE_REDIS_URL,
+	FIXTURE_WINDOWS_TOKEN,
+} from '../tests/fixtures/music';
 import { enforcePublicBundleBudget } from './public-bundle-budget.mjs';
 
 export async function productionHarness(browserArguments?: string[]) {
@@ -73,7 +78,10 @@ export async function productionHarness(browserArguments?: string[]) {
 		BLOB_PUBLIC_HOSTNAME: 'https://fixture.public.blob.vercel-storage.com',
 		// The nonce harness uses VERCEL_ENV=preview; keep its selected Blob store synthetic.
 		BLOB_PREVIEW_PUBLIC_HOSTNAME: 'https://fixture.public.blob.vercel-storage.com',
-		LISTENBRAINZ_USERNAME: LISTENBRAINZ_FIXTURE_USERNAME,
+		PANO_WINDOWS_TOKEN: FIXTURE_WINDOWS_TOKEN,
+		PANO_ANDROID_TOKEN: FIXTURE_ANDROID_TOKEN,
+		UPSTASH_REDIS_REST_URL: FIXTURE_REDIS_URL,
+		UPSTASH_REDIS_REST_TOKEN: FIXTURE_REDIS_TOKEN,
 		HEALTH_READINESS_TOKEN: 'synthetic-ci-only-readiness',
 		CSP_PUBLIC_MODE: 'enforce',
 		CSP_ADMIN_MODE: 'enforce',
@@ -179,7 +187,7 @@ export async function productionHarness(browserArguments?: string[]) {
 	try {
 		await requireAvailablePort(3001, '127.0.0.1');
 		await requireAvailablePort(3443, 'localhost');
-		await writeFile(`${database.directory}/music.txt`, 'empty');
+		await writeFile(`${database.directory}/music.txt`, 'artwork');
 		await writeFile(`${database.directory}/query.json`, '{}');
 		await writeFile(`${database.directory}/network-failures.txt`, '');
 		await measure('fixture-project-images', () => seedProductionProjectImages(database));

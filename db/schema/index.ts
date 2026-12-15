@@ -5,3 +5,4 @@ export * from '@/db/schema/portfolio';
 export * from '@/db/schema/better-auth';
 
 export * from '@/db/schema/project-image-operations';
+export * from '@/db/schema/music';

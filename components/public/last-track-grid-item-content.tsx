@@ -14,15 +14,13 @@ interface LastTrackGridItemContentProps {
 }
 
 interface TrackArtworkProps {
-	isDesktop: boolean;
 	isOnline: boolean;
 	trackName: string;
 	safeArtist: string;
 	artworkUrl: string | null;
 	playedAtUnix: number | null;
 	playedAtLabel: string | null;
-	source: 'spotify' | 'ListenBrainz' | 'Search Spotify';
-	isSpotifyArtwork: boolean;
+	source: 'spotify' | 'Search Spotify' | null;
 	spotifyUrl: string | null;
 	spotifyLinkLabel: string;
 }
@@ -58,15 +56,13 @@ export function LastTrackGridItemContent({
 
 	const inner = (
 		<TrackArtwork
-			isDesktop={isDesktop}
 			isOnline={isOnline}
 			trackName={trackName}
 			safeArtist={safeArtist}
 			artworkUrl={artworkUrl}
 			playedAtUnix={playedAtUnix}
 			playedAtLabel={playedAtLabel}
-			source={isSearchLink ? 'Search Spotify' : sourceUrl ? 'spotify' : 'ListenBrainz'}
-			isSpotifyArtwork={Boolean(track.spotifyArtworkUrl)}
+			source={isSearchLink ? 'Search Spotify' : sourceUrl ? 'spotify' : null}
 			spotifyUrl={isDesktop ? sourceUrl : null}
 			spotifyLinkLabel={spotifyLinkLabel}
 		/>
@@ -98,7 +94,6 @@ export function LastTrackGridItemContent({
 }
 
 function TrackArtwork({
-	isDesktop,
 	isOnline,
 	trackName,
 	safeArtist,
@@ -106,61 +101,11 @@ function TrackArtwork({
 	playedAtUnix,
 	playedAtLabel,
 	source,
-	isSpotifyArtwork,
 	spotifyUrl,
 	spotifyLinkLabel,
 }: TrackArtworkProps) {
 	const [failedArtworkUrl, setFailedArtworkUrl] = useState<string>();
 	const visibleArtwork = artworkUrl && artworkUrl !== failedArtworkUrl ? artworkUrl : null;
-	const sizes = '(min-width: 996px) 25vw, 50vw';
-
-	if (visibleArtwork && isSpotifyArtwork) {
-		return (
-			<div className="flex size-full min-h-0 flex-col gap-1.5 bg-card p-2.5">
-				<div className="relative min-h-0 flex-1">
-					<Image
-						src={visibleArtwork}
-						alt=""
-						fill
-						draggable={false}
-						sizes={sizes}
-						className="object-contain"
-						onError={() => setFailedArtworkUrl(visibleArtwork)}
-					/>
-				</div>
-				<TrackText
-					trackName={trackName}
-					safeArtist={safeArtist}
-					onArtwork={false}
-					spotifyUrl={spotifyUrl}
-					spotifyLinkLabel={spotifyLinkLabel}
-				/>
-				<div className="flex min-w-0 flex-wrap items-center justify-between gap-1.5">
-					<SpotifyTextLink
-						url={spotifyUrl}
-						onArtwork={false}
-						ariaLabel={spotifyLinkLabel}
-					>
-						<span className="inline-flex items-center bg-white px-2 py-1">
-							<Image
-								src="/spotify-logo-black.png"
-								alt="Spotify"
-								width={73}
-								height={20}
-							/>
-						</span>
-					</SpotifyTextLink>
-					<ActivityBadge
-						isOnline={isOnline}
-						playedAtUnix={playedAtUnix}
-						playedAtLabel={playedAtLabel}
-						onArtwork={false}
-					/>
-				</div>
-			</div>
-		);
-	}
-
 	const hasArtwork = visibleArtwork !== null;
 
 	return (
@@ -177,8 +122,8 @@ function TrackArtwork({
 						src={visibleArtwork}
 						alt=""
 						fill
-						draggable={isDesktop ? false : undefined}
-						sizes={sizes}
+						draggable={false}
+						sizes="(min-width: 996px) 25vw, 50vw"
 						className="object-cover transition-transform duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] motion-safe:group-hover/music:scale-[1.02] motion-reduce:transition-none"
 						aria-hidden="true"
 						onError={() => setFailedArtworkUrl(visibleArtwork)}
@@ -221,12 +166,14 @@ function TrackArtwork({
 				</>
 			)}
 
-			<SourceLabel
-				source={source}
-				onArtwork={hasArtwork}
-				spotifyUrl={spotifyUrl}
-				spotifyLinkLabel={spotifyLinkLabel}
-			/>
+			{source && (
+				<SourceLabel
+					source={source}
+					onArtwork={hasArtwork}
+					spotifyUrl={spotifyUrl}
+					spotifyLinkLabel={spotifyLinkLabel}
+				/>
+			)}
 			<ActivityBadge
 				isOnline={isOnline}
 				playedAtUnix={playedAtUnix}
@@ -481,12 +428,6 @@ function MusicEmptyState() {
 			<div className="absolute inset-0 grid place-items-center">
 				<Music className="size-10 text-primary/40" aria-hidden="true" />
 			</div>
-			<span
-				className="absolute top-3 left-3 font-mono text-[10px] tracking-wide text-muted-foreground"
-				aria-hidden="true"
-			>
-				ListenBrainz
-			</span>
 			<div className="absolute inset-x-3 bottom-3 z-10 flex flex-col gap-0.5">
 				<p className="text-sm/tight font-semibold text-foreground">No recent music</p>
 			</div>
