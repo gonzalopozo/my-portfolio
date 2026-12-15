@@ -16,6 +16,8 @@ const SPOTIFY_BROWSER_CLEANUP_TIMEOUT_MS = 2_000;
 type SpotifySearchScrapeResult = z.infer<typeof spotifySearchResultSchema>;
 
 export interface SpotifyBrowserPage {
+	bypassServiceWorker: () => Promise<void>;
+	restrictRequests: () => Promise<void>;
 	goto: (
 		url: string,
 		options?: { waitUntil?: 'domcontentloaded'; timeout?: number },
@@ -68,6 +70,10 @@ export async function findExactSpotifyTrackResult(
 		const remaining = () => Math.max(1, Math.ceil(expiresAt - performance.now()));
 		operation = 'page';
 		const page = await withDeadline(browser.newPage(), remaining());
+		operation = 'service-worker-bypass';
+		await withDeadline(page.bypassServiceWorker(), remaining());
+		operation = 'request-interception';
+		await withDeadline(page.restrictRequests(), remaining());
 
 		operation = 'navigation';
 		const navigation = await page.goto(`${searchUrl}/tracks`, {
@@ -130,7 +136,9 @@ export async function findExactSpotifyTrackResult(
 		}
 	} catch (error) {
 		unstable_rethrow(error);
-		result = failedScrape(operation, scrapeFailureCode(operation, error));
+		const browserErrorName = getBrowserErrorName(error);
+		result = failedScrape(operation, scrapeFailureCode(operation, browserErrorName));
+		if (browserErrorName) result.issues[0].browserErrorName = browserErrorName;
 	} finally {
 		if (browser) {
 			try {
@@ -194,13 +202,34 @@ function failedScrape(
 	};
 }
 
-function scrapeFailureCode(operation: MusicIssue['operation'], error: unknown): MusicIssueCode {
+function scrapeFailureCode(
+	operation: MusicIssue['operation'],
+	browserErrorName: MusicIssue['browserErrorName'],
+): MusicIssueCode {
 	if (operation === 'dependency') return 'browser-unavailable';
 	if (operation === 'launch') return 'browser-launch-failed';
-	if (error instanceof Error && error.name === 'TimeoutError') return 'timeout';
+	if (browserErrorName === 'TimeoutError') return 'timeout';
 	if (operation === 'page') return 'browser-page-failed';
+	if (operation === 'service-worker-bypass') return 'browser-service-worker-bypass-failed';
+	if (operation === 'request-interception') return 'browser-request-interception-failed';
 	if (operation === 'navigation') return 'browser-navigation-failed';
 	return 'browser-extraction-failed';
+}
+
+function getBrowserErrorName(error: unknown): MusicIssue['browserErrorName'] {
+	if (!(error instanceof Error)) return undefined;
+	const { name } = error;
+	switch (name) {
+		case 'Error':
+		case 'ProtocolError':
+		case 'TargetCloseError':
+		case 'TimeoutError':
+		case 'TypeError':
+		case 'UnsupportedOperation':
+			return name;
+		default:
+			return undefined;
+	}
 }
 
 /** Closing the browser cancels work that outlives a page-operation deadline. */

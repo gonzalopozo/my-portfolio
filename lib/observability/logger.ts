@@ -1,6 +1,7 @@
 type Fields = {
 	operation: string;
 	classification?: string;
+	browserErrorName?: string;
 	durationMs?: number;
 	requestId?: string;
 	reference?: string;
@@ -22,6 +23,7 @@ export function logOperation(level: 'info' | 'warn' | 'error', fields: Fields) {
 		deployment: safe(process.env.VERCEL_DEPLOYMENT_ID),
 		operation: safe(fields.operation),
 		classification: safe(fields.classification),
+		browserErrorName: safe(fields.browserErrorName),
 		requestId: safe(fields.requestId),
 		reference: safe(fields.reference),
 		durationMs: fields.durationMs,

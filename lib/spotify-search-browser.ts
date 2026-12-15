@@ -120,18 +120,20 @@ export async function createSpotifyBrowserLauncher() {
 			return {
 				async newPage() {
 					const page = await browser.newPage();
-					await page.setBypassServiceWorker(true);
-					await page.setRequestInterception(true);
-					page.on('request', (request) => {
-						const allowed = request.isNavigationRequest()
-							? new URL(request.url()).origin === spotifyOrigin
-							: isSpotifyResource(request.url()) &&
-								request.resourceType() !== 'media';
-						void (allowed ? request.continue() : request.abort()).catch(
-							() => undefined,
-						);
-					});
 					return {
+						bypassServiceWorker: () => page.setBypassServiceWorker(true),
+						async restrictRequests() {
+							await page.setRequestInterception(true);
+							page.on('request', (request) => {
+								const allowed = request.isNavigationRequest()
+									? new URL(request.url()).origin === spotifyOrigin
+									: isSpotifyResource(request.url()) &&
+										request.resourceType() !== 'media';
+								void (allowed ? request.continue() : request.abort()).catch(
+									() => undefined,
+								);
+							});
+						},
 						goto: (url: string, navigation?: GoToOptions) => page.goto(url, navigation),
 						waitForSelector: (selector: string, wait?: WaitForSelectorOptions) =>
 							page.waitForSelector(selector, wait),

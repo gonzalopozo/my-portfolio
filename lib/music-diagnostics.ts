@@ -11,6 +11,7 @@ export function reportMusicIssues(issues: MusicIssue[], correlationId = randomUU
 		logOperation(level, {
 			operation: `music.${issue.integration}.${issue.operation}`,
 			classification: issue.code,
+			browserErrorName: issue.browserErrorName,
 			reference: correlationId,
 			status: issue.httpStatus,
 		});
