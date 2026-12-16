@@ -26,6 +26,7 @@ export function ExperienceLogoField({
 			<div className="flex min-w-0 flex-1 flex-col gap-2">
 				<Label htmlFor="companyLogo">URL del logo de la empresa</Label>
 				<Input
+					key={source ?? ''}
 					type="text"
 					inputMode="url"
 					name="companyLogo"

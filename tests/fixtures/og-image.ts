@@ -19,7 +19,7 @@ export async function ogImageFixture(url: URL): Promise<Response> {
 	}
 	if (url.href === 'https://example.com/ci-og.png') {
 		const bytes = await sharp({
-			create: { width: 1, height: 1, channels: 4, background: 'red' },
+			create: { width: 64, height: 64, channels: 4, background: 'red' },
 		})
 			.png()
 			.toBuffer();

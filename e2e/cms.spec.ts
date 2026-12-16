@@ -1050,6 +1050,7 @@ test('experience logos import, warn on failed replacement and can be removed', a
 
 		await publicPage.goto('/?section=Experience');
 		await expect(publicLogo).toBeVisible();
+		await publicLogo.scrollIntoViewIfNeeded();
 		await expect
 			.poll(() => publicLogo.evaluate((image) => (image as HTMLImageElement).naturalWidth))
 			.toBeGreaterThan(0);
