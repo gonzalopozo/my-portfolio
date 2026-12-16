@@ -53,6 +53,7 @@ export interface PublicExperienceData {
 	startDate: Date | null;
 	endDate: Date | null;
 	location: string | null;
+	googleMapsUrl: string | null;
 	experienceSkills: { skill: Skill }[];
 }
 

@@ -134,6 +134,20 @@ export default async function NewExperienceDashboardPage() {
 							/>
 						</div>
 
+						<div className="space-y-2">
+							<Label htmlFor="googleMapsUrl">URL de Google Maps</Label>
+							<Input
+								type="url"
+								name="googleMapsUrl"
+								id="googleMapsUrl"
+								placeholder="https://maps.app.goo.gl/…"
+								aria-describedby="google-maps-url-help"
+							/>
+							<p id="google-maps-url-help" className="text-xs text-muted-foreground">
+								Opcional. Pega el enlace de Google Maps para la ubicación.
+							</p>
+						</div>
+
 						{/* Skills Field */}
 						<div className="space-y-2">
 							<Label>Tecnologías utilizadas</Label>

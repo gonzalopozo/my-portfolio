@@ -34,6 +34,7 @@ const experienceFormInput = formDataInput(experienceSchema, (formData) => ({
 	startDate: formData.get('startDate') ?? undefined,
 	endDate: formData.get('endDate') ?? undefined,
 	location: formData.get('location') ?? undefined,
+	googleMapsUrl: formData.get('googleMapsUrl') ?? undefined,
 	skillIds: formData.getAll('skillIds'),
 }));
 
@@ -98,6 +99,7 @@ export async function updateExperience(id: number, formData: FormData): Promise<
 			companyLogo,
 			companyUrl,
 			location,
+			googleMapsUrl,
 			startDate,
 			endDate,
 			...fields
@@ -112,6 +114,7 @@ export async function updateExperience(id: number, formData: FormData): Promise<
 						companyUrl: companyUrl ?? null,
 						companyLogo: companyLogo ?? null,
 						location: location ?? null,
+						googleMapsUrl: googleMapsUrl ?? null,
 						startDate: startDate ?? null,
 						endDate: endDate ?? null,
 						updatedAt: nextExperienceRevision(),

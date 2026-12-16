@@ -1,3 +1,4 @@
+import { safeGoogleMapsUrl } from '@/lib/security/google-maps-url';
 import { z } from '@/lib/zod';
 import {
 	optionalHttpsUrlSchema,
@@ -30,7 +31,15 @@ export const experienceSchema = z
 		startDate: optionalDate,
 		endDate: optionalDate,
 		location: optionalTextSchema(200),
+		googleMapsUrl: optionalTextSchema(2048).refine(
+			(value) => value === undefined || safeGoogleMapsUrl(value) !== undefined,
+			{ error: 'Introduce un enlace HTTPS de Google Maps.' },
+		),
 		skillIds: skillIdsSchema,
+	})
+	.refine((data) => !data.googleMapsUrl || Boolean(data.location), {
+		path: ['location'],
+		message: 'Introduce la ubicación para mostrar el enlace de Google Maps.',
 	})
 	.refine((data) => !data.startDate || !data.endDate || data.endDate >= data.startDate, {
 		path: ['endDate'],

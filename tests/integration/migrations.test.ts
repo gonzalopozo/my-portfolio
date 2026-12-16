@@ -152,3 +152,20 @@ it('preserves a legacy experience logo source with both hosted fields initially 
 		legacy.client.close();
 	}
 });
+
+it('preserves old experience locations without a Maps URL', async () => {
+	const legacy = openDatabase({ url: `file:${fixture.directory}/legacy-location.db` });
+	try {
+		await applyMigrations(legacy.client, false, 11);
+		await legacy.client.execute({
+			sql: 'INSERT INTO experiences (role, company, description, location) VALUES (?, ?, ?, ?)',
+			args: ['Developer', 'Fixture Company', 'Legacy experience', 'Madrid, España'],
+		});
+		await applyMigrations(legacy.client);
+		expect(await legacy.db.select().from(experiences)).toMatchObject([
+			{ location: 'Madrid, España', googleMapsUrl: null },
+		]);
+	} finally {
+		legacy.client.close();
+	}
+});
