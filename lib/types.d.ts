@@ -40,7 +40,7 @@ export interface SocialLinkInfo {
 	updatedAt: Date;
 }
 
-export interface ExperienceData {
+export interface PublicExperienceData {
 	id: number;
 	description: string;
 	order: number;
@@ -49,11 +49,16 @@ export interface ExperienceData {
 	role: string;
 	company: string;
 	companyUrl: string | null;
-	companyLogo: string | null;
+	companyLogoBlobUrl: string | null;
 	startDate: Date | null;
 	endDate: Date | null;
 	location: string | null;
 	experienceSkills: { skill: Skill }[];
+}
+
+export interface ExperienceData extends PublicExperienceData {
+	companyLogo: string | null;
+	companyLogoImportedFrom: string | null;
 }
 
 export interface Settings {

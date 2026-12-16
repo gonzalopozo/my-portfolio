@@ -3,6 +3,7 @@ import type { CSSProperties, ReactNode } from 'react';
 import { ColorPickerStory, SkillsMultiSelectStory, SortableTableStory } from './admin-stories';
 import {
 	experience,
+	experienceLogoUrl,
 	longExperienceDescription,
 	narrowSkills,
 	project,
@@ -164,6 +165,27 @@ export const stories: Record<string, ReactNode> = {
 						...experience,
 						id: 2,
 						role: 'Full-Stack Developer',
+						description: longExperienceDescription,
+						experienceSkills: experienceSkills.map((skill) => ({ skill })),
+					}}
+				/>
+			</GridItem>
+		</PortfolioSectionProvider>
+	),
+	'experience-logo': (
+		<PortfolioSectionProvider>
+			<GridItem
+				variant="experience"
+				sizing="responsive"
+				style={cardSize(420)}
+				className="md:h-71.75"
+			>
+				<ExperienceGridItemContent
+					experience={{
+						...experience,
+						role: 'Senior Engineering Lead for Platform Accessibility',
+						company: 'Example Studio for Distributed Product Engineering',
+						companyLogoBlobUrl: experienceLogoUrl,
 						description: longExperienceDescription,
 						experienceSkills: experienceSkills.map((skill) => ({ skill })),
 					}}

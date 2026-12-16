@@ -2,7 +2,7 @@ import { resolve } from 'node:path';
 import sharp from 'sharp';
 
 /** Shared by the isolated network harness and the pinned OG transport. */
-export async function ogImageFixture(url: URL, size = 1): Promise<Response> {
+export async function ogImageFixture(url: URL, size = 64): Promise<Response> {
 	const directory = resolve(/* turbopackIgnore: true */ process.env.TEST_FIXTURE_DIRECTORY ?? '');
 	if (
 		process.env.PORTFOLIO_TEST_BUILD !== 'true' ||
@@ -24,6 +24,11 @@ export async function ogImageFixture(url: URL, size = 1): Promise<Response> {
 			.png()
 			.toBuffer();
 		return new Response(new Uint8Array(bytes), { headers: { 'content-type': 'image/png' } });
+	}
+	if (url.href === 'https://example.com/ci-logo-unsupported.svg') {
+		return new Response('<svg xmlns="http://www.w3.org/2000/svg"></svg>', {
+			headers: { 'content-type': 'image/svg+xml' },
+		});
 	}
 	throw new Error('Unexpected OG fixture request.');
 }

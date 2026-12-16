@@ -13,17 +13,23 @@ import { and, eq, inArray, sql } from 'drizzle-orm';
 import { redirect } from 'next/navigation';
 import { revalidatePath, updateTag } from 'next/cache';
 import { PUBLIC_EXPERIENCES_CACHE_TAG } from '@/lib/cache-tags';
-
-interface ExperienceSkill {
-	experienceId: number;
-	skillId: number;
-}
+import {
+	experienceLogoColumns,
+	importExperienceLogo,
+	nextExperienceRevision,
+	recordExperienceLogoCleanup,
+} from '@/lib/experience-logo';
+import { experienceDashboardRedirect } from '@/lib/experience-logo-feedback';
 
 const experienceFormInput = formDataInput(experienceSchema, (formData) => ({
 	role: formData.get('role') ?? undefined,
 	company: formData.get('company') ?? undefined,
 	companyUrl: formData.get('companyUrl') ?? undefined,
-	companyLogo: formData.get('companyLogo') ?? undefined,
+	companyLogo:
+		formData.get('logoAction') === 'remove'
+			? undefined
+			: (formData.get('companyLogo') ?? undefined),
+	logoAction: formData.get('logoAction') ?? undefined,
 	description: formData.get('description') ?? undefined,
 	startDate: formData.get('startDate') ?? undefined,
 	endDate: formData.get('endDate') ?? undefined,
@@ -31,69 +37,55 @@ const experienceFormInput = formDataInput(experienceSchema, (formData) => ({
 	skillIds: formData.getAll('skillIds'),
 }));
 
+function invalidateExperiences() {
+	updateTag(PUBLIC_EXPERIENCES_CACHE_TAG);
+	revalidatePath('/');
+	revalidatePath('/dashboard/experiences');
+}
+
 export async function createExperience(formData: FormData): Promise<AdminActionResult> {
+	let destination: string;
 	try {
 		await requireAdmin();
 		const parsed = experienceFormInput.safeParse(formData);
 		if (!parsed.success) return validationFailure(parsed.error);
 
-		const {
-			role,
-			company,
-			companyUrl,
-			companyLogo,
-			description,
-			startDate,
-			endDate,
-			location,
-			skillIds,
-		} = parsed.data;
+		const { skillIds, logoAction, companyLogo, ...fields } = parsed.data;
+		if (logoAction) return { serverError: ADMIN_ACTION_ERROR };
 
-		await observeOperation('cms.experiences.mutate', () =>
+		const experience = await observeOperation('cms.experiences.mutate', () =>
 			db.transaction(async (tx) => {
-				const result = await tx
+				const [result] = await tx
 					.select({ maxOrder: sql<number>`COALESCE(MAX(${experiences.order}), 0)` })
 					.from(experiences);
-				const newOrder = result[0].maxOrder + 1;
-
-				const experienceSkillsData = skillIds;
-
-				const experienceIdData = await tx
+				const [created] = await tx
 					.insert(experiences)
 					.values({
-						role,
-						company,
-						companyUrl: companyUrl ?? null,
+						...fields,
 						companyLogo: companyLogo ?? null,
-						description,
-						startDate: startDate ?? null,
-						endDate: endDate ?? null,
-						location: location ?? null,
-						order: newOrder,
+						order: result.maxOrder + 1,
 					})
-					.returning({ insertedId: experiences.id });
-
-				const experienceSkillsInsert: ExperienceSkill[] = experienceSkillsData.map(
-					(skill) => {
-						return { experienceId: experienceIdData[0].insertedId, skillId: skill };
-					},
-				);
-
-				if (experienceSkillsInsert.length) {
-					await tx.insert(experienceSkills).values(experienceSkillsInsert);
+					.returning(experienceLogoColumns);
+				if (skillIds.length) {
+					await tx
+						.insert(experienceSkills)
+						.values(skillIds.map((skillId) => ({ experienceId: created.id, skillId })));
 				}
+				return created;
 			}),
 		);
 
-		updateTag(PUBLIC_EXPERIENCES_CACHE_TAG);
-		revalidatePath('/');
+		const outcome = await importExperienceLogo(experience);
+		invalidateExperiences();
+		destination = experienceDashboardRedirect(experience.id, 'create', outcome);
 	} catch (error) {
 		return unexpectedActionFailure(error);
 	}
-	redirect('/dashboard/experiences');
+	redirect(destination);
 }
 
 export async function updateExperience(id: number, formData: FormData): Promise<AdminActionResult> {
+	let destination: string;
 	try {
 		await requireAdmin();
 		const parsed = experienceFormInput.safeParse(formData);
@@ -101,96 +93,107 @@ export async function updateExperience(id: number, formData: FormData): Promise<
 		if (!entityIdSchema.safeParse(id).success) return { serverError: ADMIN_ACTION_ERROR };
 
 		const {
-			role,
-			company,
-			companyUrl,
+			skillIds,
+			logoAction,
 			companyLogo,
-			description,
+			companyUrl,
+			location,
 			startDate,
 			endDate,
-			location,
-			skillIds,
+			...fields
 		} = parsed.data;
 
-		await observeOperation('cms.experiences.mutate', () =>
+		const experience = await observeOperation('cms.experiences.mutate', () =>
 			db.transaction(async (tx) => {
-				const experienceIdData = await tx
+				const [updated] = await tx
 					.update(experiences)
 					.set({
-						role,
-						company,
+						...fields,
 						companyUrl: companyUrl ?? null,
 						companyLogo: companyLogo ?? null,
-						description,
+						location: location ?? null,
 						startDate: startDate ?? null,
 						endDate: endDate ?? null,
-						location: location ?? null,
+						updatedAt: nextExperienceRevision(),
 					})
 					.where(eq(experiences.id, id))
-					.returning({ insertedId: experiences.id });
+					.returning(experienceLogoColumns);
+				if (!updated) throw new Error('Experience not found.');
 
-				if (!experienceIdData[0]) throw new Error('Experience not found.');
-				const experienceSkillsData = skillIds;
-
-				const experienceSkillsToReview: ExperienceSkill[] = experienceSkillsData.map(
-					(skill) => {
-						return { experienceId: experienceIdData[0].insertedId, skillId: skill };
-					},
-				);
-
-				const formerExperienceSkills: ExperienceSkill[] =
-					await tx.query.experienceSkills.findMany({
-						where: eq(experienceSkills.experienceId, id),
-						columns: {
-							experienceId: true,
-							skillId: true,
-						},
-					});
-
-				const formerExperienceSkillIds = new Set(
-					formerExperienceSkills.map((skill) => skill.skillId),
-				);
-				const experienceSkillsToInsert = experienceSkillsToReview.filter(
-					(skillToReview) => !formerExperienceSkillIds.has(skillToReview.skillId),
-				);
-
-				if (experienceSkillsToInsert.length > 0) {
-					await tx.insert(experienceSkills).values(experienceSkillsToInsert);
+				if (
+					!companyLogo &&
+					(updated.companyLogoBlobUrl || updated.companyLogoImportedFrom)
+				) {
+					await tx
+						.update(experiences)
+						.set({
+							companyLogoBlobUrl: null,
+							companyLogoImportedFrom: null,
+							updatedAt: experiences.updatedAt,
+						})
+						.where(eq(experiences.id, id));
+					await recordExperienceLogoCleanup(tx, id, updated.companyLogoBlobUrl);
 				}
 
-				const nextExperienceSkillIds = new Set(
-					experienceSkillsToReview.map((skill) => skill.skillId),
-				);
-				const experienceSkillIdsToDelete = formerExperienceSkills.reduce<number[]>(
-					(skillIds, formerSkill) => {
-						if (!nextExperienceSkillIds.has(formerSkill.skillId)) {
-							skillIds.push(formerSkill.skillId);
-						}
+				const previousSkills = await tx.query.experienceSkills.findMany({
+					where: eq(experienceSkills.experienceId, id),
+					columns: { skillId: true },
+				});
+				const previousIds = new Set(previousSkills.map(({ skillId }) => skillId));
+				const nextIds = new Set(skillIds);
+				const added = skillIds.filter((skillId) => !previousIds.has(skillId));
+				const removed = previousSkills
+					.map(({ skillId }) => skillId)
+					.filter((skillId) => !nextIds.has(skillId));
 
-						return skillIds;
-					},
-					[],
-				);
-
-				if (experienceSkillIdsToDelete.length > 0) {
+				if (added.length) {
+					await tx
+						.insert(experienceSkills)
+						.values(added.map((skillId) => ({ experienceId: id, skillId })));
+				}
+				if (removed.length) {
 					await tx
 						.delete(experienceSkills)
 						.where(
 							and(
 								eq(experienceSkills.experienceId, id),
-								inArray(experienceSkills.skillId, experienceSkillIdsToDelete),
+								inArray(experienceSkills.skillId, removed),
 							),
 						);
 				}
+				return updated;
 			}),
 		);
 
-		updateTag(PUBLIC_EXPERIENCES_CACHE_TAG);
-		revalidatePath('/');
+		const outcome = await importExperienceLogo(experience, logoAction === 'refresh');
+		invalidateExperiences();
+		destination = experienceDashboardRedirect(id, 'update', outcome);
 	} catch (error) {
 		return unexpectedActionFailure(error);
 	}
-	redirect('/dashboard/experiences');
+	redirect(destination);
+}
+
+export async function retryExperienceLogo(id: number): Promise<AdminActionResult> {
+	let destination: string;
+	try {
+		await requireAdmin();
+		if (!entityIdSchema.safeParse(id).success) return { serverError: ADMIN_ACTION_ERROR };
+
+		const [experience] = await db
+			.update(experiences)
+			.set({ updatedAt: nextExperienceRevision() })
+			.where(eq(experiences.id, id))
+			.returning(experienceLogoColumns);
+		if (!experience) return { serverError: ADMIN_ACTION_ERROR };
+
+		const outcome = await importExperienceLogo(experience, true);
+		invalidateExperiences();
+		destination = experienceDashboardRedirect(id, 'retry', outcome);
+	} catch (error) {
+		return unexpectedActionFailure(error);
+	}
+	redirect(destination);
 }
 
 export async function deleteExperience(id: number): Promise<AdminActionResult> {
@@ -200,12 +203,16 @@ export async function deleteExperience(id: number): Promise<AdminActionResult> {
 		if (!parsedId.success) return validationFailure(parsedId.error);
 
 		await observeOperation('cms.experiences.delete', () =>
-			db.delete(experiences).where(eq(experiences.id, id)),
+			db.transaction(async (tx) => {
+				const [deleted] = await tx
+					.delete(experiences)
+					.where(eq(experiences.id, id))
+					.returning({ logo: experiences.companyLogoBlobUrl });
+				if (deleted) await recordExperienceLogoCleanup(tx, id, deleted.logo);
+			}),
 		);
 
-		updateTag(PUBLIC_EXPERIENCES_CACHE_TAG);
-		revalidatePath('/');
-		revalidatePath('/dashboard/experiences');
+		invalidateExperiences();
 		return {};
 	} catch (error) {
 		return unexpectedActionFailure(error);

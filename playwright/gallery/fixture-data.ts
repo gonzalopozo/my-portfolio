@@ -1,4 +1,4 @@
-import type { ExperienceData, PublicProjectInfo, Skill, Track } from '@/lib/types';
+import type { PublicExperienceData, PublicProjectInfo, Skill, Track } from '@/lib/types';
 
 export const longSkillName = 'Distributed application architecture and release engineering';
 
@@ -9,12 +9,12 @@ export const longExperienceDescription =
 		.slice(0, 9_000)
 		.padEnd(10_000 - experienceEnding.length, 'x') + experienceEnding;
 
-export const experience: ExperienceData = {
+export const experience: PublicExperienceData = {
 	id: 1,
 	role: 'Frontend Engineer',
 	company: 'Example Studio',
 	companyUrl: null,
-	companyLogo: null,
+	companyLogoBlobUrl: null,
 	description: [
 		'Built accessible interfaces that helped a distributed team review and publish work.',
 		'Reviewed the backlog.',
@@ -67,3 +67,6 @@ export const track = {
 	playedAtUnix: null,
 	playedAtLabel: null,
 } satisfies Track;
+
+export const experienceLogoUrl =
+	'https://fixture.public.blob.vercel-storage.com/experience-logos/1-123-12345678-1234-1234-1234-123456789abc.webp';

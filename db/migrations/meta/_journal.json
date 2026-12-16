@@ -71,6 +71,13 @@
 			"when": 1797255838654,
 			"tag": "0009_music_playback",
 			"breakpoints": true
+		},
+		{
+			"idx": 10,
+			"version": "6",
+			"when": 1797377388679,
+			"tag": "0010_experience_logos",
+			"breakpoints": true
 		}
 	]
 }

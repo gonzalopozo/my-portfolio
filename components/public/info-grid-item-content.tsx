@@ -26,13 +26,17 @@ const ACTION_CLASS_NAME =
 
 export function InfoGridItemContent({ infoAboutMe }: InfoGridItemContentProps) {
 	const [hoverEmojiLoaded, setHoverEmojiLoaded] = useState(false);
+	const [showHoverEmoji, setShowHoverEmoji] = useState(false);
 	const isEmployed = infoAboutMe.isEmployed ?? false;
 	const statusLabel =
 		infoAboutMe.statusMessage?.trim() || (isEmployed ? 'Working' : 'Open to Work');
 	const cvUrl = safeWebUrl(infoAboutMe.resumeUrl);
 
 	return (
-		<div className="group/intro grid min-w-0 grid-cols-[clamp(7rem,32vw,8rem)_minmax(0,1fr)] items-center gap-x-4 gap-y-3 p-5 md:size-full md:min-h-0 md:grid-cols-[minmax(0,2fr)_minmax(0,3fr)] md:grid-rows-[minmax(0,1fr)_auto] md:gap-x-5">
+		<div
+			onMouseEnter={() => setShowHoverEmoji(true)}
+			className="group/intro grid min-w-0 grid-cols-[clamp(7rem,32vw,8rem)_minmax(0,1fr)] items-center gap-x-4 gap-y-3 p-5 md:size-full md:min-h-0 md:grid-cols-[minmax(0,2fr)_minmax(0,3fr)] md:grid-rows-[minmax(0,1fr)_auto] md:gap-x-5"
+		>
 			<div className="relative col-start-1 row-start-1 aspect-square w-full max-w-56 justify-self-center md:aspect-auto md:h-full md:max-h-56">
 				<Image
 					src={emoji}
@@ -46,19 +50,21 @@ export function InfoGridItemContent({ infoAboutMe }: InfoGridItemContentProps) {
 						hoverEmojiLoaded && 'pointer-fine:group-hover/intro:opacity-0',
 					)}
 				/>
-				<Image
-					src={hoverEmoji}
-					alt=""
-					aria-hidden="true"
-					fill
-					sizes={EMOJI_SIZES}
-					onLoad={() => setHoverEmojiLoaded(true)}
-					className={cn(
-						EMOJI_CLASS_NAME,
-						'hidden opacity-0 [@media(hover:hover)_and_(pointer:fine)]:block',
-						hoverEmojiLoaded && 'pointer-fine:group-hover/intro:opacity-100',
-					)}
-				/>
+				{showHoverEmoji && (
+					<Image
+						src={hoverEmoji}
+						alt=""
+						aria-hidden="true"
+						fill
+						sizes={EMOJI_SIZES}
+						onLoad={() => setHoverEmojiLoaded(true)}
+						className={cn(
+							EMOJI_CLASS_NAME,
+							'hidden opacity-0 [@media(hover:hover)_and_(pointer:fine)]:block',
+							hoverEmojiLoaded && 'pointer-fine:group-hover/intro:opacity-100',
+						)}
+					/>
+				)}
 			</div>
 
 			<div

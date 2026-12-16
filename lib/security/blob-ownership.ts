@@ -1,17 +1,20 @@
 const projectImagePath =
 	/^\/og-images\/([0-9]+)-[0-9]+(?:-[A-Za-z0-9]+)?\.(?:png|jpg|jpeg|webp|gif|avif)$/;
 
-/** Reads and deletions require the configured store and a project-owned path. */
-export function isProjectImageUrl(
+const experienceLogoPath =
+	/^\/experience-logos\/([0-9]+)-[0-9]+-[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}\.webp$/;
+
+function isOwnedBlobUrl(
 	value: string,
-	projectId: number | undefined,
+	ownerId: number | undefined,
 	origin: string | undefined,
+	pathPattern: RegExp,
 ) {
-	if (!projectId || !Number.isSafeInteger(projectId) || projectId < 1 || !origin) return false;
+	if (!ownerId || !Number.isSafeInteger(ownerId) || ownerId < 1 || !origin) return false;
 	try {
 		const configured = new URL(origin);
 		const url = new URL(value);
-		const imagePath = projectImagePath.exec(url.pathname);
+		const imagePath = pathPattern.exec(url.pathname);
 		return (
 			configured.protocol === 'https:' &&
 			configured.hostname.endsWith('.public.blob.vercel-storage.com') &&
@@ -25,9 +28,27 @@ export function isProjectImageUrl(
 			!url.password &&
 			!url.search &&
 			!url.hash &&
-			imagePath?.[1] === String(projectId)
+			imagePath?.[1] === String(ownerId)
 		);
 	} catch {
 		return false;
 	}
+}
+
+export function isProjectImageUrl(
+	value: string,
+	projectId: number | undefined,
+	origin: string | undefined,
+) {
+	return isOwnedBlobUrl(value, projectId, origin, projectImagePath);
+}
+
+export function isExperienceLogoUrl(
+	value: string,
+	experienceId: number,
+	origin: string | undefined,
+) {
+	if (!isOwnedBlobUrl(value, experienceId, origin, experienceLogoPath)) return false;
+	const url = new URL(value);
+	return value === `${url.origin}${url.pathname}`;
 }

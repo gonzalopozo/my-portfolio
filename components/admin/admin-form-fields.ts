@@ -11,7 +11,7 @@ export const EXPERIENCE_FIELDS = {
 	role: 'Puesto / Cargo',
 	company: 'Empresa',
 	companyUrl: 'URL de la empresa',
-	companyLogo: 'Logo de la empresa',
+	companyLogo: 'URL del logo de la empresa',
 	description: 'Descripción',
 	startDate: 'Fecha de inicio',
 	endDate: 'Fecha de fin',

@@ -48,5 +48,10 @@
 		"tag": "0009_music_playback",
 		"sha256": "f1e29b10fc514a74719d8b9597ee2e9961db3c488f3cd0422d5ac02d3afd0c3f",
 		"kind": "expand"
+	},
+	{
+		"tag": "0010_experience_logos",
+		"sha256": "bea10afa658075e22dec5821e3a4cdb382841ace4b4ccdadf06743613958b3af",
+		"kind": "expand"
 	}
 ]
