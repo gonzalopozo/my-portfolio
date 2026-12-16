@@ -120,7 +120,7 @@ test('long text opens outside the fixed card with a scrollable body and a reacha
 	const dialog = page.getByRole('dialog', { name: fullStackTitle });
 	const details = dialog.getByRole('region', { name: 'Experience details' });
 	await expect(dialog.getByRole('heading', { name: fullStackTitle })).toBeFocused();
-	await expect(details).toHaveJSProperty('scrollTop', 0);
+	await expect.poll(() => details.evaluate((region) => region.scrollTop)).toBe(0);
 	const description = details.getByText('End of the experience description.', { exact: false });
 	await expect(description).toHaveText(longExperienceDescription);
 	await expect(details.getByText('Docker', { exact: true })).toBeAttached();
@@ -189,7 +189,7 @@ test('focuses and scrolls the shared dialog according to the active trigger', as
 			expect(await details.evaluate((element) => element.scrollTop)).toBeGreaterThan(0);
 		} else {
 			await expect(dialog.getByRole('heading', { name: fullStackTitle })).toBeFocused();
-			await expect(details).toHaveJSProperty('scrollTop', 0);
+			await expect.poll(() => details.evaluate((region) => region.scrollTop)).toBe(0);
 		}
 		await page.keyboard.press('Escape');
 		await expect(dialog).toBeHidden();
