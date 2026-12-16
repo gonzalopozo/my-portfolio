@@ -42,18 +42,19 @@ const OPERATION_LABELS: Record<MusicOperationStatus, string> = {
 	failed: 'Error',
 };
 const INTEGRATION_LABELS: Record<MusicIntegration, string> = {
-	'listenbrainz-playing-now': 'Sonando en ListenBrainz',
-	'listenbrainz-history': 'Historial de ListenBrainz',
-	'cover-art-archive': 'Cover Art Archive',
+	pano: 'Recepción de Pano',
+	'spotify-search': 'Búsqueda en Spotify',
 	'spotify-artwork': 'Portada de Spotify',
+	realtime: 'Entrega en directo',
 };
 
 function integrationDescription(result: MusicIntegrationStatus, status: MusicStatus): string {
 	if (result.status === 'success') return 'La consulta se completó correctamente.';
 	if (result.status === 'failed') return 'La consulta no pudo completarse.';
 	if (result.status === 'empty') {
-		if (result.integration === 'listenbrainz-playing-now') return 'No hay una canción sonando.';
-		if (result.integration === 'listenbrainz-history') return 'No hay canciones recientes.';
+		if (result.integration === 'pano') return 'Todavía no se ha recibido ninguna canción.';
+		if (result.integration === 'spotify-search')
+			return 'No se encontró una coincidencia exacta.';
 		return 'No hay una portada disponible para esta canción.';
 	}
 	if (status === 'unavailable' || status === 'empty') {
@@ -83,13 +84,13 @@ export function MusicStatusPanel({ diagnostics }: { diagnostics: MusicDiagnostic
 						</Badge>
 					</div>
 					<CardDescription>
-						Resultado guardado de la misma consulta que usa la tarjeta pública. Se
-						actualiza al consultar la música o al pulsar «Actualizar estado».
+						Estado de la tarjeta pública. Pulsa «Actualizar estado» para volver a
+						intentar obtener la portada si falta.
 					</CardDescription>
 				</CardHeader>
 				<CardContent className="flex flex-col gap-5">
 					{diagnostics.status === 'unavailable' && (
-						<p>La canción se mostrará cuando haya datos disponibles en ListenBrainz.</p>
+						<p>Comprueba la conexión de Pano con el portfolio.</p>
 					)}
 					{diagnostics.status === 'degraded' && (
 						<p>
@@ -127,7 +128,23 @@ export function MusicStatusPanel({ diagnostics }: { diagnostics: MusicDiagnostic
 					<dl className="flex flex-col gap-2 text-sm">
 						<div>
 							<dt className="text-muted-foreground">
-								Último intento (hora de Madrid)
+								Última recepción de Pano (hora de Madrid)
+							</dt>
+							<dd>
+								{diagnostics.lastReceiptAt ? (
+									<time dateTime={diagnostics.lastReceiptAt}>
+										{checkedAtFormatter.format(
+											new Date(diagnostics.lastReceiptAt),
+										)}
+									</time>
+								) : (
+									'Sin recepciones'
+								)}
+							</dd>
+						</div>
+						<div>
+							<dt className="text-muted-foreground">
+								Última consulta (hora de Madrid)
 							</dt>
 							<dd>
 								<time dateTime={diagnostics.checkedAt}>{checkedAt}</time>

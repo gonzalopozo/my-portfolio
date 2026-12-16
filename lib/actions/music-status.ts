@@ -1,16 +1,17 @@
 'use server';
 
-import { revalidatePath, updateTag } from 'next/cache';
+import { revalidatePath } from 'next/cache';
 import { unstable_rethrow } from 'next/navigation';
 import { requireAdmin } from '@/lib/admin';
 import { unexpectedActionFailure } from '@/lib/actions/errors';
 import type { AdminActionResult } from '@/lib/actions/result';
-import { MUSIC_CACHE_TAG } from '@/lib/cache-tags';
+import { enrichCurrentMusic } from '@/lib/music-enrichment';
+import { isPanoConfigured } from '@/lib/pano-playback';
 import { reportMusicIssues } from '@/lib/music-diagnostics';
 import { MUSIC_ISSUE_MESSAGES } from '@/lib/music-status';
 import { getMusicSnapshot } from '@/lib/queries/music';
 
-/** Expire and reload the shared music cache after authorization. */
+/** Retry artwork for the current track after authorization. */
 export async function refreshMusicStatus(): Promise<AdminActionResult<{ message: string }>> {
 	try {
 		await requireAdmin();
@@ -18,11 +19,9 @@ export async function refreshMusicStatus(): Promise<AdminActionResult<{ message:
 		return unexpectedActionFailure(error);
 	}
 
-	// This action accepts no input; no client data controls the cache tag or request.
 	try {
-		updateTag(MUSIC_CACHE_TAG);
+		if (isPanoConfigured()) await enrichCurrentMusic(undefined, true);
 		const snapshot = await getMusicSnapshot();
-		revalidatePath('/');
 		revalidatePath('/dashboard/music-status');
 		return {
 			data: {

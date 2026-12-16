@@ -719,64 +719,6 @@ test(
 	},
 );
 
-test(
-	'music refresh handles a provider failure and subsequent recovery',
-	{ lock: 'music-scenario' },
-	async ({ page }) => {
-		const musicStatusPath = '/dashboard/music-status';
-		const panel = page.getByRole('region', { name: 'Estado de las integraciones' });
-		const refreshButton = panel.getByRole('button', { name: 'Actualizar estado', exact: true });
-		const music = page.locator('[data-portfolio-card="music"]');
-
-		async function refreshMusic(expectedFeedback = 'Estado actualizado.') {
-			const [response] = await Promise.all([
-				page.waitForResponse(
-					(response) =>
-						response.request().method() === 'POST' &&
-						new URL(response.url()).pathname === musicStatusPath,
-				),
-				refreshButton.click(),
-			]);
-			expect(response.ok()).toBe(true);
-			await response.finished();
-			// The previous badge can remain visible while the shared cache is refreshing.
-			await expect(panel.getByRole('status')).toHaveText(expectedFeedback);
-		}
-
-		await login(page);
-		try {
-			// Warm the homepage with the empty state before refreshing the provider data.
-			await page.goto('/');
-			await expect(music.getByText('No recent music', { exact: true })).toBeVisible();
-			await page.goto(musicStatusPath);
-			await expect(panel.getByText('Sin canciones recientes', { exact: true })).toBeVisible();
-			await writeFixtureScenario('music.txt', 'failure');
-			await refreshMusic(
-				'Estado actualizado. Hay incidencias en la integración; consulta los detalles.',
-			);
-			await expect(panel.getByText('No disponible', { exact: true })).toBeVisible();
-			await writeFixtureScenario('music.txt', 'playing');
-			await refreshMusic();
-			await expect(panel.getByText('Operativa', { exact: true })).toBeVisible();
-			await page.goto('/');
-			await expect(music.getByText('Come Together', { exact: true })).toBeVisible();
-			await expect(music.getByText('Currently playing', { exact: true })).toBeAttached();
-
-			await page.goto(musicStatusPath);
-			await writeFixtureScenario('music.txt', 'history');
-			await refreshMusic();
-			await page.goto('/');
-			await expect(music.getByText('Come Together', { exact: true })).toBeVisible();
-			await expect(music.getByText('Last played', { exact: true })).toBeAttached();
-		} finally {
-			await writeFixtureScenario('music.txt', 'empty');
-			await page.goto(musicStatusPath);
-			await refreshMusic();
-			await expect(panel.getByText('Sin canciones recientes', { exact: true })).toBeVisible();
-		}
-	},
-);
-
 for (const entity of [
 	{
 		path: 'projects',

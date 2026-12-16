@@ -1,4 +1,4 @@
-interface SpotifyTrackSearchInput {
+export interface SpotifyTrackSearchInput {
 	trackName: string;
 	artistName: string | null;
 	albumName: string | null;
@@ -23,7 +23,7 @@ function sanitizeSpotifySearchTerm(value: unknown): string | null {
 }
 
 /** Provider links must stay on HTTPS allowlisted origins, without credentials. */
-export function parseMusicProviderUrl(value: unknown): URL | null {
+function parseMusicProviderUrl(value: unknown): URL | null {
 	if (typeof value !== 'string' || value.length > 2048 || /[\u0000-\u001f\u007f]/.test(value)) {
 		return null;
 	}
