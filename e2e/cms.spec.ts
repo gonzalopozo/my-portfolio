@@ -232,6 +232,8 @@ test('experience validation keeps edits and lists both corrections inline', asyn
 		await page.goto('/dashboard/experiences/new');
 		const roleField = page.getByLabel('Puesto / Cargo');
 		const logo = page.getByLabel('URL del logo de la empresa', { exact: true });
+		const mapsUrl = page.getByLabel('URL de Google Maps', { exact: true });
+		const location = page.getByLabel('Ubicación', { exact: true });
 		const endDate = page.getByLabel('Fecha de fin');
 		const submit = page.getByRole('button', { name: 'Crear experiencia', exact: true });
 		await roleField.fill(role);
@@ -262,12 +264,18 @@ test('experience validation keeps edits and lists both corrections inline', asyn
 		await expect(endDate).toHaveAccessibleDescription(/Debe ser igual o posterior/);
 		await expect(page.locator('[data-sonner-toast]')).toHaveCount(0);
 
+		await location.fill('Madrid');
+		await mapsUrl.fill('https://maps.app.goo.gl/fixture-madrid');
 		await logo.clear();
 		await endDate.fill('2025-03-01');
 		await submit.click();
 		await expect(page).toHaveURL(/\/dashboard\/experiences$/);
-		await expect(page.getByRole('row').filter({ hasText: role })).toBeVisible();
+		const row = page.getByRole('row').filter({ hasText: role });
+		await expect(row).toBeVisible();
 		await expect(alert).toHaveCount(0);
+		await row.getByRole('link', { name: 'Editar' }).click();
+		await expect(location).toHaveValue('Madrid');
+		await expect(mapsUrl).toHaveValue('https://maps.app.goo.gl/fixture-madrid');
 	} finally {
 		await deleteOwnedRows(page, 'experiences', [role]);
 	}

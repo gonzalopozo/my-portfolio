@@ -16,6 +16,7 @@ const experience: PublicExperienceData = {
 	companyUrl: 'https://example.com',
 	companyLogoBlobUrl: null,
 	location: 'Madrid',
+	googleMapsUrl: null,
 	startDate: new Date('2023-01-01'),
 	endDate: null,
 	order: 0,
@@ -101,13 +102,16 @@ describe('experience card content', () => {
 	});
 
 	it('opens the complete description only when the text exceeds the preview height', async () => {
+		const mapsUrl = 'https://maps.app.goo.gl/fixture-madrid';
 		const user = userEvent.setup();
 		const description =
 			'Built accessible portfolio interfaces.\nDocumented the release workflow.';
 		render(
 			<NuqsTestingAdapter searchParams="?section=Experience">
 				<PortfolioSectionProvider>
-					<ExperienceGridItemContent experience={{ ...experience, description }} />
+					<ExperienceGridItemContent
+						experience={{ ...experience, description, googleMapsUrl: mapsUrl }}
+					/>
 				</PortfolioSectionProvider>
 			</NuqsTestingAdapter>,
 		);
@@ -128,6 +132,10 @@ describe('experience card content', () => {
 
 		textBounds.mockReturnValue(new DOMRect(0, 0, 360, 140));
 		act(notifyResize);
+		const cardLocation = screen.getByRole('link', { name: 'Madrid' });
+		expect(cardLocation).toHaveAttribute('href', mapsUrl);
+		expect(cardLocation).toHaveAttribute('target', '_blank');
+		expect(cardLocation).toHaveAttribute('rel', 'noopener noreferrer');
 		const trigger = screen.getByRole('button', { name: readMoreName });
 		expect(trigger).toHaveTextContent('Read more');
 		trigger.focus();
@@ -136,6 +144,10 @@ describe('experience card content', () => {
 		const dialog = await screen.findByRole('dialog', {
 			name: 'Frontend Engineer at Example Studio',
 		});
+		expect(within(dialog).getByRole('link', { name: 'Madrid' })).toHaveAttribute(
+			'href',
+			mapsUrl,
+		);
 		const details = within(dialog).getByRole('region', { name: 'Experience details' });
 		expect(details.textContent).toContain(description);
 		expect(

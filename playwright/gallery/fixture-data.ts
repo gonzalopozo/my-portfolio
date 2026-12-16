@@ -24,6 +24,7 @@ export const experience: PublicExperienceData = {
 		'Worked with designers.',
 	].join('\n'),
 	location: 'Madrid',
+	googleMapsUrl: 'https://maps.app.goo.gl/fixture-madrid',
 	startDate: new Date('2024-01-01T00:00:00Z'),
 	endDate: null,
 	order: 1,

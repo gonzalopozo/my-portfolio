@@ -16,5 +16,6 @@ export const EXPERIENCE_FIELDS = {
 	startDate: 'Fecha de inicio',
 	endDate: 'Fecha de fin',
 	location: 'Ubicación',
+	googleMapsUrl: 'URL de Google Maps',
 	skillIds: 'Tecnologías utilizadas',
 };

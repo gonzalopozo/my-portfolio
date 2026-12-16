@@ -38,7 +38,9 @@ interface ExperienceGridItemLayoutProps {
 	experienceTitle: string;
 	companyUrl: string | undefined;
 	companyLogoUrl: string | null;
-	metadata: string;
+	dates: string | null;
+	location: string | null;
+	locationUrl: string | undefined;
 	description: string;
 	skills: ReactNode;
 	compactSkills: ReactNode;
@@ -56,7 +58,7 @@ function ExperienceCardHeading({
 	role: string;
 	companyContent: ReactNode;
 	logo: ReactNode;
-	metadata: string;
+	metadata: ReactNode;
 	compact?: boolean;
 	headingRef?: Ref<HTMLHeadingElement>;
 }) {
@@ -107,7 +109,7 @@ function ExperienceDescriptionDialog({
 }: {
 	title: string;
 	companyLink: ReactNode;
-	metadata: string;
+	metadata: ReactNode;
 	description: string;
 	skills: ReactNode;
 	restoreFocus: () => void;
@@ -217,13 +219,42 @@ function ExperienceDescriptionPreview({
 	);
 }
 
+function renderLocationMetadata(
+	dates: string | null,
+	location: string | null,
+	locationUrl: string | undefined,
+) {
+	return (
+		(dates || location) && (
+			<>
+				{dates}
+				{dates && location && ' · '}
+				{locationUrl ? (
+					<a
+						href={locationUrl}
+						target="_blank"
+						rel="noopener noreferrer"
+						className="rounded-xs underline underline-offset-2 hover:text-primary focus-visible:text-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+					>
+						{location}
+					</a>
+				) : (
+					location
+				)}
+			</>
+		)
+	);
+}
+
 export function ExperienceGridItemLayout({
 	role,
 	company,
 	experienceTitle,
 	companyUrl,
 	companyLogoUrl,
-	metadata,
+	dates,
+	location,
+	locationUrl,
 	description,
 	skills,
 	compactSkills,
@@ -318,6 +349,7 @@ export function ExperienceGridItemLayout({
 	const companyLink = renderCompanyLink(company, companyUrl);
 
 	const logo = useCompanyLogo(companyLogoUrl);
+	const metadata = renderLocationMetadata(dates, location, locationUrl);
 	const headingProps = { role, companyContent: companyLink ?? company, metadata };
 	const condensedSkills = fit.compact ? compactSkills : null;
 
@@ -330,6 +362,7 @@ export function ExperienceGridItemLayout({
 							ref={regularHeadingRef}
 							className={cn(fit.compact && hiddenMeasurement)}
 							aria-hidden={fit.compact || undefined}
+							inert={fit.compact || undefined}
 						>
 							<ExperienceCardHeading
 								{...headingProps}

@@ -204,9 +204,12 @@ describe('CMS actions against complete migrated databases', () => {
 		expect(invalidOrder.validationErrors).toBeDefined();
 	});
 	it('creates, edits and removes experiences with actual relations', async () => {
-		await expect(experienceActions.createExperience(experienceForm())).rejects.toThrow(
-			'REDIRECT:/dashboard/experiences',
-		);
+		const googleMapsUrl = 'https://maps.app.goo.gl/fixture-madrid';
+		await expect(
+			experienceActions.createExperience(
+				experienceForm({ location: 'Madrid', googleMapsUrl }),
+			),
+		).rejects.toThrow('REDIRECT:/dashboard/experiences');
 		const row = await fixture.db.query.experiences.findFirst({
 			where: eq(experiences.role, 'Integration role'),
 		});
@@ -214,6 +217,8 @@ describe('CMS actions against complete migrated databases', () => {
 			companyLogo: null,
 			companyLogoBlobUrl: null,
 			companyLogoImportedFrom: null,
+			location: 'Madrid',
+			googleMapsUrl,
 			experienceSkills: [{ skill: { id: 1 } }],
 		});
 		await expect(
@@ -222,7 +227,11 @@ describe('CMS actions against complete migrated databases', () => {
 				experienceForm({ role: 'Edited role', skillIds: [] }),
 			),
 		).rejects.toThrow('REDIRECT:/dashboard/experiences');
-		expect((await getPublicExperiences()).some((row) => row.role === 'Edited role')).toBe(true);
+		expect(
+			(await getPublicExperiences()).find((row) => row.role === 'Edited role'),
+		).toMatchObject({
+			googleMapsUrl: null,
+		});
 		expect(
 			await fixture.db
 				.select()

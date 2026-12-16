@@ -35,6 +35,10 @@ test('mobile cards add an ellipsis and Read more when text exceeds six lines', a
 	await expect.poll(() => countLines(preview)).toBe(6);
 	await expect(preview).toHaveCSS('-webkit-line-clamp', '6');
 	await expect(trigger).toHaveCSS('text-decoration-line', 'underline');
+	const city = card.getByRole('link', { name: 'Madrid', exact: true });
+	const mapsUrl = 'https://maps.app.goo.gl/fixture-madrid';
+	await expect(city).toHaveAttribute('href', mapsUrl);
+	await expect(city).toHaveCSS('text-decoration-line', 'underline');
 	const previewBox = await bounds(preview);
 	const triggerBox = await bounds(trigger);
 	expect(triggerBox.height).toBeGreaterThanOrEqual(44);
@@ -43,6 +47,10 @@ test('mobile cards add an ellipsis and Read more when text exceeds six lines', a
 	await trigger.click();
 	const dialog = page.getByRole('dialog', { name: 'Frontend Engineer at Example Studio' });
 	await expect(dialog).toBeVisible();
+	const dialogCity = dialog.getByRole('link', { name: 'Madrid', exact: true });
+	await expect(dialogCity).toHaveAttribute('href', mapsUrl);
+	await expect(dialogCity).toHaveAttribute('target', '_blank');
+	await expect(dialogCity).toHaveCSS('text-decoration-line', 'underline');
 
 	await page.setViewportSize({ width: 700, height: 900 });
 	await expect(card.locator('[aria-haspopup="dialog"]')).toHaveCount(0);

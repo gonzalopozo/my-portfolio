@@ -39,6 +39,7 @@ export const experiences = sqliteTable('experiences', {
 	endDate: integer({ mode: 'timestamp_ms' }),
 	order: integer().notNull().default(0),
 	location: text(),
+	googleMapsUrl: text(),
 	...timestamps,
 });
 
