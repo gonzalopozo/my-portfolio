@@ -45,7 +45,7 @@ export const project: PublicProjectInfo = {
 	order: 1,
 	createdAt: new Date('2024-01-01T00:00:00Z'),
 	updatedAt: new Date('2024-02-01T00:00:00Z'),
-	projectSkills: ['TypeScript', 'React', 'Node.js', longSkillName].map((name, index) => ({
+	projectSkills: ['TypeScript', 'React', 'Node.js', longSkillName, 'CSS'].map((name, index) => ({
 		skill: { id: index + 1, name, icon: null, customIconUrl: null },
 	})),
 };

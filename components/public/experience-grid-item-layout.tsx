@@ -8,16 +8,15 @@ import {
 	type CSSProperties,
 	type ReactNode,
 	type Ref,
+	type RefObject,
 } from 'react';
-import { GridItemShowMoreButton } from '@/components/public/grid-item-show-more-button';
-import { Button } from '@/components/ui/button';
+import { ExperienceDialogTrigger } from '@/components/public/experience-dialog-trigger';
 import {
-	Dialog,
-	DialogContent,
-	DialogDescription,
-	DialogTitle,
-	DialogTrigger,
-} from '@/components/ui/dialog';
+	ExperienceDialogActivationContext,
+	type ExperienceDialogActivation,
+} from '@/components/public/experience-dialog-activation-context';
+import { GridItemShowMoreButton } from '@/components/public/grid-item-show-more-button';
+import { Dialog, DialogContent, DialogDescription, DialogTitle } from '@/components/ui/dialog';
 import { cn } from '@/lib/utils';
 
 const mobilePreviewLines = 6;
@@ -25,6 +24,49 @@ const descriptionClassName =
 	'text-sm/relaxed wrap-anywhere whitespace-pre-line text-muted-foreground';
 const hiddenMeasurement = 'invisible absolute inset-x-0 top-0';
 const companyLogoSize = 'size-11 md:size-14';
+
+function measureDescriptionFit({
+	space,
+	text,
+	action,
+	headingSpace,
+	regularHeading,
+	skillSpace,
+	regularSkills,
+}: {
+	space: HTMLDivElement;
+	text: HTMLParagraphElement;
+	action: HTMLDivElement;
+	headingSpace: HTMLDivElement;
+	regularHeading: HTMLDivElement;
+	skillSpace: HTMLDivElement;
+	regularSkills: HTMLDivElement;
+}): DescriptionFit | null {
+	const { width, height } = space.getBoundingClientRect();
+	if (width === 0) return null;
+
+	const lineHeight = parseFloat(window.getComputedStyle(text).lineHeight);
+	const textHeight = text.getBoundingClientRect().height;
+	const isFixedHeight = window.getComputedStyle(space).flexGrow === '1';
+	const actionHeight = action.getBoundingClientRect().height;
+	const regularSpace =
+		height +
+		headingSpace.getBoundingClientRect().height -
+		regularHeading.getBoundingClientRect().height +
+		skillSpace.getBoundingClientRect().height -
+		regularSkills.getBoundingClientRect().height;
+	const availableHeight = isFixedHeight ? regularSpace : mobilePreviewLines * lineHeight;
+	// Ignore fractional-pixel rounding at an exact fit.
+	const tolerance = 0.5;
+	const overflows = textHeight > availableHeight + tolerance;
+	const compact = isFixedHeight && overflows && regularSpace < actionHeight + lineHeight;
+	const previewLines =
+		isFixedHeight && overflows
+			? Math.max(0, Math.floor((height - actionHeight + tolerance) / lineHeight))
+			: null;
+
+	return { overflows, compact, previewLines };
+}
 
 interface DescriptionFit {
 	overflows: boolean;
@@ -99,12 +141,13 @@ function ExperienceCardHeading({
 	);
 }
 
-function ExperienceDescriptionDialog({
+function ExperienceDetailsDialog({
 	title,
 	companyLink,
 	metadata,
 	description,
 	skills,
+	activation,
 	restoreFocus,
 }: {
 	title: string;
@@ -112,15 +155,27 @@ function ExperienceDescriptionDialog({
 	metadata: ReactNode;
 	description: string;
 	skills: ReactNode;
+	activation: RefObject<ExperienceDialogActivation | null>;
 	restoreFocus: () => void;
 }) {
 	const titleRef = useRef<HTMLHeadingElement>(null);
+	const skillsHeadingRef = useRef<HTMLHeadingElement>(null);
+	const detailsRef = useRef<HTMLDivElement>(null);
 
 	return (
 		<DialogContent
 			className="flex max-h-[calc(100dvh-2rem)] flex-col gap-0 overflow-clip rounded-3xl p-0 pt-12"
 			onOpenAutoFocus={(event) => {
 				event.preventDefault();
+				const details = detailsRef.current;
+				const skillsHeading = skillsHeadingRef.current;
+				if (activation.current?.intent === 'skills' && skillsHeading && details) {
+					skillsHeading.focus({ preventScroll: true });
+					// The positioned details region keeps this offset local to the dialog.
+					details.scrollTop = skillsHeading.offsetTop;
+					return;
+				}
+				if (details) details.scrollTop = 0;
 				titleRef.current?.focus({ preventScroll: true });
 			}}
 			onCloseAutoFocus={(event) => {
@@ -129,10 +184,11 @@ function ExperienceDescriptionDialog({
 			}}
 		>
 			<div
+				ref={detailsRef}
 				role="region"
 				aria-label="Experience details"
 				tabIndex={0}
-				className="flex min-h-0 min-w-0 flex-col gap-4 overflow-y-auto overscroll-contain px-6 pb-6"
+				className="relative flex min-h-0 min-w-0 flex-col gap-4 overflow-y-auto overscroll-contain px-6 pb-6"
 			>
 				<div className="flex flex-col gap-1.5">
 					<DialogTitle
@@ -150,7 +206,14 @@ function ExperienceDescriptionDialog({
 					</DialogDescription>
 				</div>
 				<p className={descriptionClassName}>{description}</p>
-				{skills}
+				{skills && (
+					<div className="flex flex-col gap-2">
+						<h3 ref={skillsHeadingRef} tabIndex={-1} className="text-sm font-semibold">
+							Skills
+						</h3>
+						{skills}
+					</div>
+				)}
 			</div>
 		</DialogContent>
 	);
@@ -219,6 +282,143 @@ function ExperienceDescriptionPreview({
 	);
 }
 
+function ExperienceCardHeader({
+	fit,
+	role,
+	companyContent,
+	metadata,
+	logo,
+	headingRef,
+	headingSpaceRef,
+	regularHeadingRef,
+}: {
+	fit: DescriptionFit;
+	role: string;
+	companyContent: ReactNode;
+	metadata: ReactNode;
+	logo: ReactNode;
+	headingRef: Ref<HTMLHeadingElement>;
+	headingSpaceRef: RefObject<HTMLDivElement | null>;
+	regularHeadingRef: RefObject<HTMLDivElement | null>;
+}) {
+	return (
+		<div
+			ref={headingSpaceRef}
+			data-slot="experience-heading-space"
+			className="relative shrink-0"
+		>
+			<div
+				ref={regularHeadingRef}
+				data-slot="experience-heading-regular"
+				className={cn(fit.compact && hiddenMeasurement)}
+				aria-hidden={fit.compact || undefined}
+				inert={fit.compact || undefined}
+			>
+				<ExperienceCardHeading
+					role={role}
+					companyContent={companyContent}
+					metadata={metadata}
+					logo={fit.compact && logo ? <div className={companyLogoSize} /> : logo}
+					headingRef={fit.compact ? undefined : headingRef}
+				/>
+			</div>
+			{fit.compact && (
+				<ExperienceCardHeading
+					role={role}
+					companyContent={companyContent}
+					metadata={metadata}
+					logo={logo}
+					compact
+					headingRef={headingRef}
+				/>
+			)}
+		</div>
+	);
+}
+
+function ExperienceDescriptionSection({
+	description,
+	experienceTitle,
+	fit,
+	descriptionSpaceRef,
+	unclampedDescriptionRef,
+	actionRef,
+}: {
+	description: string;
+	experienceTitle: string;
+	fit: DescriptionFit;
+	descriptionSpaceRef: RefObject<HTMLDivElement | null>;
+	unclampedDescriptionRef: RefObject<HTMLParagraphElement | null>;
+	actionRef: RefObject<HTMLDivElement | null>;
+}) {
+	return (
+		<div ref={descriptionSpaceRef} className="relative flex min-h-0 flex-col md:flex-1">
+			<ExperienceDescriptionPreview
+				description={description}
+				previewLines={fit.previewLines}
+			/>
+			<p
+				ref={unclampedDescriptionRef}
+				data-slot="experience-description-measurement"
+				className={cn(descriptionClassName, hiddenMeasurement)}
+				aria-hidden="true"
+			>
+				{description}
+			</p>
+			<div
+				ref={actionRef}
+				data-slot="experience-description-action"
+				className={cn(
+					'h-11 shrink-0 md:h-9 md:any-pointer-coarse:h-11',
+					!fit.overflows && hiddenMeasurement,
+				)}
+			>
+				{fit.overflows && (
+					<ExperienceDialogTrigger
+						intent="description"
+						variant="link"
+						aria-label={`Read more about ${experienceTitle}`}
+						className="h-full min-w-11 items-start justify-start px-0 pt-1.5 pb-0 underline motion-reduce:transition-none"
+					>
+						Read more
+					</ExperienceDialogTrigger>
+				)}
+			</div>
+		</div>
+	);
+}
+
+function ExperienceSkillsSection({
+	skills,
+	condensedSkills,
+	skillSpaceRef,
+	regularSkillsRef,
+}: {
+	skills: ReactNode;
+	condensedSkills: ReactNode;
+	skillSpaceRef: RefObject<HTMLDivElement | null>;
+	regularSkillsRef: RefObject<HTMLDivElement | null>;
+}) {
+	return (
+		<div
+			ref={skillSpaceRef}
+			data-slot="experience-skills-space"
+			className={cn('relative shrink-0', !skills && 'hidden')}
+		>
+			<div
+				ref={regularSkillsRef}
+				data-slot="experience-skills-regular"
+				className={cn(condensedSkills && hiddenMeasurement)}
+				aria-hidden={condensedSkills ? true : undefined}
+				inert={condensedSkills ? true : undefined}
+			>
+				{skills}
+			</div>
+			{condensedSkills}
+		</div>
+	);
+}
+
 function renderLocationMetadata(
 	dates: string | null,
 	location: string | null,
@@ -246,20 +446,7 @@ function renderLocationMetadata(
 	);
 }
 
-export function ExperienceGridItemLayout({
-	role,
-	company,
-	experienceTitle,
-	companyUrl,
-	companyLogoUrl,
-	dates,
-	location,
-	locationUrl,
-	description,
-	skills,
-	compactSkills,
-	fullSkills,
-}: ExperienceGridItemLayoutProps) {
+function useExperienceDescriptionFit() {
 	const [fit, setFit] = useState<DescriptionFit>({
 		overflows: false,
 		compact: false,
@@ -271,7 +458,6 @@ export function ExperienceGridItemLayout({
 	const descriptionSpaceRef = useRef<HTMLDivElement>(null);
 	const unclampedDescriptionRef = useRef<HTMLParagraphElement>(null);
 	const actionRef = useRef<HTMLDivElement>(null);
-	const triggerRef = useRef<HTMLButtonElement>(null);
 	const skillSpaceRef = useRef<HTMLDivElement>(null);
 	const regularSkillsRef = useRef<HTMLDivElement>(null);
 
@@ -295,44 +481,7 @@ export function ExperienceGridItemLayout({
 			return;
 		}
 
-		const observer = new ResizeObserver(() => {
-			const { width, height } = space.getBoundingClientRect();
-			if (width === 0) return;
-
-			const lineHeight = parseFloat(window.getComputedStyle(text).lineHeight);
-			const textHeight = text.getBoundingClientRect().height;
-			const isFixedHeight = window.getComputedStyle(space).flexGrow === '1';
-			const actionHeight = action.getBoundingClientRect().height;
-			// The fit decision uses the uncompressed layout, independent of the action or summary.
-			const regularSpace =
-				height +
-				headingSpace.getBoundingClientRect().height -
-				regularHeading.getBoundingClientRect().height +
-				skillSpace.getBoundingClientRect().height -
-				regularSkills.getBoundingClientRect().height;
-			const availableHeight = isFixedHeight ? regularSpace : mobilePreviewLines * lineHeight;
-			// Ignore fractional-pixel rounding at an exact fit.
-			const tolerance = 0.5;
-			const overflows = textHeight > availableHeight + tolerance;
-			const compact = isFixedHeight && overflows && regularSpace < actionHeight + lineHeight;
-			const previewLines =
-				isFixedHeight && overflows
-					? Math.max(0, Math.floor((height - actionHeight + tolerance) / lineHeight))
-					: null;
-
-			setFit((previous) => {
-				if (
-					previous.overflows === overflows &&
-					previous.compact === compact &&
-					previous.previewLines === previewLines
-				) {
-					return previous;
-				}
-				return { overflows, compact, previewLines };
-			});
-		});
-
-		for (const element of [
+		const elements = [
 			space,
 			text,
 			action,
@@ -340,11 +489,69 @@ export function ExperienceGridItemLayout({
 			regularHeading,
 			skillSpace,
 			regularSkills,
-		]) {
-			observer.observe(element);
-		}
+		];
+		const observer = new ResizeObserver(() => {
+			const nextFit = measureDescriptionFit({
+				space,
+				text,
+				action,
+				headingSpace,
+				regularHeading,
+				skillSpace,
+				regularSkills,
+			});
+			if (!nextFit) return;
+			setFit((previous) =>
+				previous.overflows === nextFit.overflows &&
+				previous.compact === nextFit.compact &&
+				previous.previewLines === nextFit.previewLines
+					? previous
+					: nextFit,
+			);
+		});
+		elements.forEach((element) => observer.observe(element));
 		return () => observer.disconnect();
 	}, []);
+
+	return {
+		fit,
+		headingRef,
+		headingSpaceRef,
+		regularHeadingRef,
+		descriptionSpaceRef,
+		unclampedDescriptionRef,
+		actionRef,
+		skillSpaceRef,
+		regularSkillsRef,
+	};
+}
+
+export function ExperienceGridItemLayout({
+	role,
+	company,
+	experienceTitle,
+	companyUrl,
+	companyLogoUrl,
+	dates,
+	location,
+	locationUrl,
+	description,
+	skills,
+	compactSkills,
+	fullSkills,
+}: ExperienceGridItemLayoutProps) {
+	const {
+		fit,
+		headingRef,
+		headingSpaceRef,
+		regularHeadingRef,
+		descriptionSpaceRef,
+		unclampedDescriptionRef,
+		actionRef,
+		skillSpaceRef,
+		regularSkillsRef,
+	} = useExperienceDescriptionFit();
+	const activation = useRef<ExperienceDialogActivation | null>(null);
 
 	const companyLink = renderCompanyLink(company, companyUrl);
 
@@ -353,99 +560,66 @@ export function ExperienceGridItemLayout({
 	const headingProps = { role, companyContent: companyLink ?? company, metadata };
 	const condensedSkills = fit.compact ? compactSkills : null;
 
+	function registerActivation(nextActivation: ExperienceDialogActivation) {
+		activation.current = nextActivation;
+	}
+
+	function restoreFocus() {
+		const button = activation.current?.button;
+		activation.current = null;
+		if (button?.isConnected && !button.closest('[inert]')) {
+			button.focus({ preventScroll: true });
+			if (document.activeElement === button) return;
+		}
+		headingRef.current?.focus({ preventScroll: true });
+	}
+
 	return (
 		<Dialog>
-			<div className="group/experience flex min-h-0 min-w-0 flex-col gap-4 p-5 md:size-full md:gap-3 md:overflow-clip md:px-6">
-				<div className="flex min-h-0 flex-1 flex-col gap-1.5">
-					<div ref={headingSpaceRef} className="relative shrink-0">
-						<div
-							ref={regularHeadingRef}
-							className={cn(fit.compact && hiddenMeasurement)}
-							aria-hidden={fit.compact || undefined}
-							inert={fit.compact || undefined}
-						>
-							<ExperienceCardHeading
-								{...headingProps}
-								logo={
-									fit.compact && logo ? <div className={companyLogoSize} /> : logo
-								}
-								headingRef={fit.compact ? undefined : headingRef}
-							/>
-						</div>
-						{fit.compact && (
-							<ExperienceCardHeading
-								{...headingProps}
-								logo={logo}
-								compact
-								headingRef={headingRef}
-							/>
-						)}
-					</div>
-					<div
-						ref={descriptionSpaceRef}
-						className="relative flex min-h-0 flex-col md:flex-1"
-					>
-						<ExperienceDescriptionPreview
-							description={description}
-							previewLines={fit.previewLines}
+			<ExperienceDialogActivationContext value={registerActivation}>
+				<div className="group/experience flex min-h-0 min-w-0 flex-col gap-4 p-5 md:size-full md:gap-3 md:overflow-clip md:px-6">
+					<div className="flex min-h-0 flex-1 flex-col gap-1.5">
+						<ExperienceCardHeader
+							fit={fit}
+							role={role}
+							companyContent={headingProps.companyContent}
+							metadata={metadata}
+							logo={logo}
+							headingRef={headingRef}
+							headingSpaceRef={headingSpaceRef}
+							regularHeadingRef={regularHeadingRef}
 						/>
-						<p
-							ref={unclampedDescriptionRef}
-							data-slot="experience-description-measurement"
-							className={cn(descriptionClassName, hiddenMeasurement)}
-							aria-hidden="true"
-						>
-							{description}
-						</p>
-						<div
-							ref={actionRef}
-							className={cn(
-								'h-11 shrink-0 md:h-9 md:any-pointer-coarse:h-11',
-								!fit.overflows && hiddenMeasurement,
-							)}
-						>
-							{fit.overflows && (
-								<DialogTrigger asChild>
-									<Button
-										ref={triggerRef}
-										type="button"
-										variant="link"
-										size="sm"
-										aria-label={`Read more about ${experienceTitle}`}
-										className="h-full min-w-11 items-start justify-start px-0 pt-1.5 pb-0 underline motion-reduce:transition-none"
-									>
-										Read more
-									</Button>
-								</DialogTrigger>
-							)}
-						</div>
+						<ExperienceDescriptionSection
+							description={description}
+							experienceTitle={experienceTitle}
+							fit={fit}
+							descriptionSpaceRef={descriptionSpaceRef}
+							unclampedDescriptionRef={unclampedDescriptionRef}
+							actionRef={actionRef}
+						/>
 					</div>
+					<ExperienceSkillsSection
+						skills={skills}
+						condensedSkills={condensedSkills}
+						skillSpaceRef={skillSpaceRef}
+						regularSkillsRef={regularSkillsRef}
+					/>
+					<GridItemShowMoreButton
+						variant="experience"
+						label="View experience"
+						className="min-h-11 w-fit shrink-0 rounded-full px-4 md:h-9 md:min-h-0"
+					/>
 				</div>
-				<div ref={skillSpaceRef} className={cn('relative shrink-0', !skills && 'hidden')}>
-					<div
-						ref={regularSkillsRef}
-						className={cn(condensedSkills && hiddenMeasurement)}
-					>
-						{skills}
-					</div>
-					{condensedSkills}
-				</div>
-				<GridItemShowMoreButton
-					variant="experience"
-					label="View experience"
-					className="min-h-11 w-fit shrink-0 rounded-full px-4 md:h-9 md:min-h-0"
+				<ExperienceDetailsDialog
+					title={experienceTitle}
+					companyLink={companyLink}
+					metadata={metadata}
+					description={description}
+					skills={fullSkills}
+					activation={activation}
+					restoreFocus={restoreFocus}
 				/>
-			</div>
-			<ExperienceDescriptionDialog
-				title={experienceTitle}
-				companyLink={companyLink}
-				metadata={metadata}
-				description={description}
-				skills={fullSkills}
-				restoreFocus={() => {
-					(triggerRef.current ?? headingRef.current)?.focus({ preventScroll: true });
-				}}
-			/>
+			</ExperienceDialogActivationContext>
 		</Dialog>
 	);
 }

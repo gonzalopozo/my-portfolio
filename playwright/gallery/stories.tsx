@@ -5,6 +5,7 @@ import {
 	experience,
 	experienceLogoUrl,
 	longExperienceDescription,
+	longSkillName,
 	narrowSkills,
 	project,
 	track,
@@ -166,7 +167,9 @@ export const stories: Record<string, ReactNode> = {
 						id: 2,
 						role: 'Full-Stack Developer',
 						description: longExperienceDescription,
-						experienceSkills: experienceSkills.map((skill) => ({ skill })),
+						experienceSkills: experienceSkills.map((skill, index) => ({
+							skill: index === 0 ? { ...skill, name: longSkillName } : skill,
+						})),
 					}}
 				/>
 			</GridItem>

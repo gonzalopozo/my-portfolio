@@ -32,6 +32,10 @@ test('the horizontal project stacks at a narrow container width and keeps its li
 	const narrowCard = await bounds(card);
 	expect(fitsWithin(narrowRepository, narrowCard)).toBe(true);
 	expect(fitsWithin(narrowProject, narrowCard)).toBe(true);
+	const overflowBadge = card.getByText('+1', { exact: true });
+	await expect(overflowBadge).toBeVisible();
+	await expect(overflowBadge).toHaveAttribute('data-slot', 'badge');
+	await expect(card.getByRole('button', { name: /\+1 more/ })).toHaveCount(0);
 	await repository.click({ trial: true });
 	await liveProject.click({ trial: true });
 });
