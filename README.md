@@ -83,26 +83,23 @@ navigation and reduced-motion behavior available during section changes.
 
 ### The last-track card
 
-My listening history travels through several services, and each can update on
-its own schedule. I scrobble Spotify plays to Last.fm and import them into
-ListenBrainz. The app reads current playback and recent history from
-ListenBrainz, preferring the current track when available. It looks up cover art
-through Cover Art Archive and can use Spotify artwork when it has an exact track
-link.
+Pano Scrobbler sends playback from my Windows and Android Spotify apps to the
+portfolio. Turso stores the latest report. Open tabs receive updates over WebSocket,
+and the card keeps showing the latest reported song after live playback expires.
 
-The card has its own loading boundary, so the portfolio grid can render while
-the music providers respond. Import delays can leave the card showing the last
-completed listen. If artwork is unavailable, the song and artist can still
-appear. The integration is optional in local development.
-[Music query](./lib/queries/music.ts) · [Music card setup](./docs/operations/music-card.md)
+The song and artist appear before artwork. The app searches for the exact Spotify
+track and uses its oEmbed thumbnail when available.
+[Music card setup](./docs/operations/music-card.md)
 
 ```mermaid
 flowchart LR
-    A["Spotify"] -->|Scrobbles| B["Last.fm"]
-    B -->|Imports| C["ListenBrainz"]
-    C -->|Current or recent listen| D["Portfolio card"]
-    E["Cover Art Archive"] -->|Cover lookup| D
-    F["Spotify oEmbed"] -->|Artwork fallback| D
+    A["Spotify"] --> B["Pano Scrobbler"]
+    B --> C["Portfolio API"]
+    C --> D["Turso"]
+    C --> E["Upstash Redis"]
+    E --> F["Vercel WebSocket"]
+    F --> G["Portfolio card"]
+    C --> H["Spotify search and oEmbed"]
 ```
 
 ### Incremental Static Regeneration
@@ -248,16 +245,14 @@ libSQL.
 
 [![Vercel Blob](https://img.shields.io/badge/Vercel_Blob-6C4225?style=flat&logo=vercel&logoColor=white)](https://vercel.com/docs/vercel-blob)
 [![Open Graph](https://img.shields.io/badge/Open_Graph-6C4225?style=flat)](https://ogp.me/)
-[![Cheerio](https://img.shields.io/badge/Cheerio-6C4225?style=flat&logo=cheerio&logoColor=white)](https://cheerio.js.org/)
 [![Sharp](https://img.shields.io/badge/Sharp-6C4225?style=flat&logo=sharp&logoColor=white)](https://sharp.pixelplumbing.com/)
 [![mapcn](https://img.shields.io/badge/mapcn-6C4225?style=flat)](https://mapcn.vercel.app/)
 [![MapLibre GL JS](https://img.shields.io/badge/MapLibre_GL_JS-6C4225?style=flat&logo=maplibre&logoColor=white)](https://maplibre.org/maplibre-gl-js/docs/)
 [![CARTO](https://img.shields.io/badge/CARTO-6C4225?style=flat)](https://docs.carto.com/faqs/carto-basemaps)
 [![OpenStreetMap](https://img.shields.io/badge/OpenStreetMap-6C4225?style=flat&logo=openstreetmap&logoColor=white)](https://www.openstreetmap.org/)
 [![Spotify](https://img.shields.io/badge/Spotify-6C4225?style=flat&logo=spotify&logoColor=white)](https://open.spotify.com/)
-[![Last.fm](https://img.shields.io/badge/Last.fm-6C4225?style=flat&logo=lastdotfm&logoColor=white)](https://www.last.fm/)
-[![ListenBrainz](https://img.shields.io/badge/ListenBrainz-6C4225?style=flat&logo=listenbrainz&logoColor=white)](https://listenbrainz.org/)
-[![Cover Art Archive](https://img.shields.io/badge/Cover_Art_Archive-6C4225?style=flat)](https://coverartarchive.org/)
+[![Pano Scrobbler](https://img.shields.io/badge/Pano_Scrobbler-6C4225?style=flat)](https://kawaiidango.github.io/pano-scrobbler/)
+[![Upstash Redis](https://img.shields.io/badge/Upstash_Redis-6C4225?style=flat)](https://upstash.com/redis)
 
 ### Testing and quality
 

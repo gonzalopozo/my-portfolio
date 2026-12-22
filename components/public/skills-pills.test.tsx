@@ -1,4 +1,4 @@
-import { cleanup, render } from '@testing-library/react';
+import { cleanup, render, within } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { SkillsPills } from '@/components/public/skills-pills';
 import type { Skill } from '@/lib/types';
@@ -109,6 +109,23 @@ describe('SkillsPills', () => {
 
 		expect(rows).toHaveLength(1);
 		expect(rows[0]?.textContent).toBe('+1');
+	});
+
+	it('puts custom overflow content after the last visible skill', () => {
+		const { container } = render(
+			<SkillsPills
+				skills={createSkills(['Progressive Web Applications', 'React', 'CSS', 'Node.js'])}
+				limit={2}
+				renderOverflow={(count) => <button type="button">+{count} more</button>}
+			/>,
+		);
+		const [firstRow, lastRow] = getRenderedRows(container);
+
+		expect(firstRow?.textContent).toBe('Progressive Web Applications');
+		if (!lastRow) throw new Error('The last skill row is missing.');
+		const overflow = within(lastRow).getByRole('button', { name: '+2 more' });
+		expect(overflow.previousElementSibling).toHaveTextContent('React');
+		expect(overflow.nextElementSibling).toBeNull();
 	});
 
 	it('keeps responsive wrapping on rows instead of the root container', () => {

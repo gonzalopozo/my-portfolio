@@ -74,12 +74,10 @@ TURSO_DATABASE_URL=libsql://your-database.turso.io
 TURSO_AUTH_TOKEN=your-auth-token
 BETTER_AUTH_SECRET=your-secret-key
 BETTER_AUTH_URL=http://localhost:3000
-LISTENBRAINZ_USERNAME=your-listenbrainz-username
 ```
 
-The music card is optional. Leave `LISTENBRAINZ_USERNAME` blank to show the empty state.
-See the [music card setup guide](./docs/operations/music-card.md) for the account
-connections.
+The music card is optional. See the [music card setup guide](./docs/operations/music-card.md)
+for Pano tokens and the Upstash configuration.
 
 ## Installation
 

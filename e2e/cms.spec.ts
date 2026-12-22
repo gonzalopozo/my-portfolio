@@ -1,6 +1,8 @@
+// cspell:ignore pageerror
 import type { Page, Response } from '@playwright/test';
 import { test, expect } from './fixtures';
 import { fixtureUser, fixtureVisitor } from '../tests/fixtures/database';
+import { readFixture } from '../tests/fixtures/blob';
 import { readFile, readdir, mkdir } from 'node:fs/promises';
 import { getTestNamespace, writeFixtureScenario } from './fixture-support';
 
@@ -187,7 +189,14 @@ test(
 				});
 				const icon = card.locator('svg').first();
 				await expect(icon).toBeVisible();
-				await expect.poll(() => icon.evaluate((svg) => svg.innerHTML)).toBe(expectedSvg);
+				await expect
+					.poll(async () => {
+						const svg = await icon.evaluate((element) => element.innerHTML);
+						if (svg !== expectedSvg)
+							await publicPage.reload({ waitUntil: 'domcontentloaded' });
+						return svg;
+					})
+					.toBe(expectedSvg);
 				publicPage.off('response', collectScript);
 				const source = (await Promise.all(scripts)).join('\n');
 				// Full react-icons packs export their catalogs by name, even in minified chunks.
@@ -229,7 +238,9 @@ test('experience validation keeps edits and lists both corrections inline', asyn
 	try {
 		await page.goto('/dashboard/experiences/new');
 		const roleField = page.getByLabel('Puesto / Cargo');
-		const logo = page.getByLabel('Logo de la empresa', { exact: true });
+		const logo = page.getByLabel('URL del logo de la empresa', { exact: true });
+		const mapsUrl = page.getByLabel('URL de Google Maps', { exact: true });
+		const location = page.getByLabel('Ubicación', { exact: true });
 		const endDate = page.getByLabel('Fecha de fin');
 		const submit = page.getByRole('button', { name: 'Crear experiencia', exact: true });
 		await roleField.fill(role);
@@ -245,7 +256,7 @@ test('experience validation keeps edits and lists both corrections inline', asyn
 		await expect(alert).toHaveCount(1);
 		await expect(alert).toBeVisible();
 		await expect(alert).toContainText(
-			'Logo de la empresa. Usa una URL que empiece por https://.',
+			'URL del logo de la empresa. Usa una URL que empiece por https://.',
 		);
 		await expect(alert).toContainText(
 			'Fecha de fin. Debe ser igual o posterior a la fecha de inicio.',
@@ -260,12 +271,18 @@ test('experience validation keeps edits and lists both corrections inline', asyn
 		await expect(endDate).toHaveAccessibleDescription(/Debe ser igual o posterior/);
 		await expect(page.locator('[data-sonner-toast]')).toHaveCount(0);
 
+		await location.fill('Madrid');
+		await mapsUrl.fill('https://maps.app.goo.gl/fixture-madrid');
 		await logo.clear();
 		await endDate.fill('2025-03-01');
 		await submit.click();
 		await expect(page).toHaveURL(/\/dashboard\/experiences$/);
-		await expect(page.getByRole('row').filter({ hasText: role })).toBeVisible();
+		const row = page.getByRole('row').filter({ hasText: role });
+		await expect(row).toBeVisible();
 		await expect(alert).toHaveCount(0);
+		await row.getByRole('link', { name: 'Editar' }).click();
+		await expect(location).toHaveValue('Madrid');
+		await expect(mapsUrl).toHaveValue('https://maps.app.goo.gl/fixture-madrid');
 	} finally {
 		await deleteOwnedRows(page, 'experiences', [role]);
 	}
@@ -717,64 +734,6 @@ test(
 	},
 );
 
-test(
-	'music refresh handles a provider failure and subsequent recovery',
-	{ lock: 'music-scenario' },
-	async ({ page }) => {
-		const musicStatusPath = '/dashboard/music-status';
-		const panel = page.getByRole('region', { name: 'Estado de las integraciones' });
-		const refreshButton = panel.getByRole('button', { name: 'Actualizar estado', exact: true });
-		const music = page.locator('[data-portfolio-card="music"]');
-
-		async function refreshMusic(expectedFeedback = 'Estado actualizado.') {
-			const [response] = await Promise.all([
-				page.waitForResponse(
-					(response) =>
-						response.request().method() === 'POST' &&
-						new URL(response.url()).pathname === musicStatusPath,
-				),
-				refreshButton.click(),
-			]);
-			expect(response.ok()).toBe(true);
-			await response.finished();
-			// The previous badge can remain visible while the shared cache is refreshing.
-			await expect(panel.getByRole('status')).toHaveText(expectedFeedback);
-		}
-
-		await login(page);
-		try {
-			// Warm the homepage with the empty state before refreshing the provider data.
-			await page.goto('/');
-			await expect(music.getByText('No recent music', { exact: true })).toBeVisible();
-			await page.goto(musicStatusPath);
-			await expect(panel.getByText('Sin canciones recientes', { exact: true })).toBeVisible();
-			await writeFixtureScenario('music.txt', 'failure');
-			await refreshMusic(
-				'Estado actualizado. Hay incidencias en la integración; consulta los detalles.',
-			);
-			await expect(panel.getByText('No disponible', { exact: true })).toBeVisible();
-			await writeFixtureScenario('music.txt', 'playing');
-			await refreshMusic();
-			await expect(panel.getByText('Operativa', { exact: true })).toBeVisible();
-			await page.goto('/');
-			await expect(music.getByText('Come Together', { exact: true })).toBeVisible();
-			await expect(music.getByText('Currently playing', { exact: true })).toBeAttached();
-
-			await page.goto(musicStatusPath);
-			await writeFixtureScenario('music.txt', 'history');
-			await refreshMusic();
-			await page.goto('/');
-			await expect(music.getByText('Come Together', { exact: true })).toBeVisible();
-			await expect(music.getByText('Last played', { exact: true })).toBeAttached();
-		} finally {
-			await writeFixtureScenario('music.txt', 'empty');
-			await page.goto(musicStatusPath);
-			await refreshMusic();
-			await expect(panel.getByText('Sin canciones recientes', { exact: true })).toBeVisible();
-		}
-	},
-);
-
 for (const entity of [
 	{
 		path: 'projects',
@@ -990,3 +949,100 @@ test(
 		}
 	},
 );
+
+test('experience logos import, warn on failed replacement and can be removed', async ({
+	page,
+	context,
+}, testInfo) => {
+	await login(page);
+	const navigationErrors: string[] = [];
+	function recordNavigationError(message: string) {
+		if (
+			message.includes('Route "/dashboard/experiences":') &&
+			message.includes('encountered uncached data during prerendering or a navigation')
+		) {
+			navigationErrors.push(message);
+		}
+	}
+	page.on('pageerror', (error) => recordNavigationError(error.message));
+	page.on('console', (message) => {
+		if (message.type() === 'error') recordNavigationError(message.text());
+	});
+	const role = `Experience logo ${getTestNamespace(testInfo)}`;
+	const source = 'https://example.com/ci-og.png';
+	const unsupported = 'https://example.com/ci-logo-unsupported.svg';
+	const publicPage = await context.newPage();
+	if (process.env.APP_ENV === 'test' && process.env.PORTFOLIO_TEST_BUILD === 'true') {
+		await publicPage.route('**/_next/image?**', async (route) => {
+			const sourceUrl = new URL(route.request().url()).searchParams.get('url');
+			if (
+				!sourceUrl?.startsWith(
+					'https://fixture.public.blob.vercel-storage.com/experience-logos/',
+				)
+			)
+				return route.fallback();
+			const response = await readFixture(new URL(sourceUrl));
+			await route.fulfill({
+				status: response.status,
+				contentType: response.headers.get('content-type') ?? 'image/webp',
+				body: Buffer.from(await response.arrayBuffer()),
+			});
+		});
+	}
+	const sourceField = page.getByLabel('URL del logo de la empresa', { exact: true });
+	const row = page.getByRole('row').filter({ has: page.getByText(role, { exact: true }) });
+	const publicLogo = publicPage
+		.locator('[data-slot="card"]')
+		.filter({ has: publicPage.getByRole('heading', { name: role, exact: true }) })
+		.locator('[data-slot="experience-company-logo"] img');
+
+	try {
+		await page.goto('/dashboard/experiences/new');
+		await page.getByLabel('Puesto / Cargo').fill(role);
+		await page.getByLabel('Empresa', { exact: true }).fill('Browser Company');
+		await page.getByLabel('Descripción', { exact: true }).fill('Company logo fixture');
+		await sourceField.fill(source);
+		await page.getByRole('button', { name: 'Crear experiencia', exact: true }).click();
+		await expect(page).toHaveURL(/\/dashboard\/experiences$/);
+
+		await publicPage.goto('/?section=Experience');
+		await expect(publicLogo).toBeVisible();
+		await publicLogo.scrollIntoViewIfNeeded();
+		await expect
+			.poll(() => publicLogo.evaluate((image) => (image as HTMLImageElement).naturalWidth))
+			.toBeGreaterThan(0);
+		const logoSrc = await publicLogo.getAttribute('src');
+		expect(decodeURIComponent(logoSrc ?? '')).toContain('/experience-logos/');
+		await expect(publicPage.locator(`[src*="${source}"]`)).toHaveCount(0);
+
+		await row.getByRole('link', { name: 'Editar' }).click();
+		await expect(sourceField).toHaveValue(source);
+		await sourceField.fill(unsupported);
+		await page.getByRole('button', { name: 'Guardar cambios' }).click();
+		const warning = page.getByRole('alert').filter({ hasText: 'Se mantiene el anterior.' });
+		await expect(warning).toBeVisible();
+		await warning.getByRole('button', { name: 'Reintentar' }).click();
+		await expect(page).toHaveURL(/logoWarning=retry-retained/);
+		await publicPage.reload();
+		await expect(publicLogo).toHaveAttribute('src', logoSrc ?? '');
+
+		await row.getByRole('link', { name: 'Editar' }).click();
+		await expect(sourceField).toHaveValue(unsupported);
+		await expect(page.getByText(/Se mantiene el logo anterior/)).toBeVisible();
+		await page.getByRole('button', { name: 'Eliminar logo', exact: true }).click();
+		await expect(page).toHaveURL(/\/dashboard\/experiences$/);
+		await publicPage.reload();
+		await expect(publicPage.getByRole('heading', { name: role, exact: true })).toBeVisible();
+		await expect
+			.poll(async () => {
+				const count = await publicLogo.count();
+				if (count > 0) await publicPage.reload({ waitUntil: 'domcontentloaded' });
+				return count;
+			})
+			.toBe(0);
+		expect(navigationErrors).toEqual([]);
+	} finally {
+		await publicPage.close();
+		await deleteOwnedRows(page, 'experiences', [role]);
+	}
+});

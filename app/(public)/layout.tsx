@@ -5,8 +5,17 @@ import { PortfolioAnalytics } from './portfolio-analytics';
 import '../globals.css';
 
 export const metadata: Metadata = {
+	metadataBase: new URL('https://www.gonzalopozo.dev'),
 	title: 'Gonzalo Pozo - Full Stack Developer',
 	description: 'Portfolio of Gonzalo Pozo, a full stack developer.',
+	openGraph: {
+		type: 'website',
+		url: '/',
+		siteName: 'Gonzalo Pozo Portfolio',
+	},
+	twitter: {
+		card: 'summary_large_image',
+	},
 };
 
 export default function PublicLayout({ children }: { children: React.ReactNode }) {

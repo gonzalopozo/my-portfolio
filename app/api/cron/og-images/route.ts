@@ -2,6 +2,7 @@ import { timingSafeEqual } from 'node:crypto';
 import { revalidatePath, revalidateTag } from 'next/cache';
 import { PUBLIC_PROJECTS_CACHE_TAG } from '@/lib/cache-tags';
 import { backfillProjectImageBatch } from '@/lib/og-image/backfill';
+import { reconcileExperienceLogos } from '@/lib/experience-logo';
 import { reconcileProjectImages } from '@/lib/og-image/store';
 import { reportOgImageError } from '@/lib/og-image-errors';
 import { projectImageBackfillQuery } from '@/lib/schemas/project-image-backfill';
@@ -26,7 +27,17 @@ export async function GET(request: Request) {
 		return Response.json({ error: 'Unauthorized' }, { status: 401, headers });
 	}
 	try {
-		return Response.json(await reconcileProjectImages(), { headers });
+		const [projects, experienceLogos] = await Promise.allSettled([
+			reconcileProjectImages(),
+			reconcileExperienceLogos(),
+		]);
+		if (projects.status === 'rejected' || experienceLogos.status === 'rejected') {
+			throw new Error('Image reconciliation failed.');
+		}
+		return Response.json(
+			{ ...projects.value, experienceLogos: experienceLogos.value },
+			{ headers },
+		);
 	} catch {
 		const error = reportOgImageError('unexpected', 'cleanup');
 		return Response.json(

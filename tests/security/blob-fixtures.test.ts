@@ -31,20 +31,21 @@ describe('Blob fixture path boundaries', () => {
 			expect(await (await readFixture(new URL(blob.url))).text()).toBe('<svg/>');
 		},
 	);
-	it.each(['skill-icons/icon.svg', 'og-images/7-123.png'])(
-		'writes, reads and deletes %s inside the fixture store',
-		async (pathname) => {
-			const result = await putFixture(pathname, 'synthetic image', options);
-			expect(result.url).toBe(`${origin}/${pathname}`);
-			expect(await readFile(resolve(directory, 'blobs', pathname), 'utf8')).toBe(
-				'synthetic image',
-			);
-			const response = await readFixture(new URL(result.url));
-			expect(await response.text()).toBe('synthetic image');
-			await deleteFixture(result.url);
-			expect((await readFixture(new URL(result.url))).status).toBe(404);
-		},
-	);
+	it.each([
+		'skill-icons/icon.svg',
+		'og-images/7-123.png',
+		'experience-logos/7-123-12345678-1234-1234-1234-123456789abc.webp',
+	])('writes, reads and deletes %s inside the fixture store', async (pathname) => {
+		const result = await putFixture(pathname, 'synthetic image', options);
+		expect(result.url).toBe(`${origin}/${pathname}`);
+		expect(await readFile(resolve(directory, 'blobs', pathname), 'utf8')).toBe(
+			'synthetic image',
+		);
+		const response = await readFixture(new URL(result.url));
+		expect(await response.text()).toBe('synthetic image');
+		await deleteFixture(result.url);
+		expect((await readFixture(new URL(result.url))).status).toBe(404);
+	});
 
 	it('keeps generated suffixes inside the managed path', async () => {
 		const result = await putFixture('og-images/7-123.png', Buffer.from([1, 2, 3]), {

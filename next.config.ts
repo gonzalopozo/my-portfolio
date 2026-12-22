@@ -1,6 +1,7 @@
 import type { NextConfig } from 'next';
 import { buildCsp, getCspHeaderName, getCspMode } from './lib/security/csp';
 import { getBlobPublicHostname } from './lib/blob-environment';
+import { getMusicOrigins } from './lib/security/music-origin';
 
 const isIsolatedProductionBuild =
 	process.env.PORTFOLIO_TEST_BUILD === 'true' &&
@@ -26,6 +27,7 @@ const nextConfig: NextConfig = {
 			mode,
 			isDevelopment: process.env.NODE_ENV === 'development',
 			blobHostname: getBlobPublicHostname(),
+			musicOrigins: getMusicOrigins(),
 		});
 		return [
 			{
@@ -62,7 +64,6 @@ const nextConfig: NextConfig = {
 		imageSizes: [32, 48, 64, 96, 128, 192, 256, 320, 384],
 		remotePatterns: [
 			new URL(`${getBlobPublicHostname()}/**`),
-			new URL('https://coverartarchive.org/release/*/front-500'),
 			new URL('https://image-cdn-**.spotifycdn.com/**'),
 			new URL('https://i.scdn.co/**'),
 			{

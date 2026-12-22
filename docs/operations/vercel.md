@@ -54,21 +54,22 @@ must remain enabled where the application uses them. See [build cache](https://v
 Use **Settings → Environment Variables** with explicit environment scopes. Check
 values privately in the dashboard; never paste them into tickets, traces or docs.
 
-| Name                                                            | Preview                                           | Production                                                                                 |
-| --------------------------------------------------------------- | ------------------------------------------------- | ------------------------------------------------------------------------------------------ |
-| `APP_ENV`                                                       | `preview`                                         | `production`                                                                               |
-| `TURSO_DATABASE_URL`, `TURSO_AUTH_TOKEN`                        | Dedicated synthetic Preview DB/token              | Production DB/token                                                                        |
-| `BETTER_AUTH_SECRET`                                            | Independent Preview secret                        | Production secret                                                                          |
-| `BETTER_AUTH_URL`                                               | Unset; derived from validated `VERCEL_URL`        | Canonical production origin                                                                |
-| `BETTER_AUTH_TRUSTED_ORIGINS`                                   | Optional additional exact HTTPS origins           | Canonical origins; exact platform deployment origin is also validated from Vercel metadata |
-| `ADMIN_USER_IDS`                                                | Synthetic Preview admin IDs                       | Existing trusted administrator IDs                                                         |
-| `BLOB_PREVIEW_PUBLIC_HOSTNAME`, `BLOB_PREVIEW_READ_WRITE_TOKEN` | Dedicated nonproduction store, Preview scope only | Absent                                                                                     |
-| `BLOB_PUBLIC_HOSTNAME`, `BLOB_READ_WRITE_TOKEN`                 | Absent                                            | Production store, Production scope only                                                    |
-| `LISTENBRAINZ_USERNAME`                                         | Optional ListenBrainz test profile                | Optional public ListenBrainz profile for the [music card](./music-card.md)                 |
-| `CSP_PUBLIC_MODE`, `CSP_ADMIN_MODE`                             | `enforce` for acceptance candidate                | Enforce after acceptance                                                                   |
-| `CSP_ADMIN_POLICY`                                              | `nonce` for acceptance candidate                  | `nonce` after acceptance                                                                   |
-| `HEALTH_READINESS_TOKEN`                                        | Independent Preview credential                    | Strong random production credential, shared only with protected GitHub jobs                |
-| `VERCEL_FORCE_NO_BUILD_CACHE`                                   | `1`                                               | `1`                                                                                        |
+| Name                                                            | Preview                                                    | Production                                                                                 |
+| --------------------------------------------------------------- | ---------------------------------------------------------- | ------------------------------------------------------------------------------------------ |
+| `APP_ENV`                                                       | `preview`                                                  | `production`                                                                               |
+| `TURSO_DATABASE_URL`, `TURSO_AUTH_TOKEN`                        | Dedicated synthetic Preview DB/token                       | Production DB/token                                                                        |
+| `BETTER_AUTH_SECRET`                                            | Independent Preview secret                                 | Production secret                                                                          |
+| `BETTER_AUTH_URL`                                               | Unset; derived from validated `VERCEL_URL`                 | Canonical production origin                                                                |
+| `BETTER_AUTH_TRUSTED_ORIGINS`                                   | Optional additional exact HTTPS origins                    | Canonical origins; exact platform deployment origin is also validated from Vercel metadata |
+| `ADMIN_USER_IDS`                                                | Synthetic Preview admin IDs                                | Existing trusted administrator IDs                                                         |
+| `BLOB_PREVIEW_PUBLIC_HOSTNAME`, `BLOB_PREVIEW_READ_WRITE_TOKEN` | Dedicated nonproduction store, Preview scope only          | Absent                                                                                     |
+| `BLOB_PUBLIC_HOSTNAME`, `BLOB_READ_WRITE_TOKEN`                 | Absent                                                     | Production store, Production scope only                                                    |
+| `PANO_WINDOWS_TOKEN`, `PANO_ANDROID_TOKEN`                      | Independent synthetic [music card](./music-card.md) tokens | Optional device-specific Production tokens                                                 |
+| `UPSTASH_REDIS_REST_URL`, `UPSTASH_REDIS_REST_TOKEN`            | Preview channel and scoped token                           | Production channel and scoped token                                                        |
+| `CSP_PUBLIC_MODE`, `CSP_ADMIN_MODE`                             | `enforce` for acceptance candidate                         | Enforce after acceptance                                                                   |
+| `CSP_ADMIN_POLICY`                                              | `nonce` for acceptance candidate                           | `nonce` after acceptance                                                                   |
+| `HEALTH_READINESS_TOKEN`                                        | Independent Preview credential                             | Strong random production credential, shared only with protected GitHub jobs                |
+| `VERCEL_FORCE_NO_BUILD_CACHE`                                   | `1`                                                        | `1`                                                                                        |
 
 On hosted Vercel Preview deployments, `lib/auth.ts` constructs the authentication
 base URL from the validated `VERCEL_URL` hostname and automatically trusts that

@@ -1,4 +1,4 @@
-import { load } from 'cheerio';
+import { JSDOM } from 'jsdom';
 import { productionProjectImages } from '../tests/fixtures/production-project-images';
 import { expect, test } from './fixtures';
 
@@ -30,20 +30,24 @@ test(
 			const policy = response.headers()['content-security-policy'];
 			expect(policy).toMatch(/(?:^|; )img-src [^;]*\bdata:/);
 			expect(policy).toMatch(/(?:^|; )style-src [^;]*'unsafe-inline'/);
-			const html = load(await response.text());
+			const { document } = new JSDOM(await response.text()).window;
 			for (const image of [firstImage, secondImage]) {
-				expect(html(`img[alt="${image.title}"]`).attr('style')).toContain(
-					'data:image/webp;base64,',
-				);
+				const element = document.querySelector(`img[alt="${image.title}"]`);
+				expect(element?.getAttribute('style')).toContain('data:image/webp;base64,');
 			}
 			expect(
-				html('img[alt="Gonzalo Pozo, Full Stack Developer"]').first().attr('style'),
+				document
+					.querySelector('img[alt="Gonzalo Pozo, Full Stack Developer"]')
+					?.getAttribute('style'),
 			).toContain('data:image/');
-			expect(html(`img[alt="${legacyImage.title}"]`).attr('style') ?? '').not.toContain(
-				'data:image/',
+			const legacy = document.querySelector(`img[alt="${legacyImage.title}"]`);
+			expect(legacy?.getAttribute('style') ?? '').not.toContain('data:image/');
+			const imageMetadata = document.querySelectorAll(
+				'meta[property="og:image"], meta[name="twitter:image"]',
 			);
-			const imageMetadata = html('meta[property="og:image"], meta[name="twitter:image"]');
-			expect(imageMetadata.toString()).not.toContain('data:image/');
+			for (const metadata of imageMetadata) {
+				expect(metadata.outerHTML).not.toContain('data:image/');
+			}
 
 			const firstCard = page.getByRole('img', { name: firstImage.title, exact: true });
 			const secondCard = page.getByRole('img', { name: secondImage.title, exact: true });

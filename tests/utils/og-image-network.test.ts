@@ -1,3 +1,4 @@
+import sharp from 'sharp';
 import { Readable } from 'node:stream';
 import { EventEmitter } from 'node:events';
 import type { IncomingMessage } from 'node:http';
@@ -20,6 +21,8 @@ vi.mock('node:dns/promises', () => ({
 }));
 vi.mock('node:https', () => ({ request: mocks.request }));
 import { downloadSource, pinnedLookup, resolvePublicAddresses } from '@/lib/og-image/network';
+import { downloadRasterImage } from '@/lib/og-image/direct-image';
+import { optimizeCompanyLogo } from '@/lib/og-image/raster';
 import { ImageBudget } from '@/lib/og-image/budget';
 
 const destination = new URL('https://example.com/image.png');
@@ -111,9 +114,12 @@ describe('public destination policy and pinned connections', () => {
 		await expect(pending).rejects.toMatchObject({ code: 'timeout' });
 		expect(mocks.cancel).toHaveBeenCalled();
 	});
-	it.each([302, 307])('rejects redirect %s without following it', async (status) => {
-		respond([], status);
-		await expect(download()).rejects.toMatchObject({ code: 'request-failed' });
+	it.each([302, 307, 308])('rejects redirect %s without following it', async (status) => {
+		respond([], status, { location: 'https://example.org/redirected.png' });
+		await expect(download()).rejects.toMatchObject({
+			code: 'request-failed',
+			httpStatus: status,
+		});
 		expect(mocks.request).toHaveBeenCalledTimes(1);
 	});
 	it('classifies HTTP errors without exposing response bodies', async () => {
@@ -148,5 +154,54 @@ describe('public destination policy and pinned connections', () => {
 		void pending.catch(() => {});
 		await vi.advanceTimersByTimeAsync(5000);
 		await expect(pending).rejects.toMatchObject({ code: 'timeout' });
+	});
+});
+
+describe('direct raster imports', () => {
+	it.each(['png', 'jpeg', 'webp', 'avif', 'gif'] as const)(
+		'downloads and decodes %s before producing a static WebP without enlargement',
+		async (format) => {
+			const bytes = await sharp({
+				create: { width: 24, height: 12, channels: 4, background: 'transparent' },
+			})
+				.toFormat(format)
+				.toBuffer();
+			respond([bytes], 200, { 'content-type': `image/${format}` });
+			const budget = new ImageBudget();
+			const raster = await downloadRasterImage(destination.href, budget);
+			expect(raster.format.extension).toBe(format);
+			const optimized = await optimizeCompanyLogo(raster.bytes, budget);
+			expect(await sharp(optimized).metadata()).toMatchObject({
+				format: 'webp',
+				width: 24,
+				height: 12,
+			});
+		},
+	);
+
+	it.each(['not a URL', 'http://example.com/image.png', 'https://user@example.com/logo.png'])(
+		'rejects invalid source %s before resolution',
+		async (url) => {
+			await expect(downloadRasterImage(url, new ImageBudget())).rejects.toMatchObject({
+				code: expect.stringMatching(/^(invalid|blocked)-url$/),
+			});
+			expect(mocks.resolve4).not.toHaveBeenCalled();
+		},
+	);
+
+	it('rejects SVG MIME and rejects disguised SVG bytes', async () => {
+		const svg = Buffer.from('<svg xmlns="http://www.w3.org/2000/svg"></svg>');
+		respond([svg], 200, { 'content-type': 'image/svg+xml' });
+		await expect(
+			downloadRasterImage(destination.href, new ImageBudget()),
+		).rejects.toMatchObject({
+			code: 'invalid-content-type',
+		});
+		respond([svg]);
+		await expect(
+			downloadRasterImage(destination.href, new ImageBudget()),
+		).rejects.toMatchObject({
+			code: 'invalid-image',
+		});
 	});
 });

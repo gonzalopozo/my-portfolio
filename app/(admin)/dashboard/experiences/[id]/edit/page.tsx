@@ -1,4 +1,5 @@
 import { AdminActionForm } from '@/components/admin/admin-action-form';
+import { ExperienceLogoField } from '@/components/admin/experience-logo-field';
 import { EXPERIENCE_FIELDS } from '@/components/admin/admin-form-fields';
 import { requireAdminPage } from '@/lib/admin';
 import { SkillsMultiSelect } from '@/components/skills-multi-select';
@@ -73,6 +74,9 @@ export default async function UpdateExperienceDashboardPage(props: {
 						fieldLabels={EXPERIENCE_FIELDS}
 						fieldsetClassName="flex min-w-0 flex-col gap-6"
 					>
+						{/* Give Enter the normal save action before the logo submit buttons. */}
+						<button type="submit" hidden aria-hidden="true" tabIndex={-1} />
+
 						{/* Role Field */}
 						<div className="space-y-2">
 							<Label htmlFor="role">Puesto / Cargo</Label>
@@ -114,20 +118,11 @@ export default async function UpdateExperienceDashboardPage(props: {
 							</p>
 						</div>
 
-						{/* Company Logo Field */}
-						<div className="space-y-2">
-							<Label htmlFor="companyLogo">Logo de la empresa</Label>
-							<Input
-								type="text"
-								name="companyLogo"
-								id="companyLogo"
-								placeholder="URL o nombre del logo"
-								defaultValue={experience.companyLogo ?? ''}
-							/>
-							<p className="text-xs text-muted-foreground">
-								URL de la imagen del logo (opcional)
-							</p>
-						</div>
+						<ExperienceLogoField
+							source={experience.companyLogo}
+							hostedLogo={experience.companyLogoBlobUrl}
+							importedFrom={experience.companyLogoImportedFrom}
+						/>
 
 						{/* Description Field */}
 						<div className="space-y-2">
@@ -184,6 +179,21 @@ export default async function UpdateExperienceDashboardPage(props: {
 								placeholder="Ej: Madrid, España / Remoto"
 								defaultValue={experience.location ?? ''}
 							/>
+						</div>
+
+						<div className="space-y-2">
+							<Label htmlFor="googleMapsUrl">URL de Google Maps</Label>
+							<Input
+								type="url"
+								name="googleMapsUrl"
+								id="googleMapsUrl"
+								placeholder="https://maps.app.goo.gl/…"
+								aria-describedby="google-maps-url-help"
+								defaultValue={experience.googleMapsUrl ?? ''}
+							/>
+							<p id="google-maps-url-help" className="text-xs text-muted-foreground">
+								Opcional. Pega el enlace de Google Maps para la ubicación.
+							</p>
 						</div>
 
 						{/* Skills Field */}

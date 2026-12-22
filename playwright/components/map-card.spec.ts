@@ -13,7 +13,7 @@ test('the desktop map story stays inside its card and returns focus on close', a
 	const panel = card.locator('[data-arroyomolinos-panel]');
 	await expect(panel.getByRole('heading', { name: 'Arroyomolinos, Madrid' })).toBeVisible();
 	expect(fitsWithin(await bounds(panel), await bounds(card))).toBe(true);
-	await panel.getByRole('button', { name: 'Cerrar historia de Arroyomolinos' }).click();
+	await panel.getByRole('button', { name: 'Close the Arroyomolinos story' }).click();
 	await expect(panel).toBeHidden();
 	await expect(marker).toBeFocused();
 });

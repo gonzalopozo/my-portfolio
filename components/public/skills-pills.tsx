@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react';
 import { Badge } from '@/components/ui/badge';
 import { DynamicIcon } from '@/components/public/dynamic-icon';
 import type { Skill } from '@/lib/types';
@@ -7,6 +8,7 @@ interface SkillsPillsProps {
 	skills: Skill[];
 	limit?: number;
 	className?: string;
+	renderOverflow?: (hiddenSkillsCount: number) => ReactNode;
 }
 
 const MAX_COMBINED_SKILL_NAME_LENGTH = 18;
@@ -38,7 +40,7 @@ function groupSkillsByNameLength(skills: Skill[]) {
 	return rows;
 }
 
-export function SkillsPills({ skills, limit, className }: SkillsPillsProps) {
+export function SkillsPills({ skills, limit, className, renderOverflow }: SkillsPillsProps) {
 	if (!skills.length) return null;
 
 	const visibleSkills = typeof limit === 'number' ? skills.slice(0, limit) : skills;
@@ -70,11 +72,15 @@ export function SkillsPills({ skills, limit, className }: SkillsPillsProps) {
 							{name}
 						</Badge>
 					))}
-					{rowIndex === lastRowIndex && hiddenSkillsCount > 0 ? (
-						<Badge variant="secondary" className="gap-1.5">
-							+{hiddenSkillsCount}
-						</Badge>
-					) : null}
+					{rowIndex === lastRowIndex &&
+						hiddenSkillsCount > 0 &&
+						(renderOverflow ? (
+							renderOverflow(hiddenSkillsCount)
+						) : (
+							<Badge variant="secondary" className="gap-1.5">
+								+{hiddenSkillsCount}
+							</Badge>
+						))}
 				</div>
 			))}
 		</div>

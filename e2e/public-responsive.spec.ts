@@ -168,6 +168,8 @@ test.describe('mobile section navigation', () => {
 		await marker.press('Enter');
 		const dialog = page.getByRole('dialog', { name: 'Arroyomolinos, Madrid' });
 		await expect(dialog).toBeVisible();
+		// Measure contrast after the dialog's entrance fade has completed.
+		await expect(dialog).toHaveCSS('opacity', '1');
 		await expect(
 			dialog.getByRole('heading', { name: 'Arroyomolinos, Madrid', level: 3 }),
 		).toHaveCSS('font-size', '20px');

@@ -1,12 +1,14 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 const mocks = vi.hoisted(() => ({
 	reconcile: vi.fn(),
+	reconcileLogos: vi.fn(),
 	backfill: vi.fn(),
 	revalidatePath: vi.fn(),
 	revalidateTag: vi.fn(),
 }));
 vi.mock('server-only', () => ({}));
 vi.mock('@/lib/og-image/store', () => ({ reconcileProjectImages: mocks.reconcile }));
+vi.mock('@/lib/experience-logo', () => ({ reconcileExperienceLogos: mocks.reconcileLogos }));
 vi.mock('@/lib/og-image/backfill', () => ({ backfillProjectImageBatch: mocks.backfill }));
 vi.mock('next/cache', () => ({
 	revalidateTag: mocks.revalidateTag,
@@ -19,6 +21,7 @@ afterEach(() => {
 	vi.restoreAllMocks();
 	vi.unstubAllEnvs();
 	mocks.reconcile.mockReset();
+	mocks.reconcileLogos.mockReset();
 	mocks.backfill.mockReset();
 	mocks.revalidatePath.mockReset();
 	mocks.revalidateTag.mockReset();
@@ -86,6 +89,7 @@ describe('OG recovery cron authorization', () => {
 			expect(response.status).toBe(401);
 			expect(response.headers.get('cache-control')).toBe('no-store');
 			expect(mocks.reconcile).not.toHaveBeenCalled();
+			expect(mocks.reconcileLogos).not.toHaveBeenCalled();
 		},
 	);
 	it('fails closed when no secret is configured', async () => {
@@ -103,12 +107,17 @@ describe('OG recovery cron authorization', () => {
 	it('runs recovery with its own credential and no admin cookie', async () => {
 		vi.stubEnv('CRON_SECRET', 'synthetic-cron-secret');
 		mocks.reconcile.mockResolvedValue({ processed: 2, failed: 0 });
+		mocks.reconcileLogos.mockResolvedValue({ processed: 1, failed: 0 });
 		const response = await GET(
 			new Request('https://example.test/api/cron/og-images', {
 				headers: { authorization: 'Bearer synthetic-cron-secret' },
 			}),
 		);
-		expect(await response.json()).toEqual({ processed: 2, failed: 0 });
+		expect(await response.json()).toEqual({
+			processed: 2,
+			failed: 0,
+			experienceLogos: { processed: 1, failed: 0 },
+		});
 		expect(response.headers.get('cache-control')).toBe('no-store');
 	});
 	it('returns a safe failure reference when recovery is unavailable', async () => {

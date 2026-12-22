@@ -1,4 +1,4 @@
-import { cleanup, render, screen } from '@testing-library/react';
+import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { NuqsTestingAdapter } from 'nuqs/adapters/testing';
 import type { ComponentProps } from 'react';
 import { afterEach, describe, expect, it } from 'vitest';
@@ -34,6 +34,10 @@ describe('responsive introduction content', () => {
 		expect(
 			screen.getByRole('img', { name: 'Gonzalo Pozo, Full Stack Developer' }),
 		).toHaveAttribute('src', expect.stringContaining('emoji_me.png'));
+		expect(screen.queryByAltText('')).not.toBeInTheDocument();
+		fireEvent.mouseEnter(
+			screen.getByRole('img', { name: 'Gonzalo Pozo, Full Stack Developer' }),
+		);
 		const hoverImage = screen.getByAltText('');
 		expect(hoverImage).toHaveAttribute('src', expect.stringContaining('emoji_me_hover.png'));
 		expect(hoverImage).toHaveAttribute('aria-hidden', 'true');

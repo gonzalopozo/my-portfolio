@@ -1,5 +1,6 @@
+// cspell:ignore Twitterbot vnd
 import { resolve, sep } from 'node:path';
-import { load } from 'cheerio';
+import { JSDOM } from 'jsdom';
 import { eq } from 'drizzle-orm';
 import { openDatabase } from '../db/client';
 import { projects } from '../db/schema/portfolio';
@@ -78,6 +79,109 @@ test('invalid-session cleanup refuses cross-origin posts and clears cookies safe
 	expect(response.headers()['set-cookie']).toContain('Max-Age=0');
 });
 
+test('portfolio and CMS share icons while social previews belong to the homepage', async ({
+	request,
+	baseURL,
+}) => {
+	if (!baseURL) throw new Error('The production test origin is required.');
+	const origin = new URL(baseURL).origin;
+	const iconSelector = 'head link[rel="icon"], head link[rel="apple-touch-icon"]';
+	const socialSelector = 'meta[property^="og:"], meta[name^="twitter:"]';
+
+	async function readDocument(path: string) {
+		const response = await request.get(path, {
+			headers: { 'user-agent': 'Twitterbot/1.0' },
+			maxRedirects: 0,
+		});
+		expect(response.status()).toBe(200);
+		const { document } = new JSDOM(await response.text()).window;
+		const iconUrls = Array.from(
+			document.querySelectorAll(iconSelector),
+			(link) => link.getAttribute('href') ?? '',
+		).sort();
+		return { document, iconUrls };
+	}
+
+	const { document: home, iconUrls } = await readDocument('/');
+	const { head } = home;
+	const canonicalHomepage = new URL('https://www.gonzalopozo.dev/');
+	const canonical = head.querySelectorAll('link[rel="canonical"]');
+	const openGraphUrl = head.querySelectorAll('meta[property="og:url"]');
+	expect(canonical).toHaveLength(1);
+	expect(openGraphUrl).toHaveLength(1);
+	expect(new URL(canonical[0]?.getAttribute('href') ?? '').href).toBe(canonicalHomepage.href);
+	expect(new URL(openGraphUrl[0]?.getAttribute('content') ?? '').href).toBe(
+		canonicalHomepage.href,
+	);
+
+	expect(iconUrls).toHaveLength(3);
+	expect(head.querySelectorAll('link[rel="icon"][href^="/favicon.ico"]')).toHaveLength(1);
+	expect(head.querySelectorAll('link[rel="icon"][type="image/png"][sizes="96x96"]')).toHaveLength(
+		1,
+	);
+	const appleIcon = head.querySelectorAll(
+		'link[rel="apple-touch-icon"][type="image/png"][sizes="180x180"]',
+	);
+	expect(appleIcon).toHaveLength(1);
+	for (const href of iconUrls) {
+		const icon = new URL(href, origin);
+		expect(icon.origin).toBe(origin);
+		const response = await request.get(icon.href, { maxRedirects: 0 });
+		const mimeType =
+			icon.pathname === '/favicon.ico'
+				? /^image\/(?:x-icon|vnd\.microsoft\.icon)\b/
+				: /^image\/png\b/;
+		expect(response.status()).toBe(200);
+		expect(response.headers()['content-type']).toMatch(mimeType);
+	}
+
+	const openGraphImage = head.querySelectorAll('meta[property="og:image"]');
+	expect(openGraphImage).toHaveLength(1);
+	const image = new URL(openGraphImage[0]?.getAttribute('content') ?? '');
+	// This project uses a production build without a Vercel deployment hostname.
+	expect(image.origin).toBe(canonicalHomepage.origin);
+	expect(head.querySelector('meta[property="og:image:type"]')?.getAttribute('content')).toBe(
+		'image/png',
+	);
+	expect(head.querySelector('meta[property="og:image:width"]')?.getAttribute('content')).toBe(
+		'1672',
+	);
+	expect(head.querySelector('meta[property="og:image:height"]')?.getAttribute('content')).toBe(
+		'941',
+	);
+	expect(
+		head.querySelector('meta[property="og:image:alt"]')?.getAttribute('content')?.trim(),
+	).toBe(
+		'Gonzalo Pozo’s full-stack developer portfolio, with a preview of its project, experience, and skills cards.',
+	);
+	expect(head.querySelector('meta[name="twitter:card"]')?.getAttribute('content')).toBe(
+		'summary_large_image',
+	);
+	const twitterImage = head.querySelectorAll('meta[name="twitter:image"]');
+	expect(twitterImage).toHaveLength(1);
+	expect(twitterImage[0]?.getAttribute('content')).toBe(image.href);
+	// Follow the deployed metadata path on the isolated server.
+	const imageResponse = await request.get(`${origin}${image.pathname}${image.search}`, {
+		maxRedirects: 0,
+	});
+	expect(imageResponse.status()).toBe(200);
+	expect(imageResponse.headers()['content-type']).toMatch(/^image\/png\b/);
+
+	const login = await readDocument('/login');
+	expect(login.iconUrls).toEqual(iconUrls);
+	expect(login.document.querySelectorAll(socialSelector)).toHaveLength(0);
+
+	const signIn = await request.post('/api/auth/sign-in/email', {
+		headers: { origin },
+		data: { email: fixtureUser.email, password: fixtureUser.password },
+	});
+	expect(signIn.status()).toBe(200);
+	const dashboard = await readDocument('/dashboard');
+	expect(dashboard.document.querySelector('h1')?.textContent).toContain('You are logged in:');
+	expect(dashboard.iconUrls).toEqual(iconUrls);
+	expect(dashboard.document.querySelectorAll(socialSelector)).toHaveLength(0);
+});
+
 test(
 	'OG preview backfill refreshes previously cached public HTML',
 	{ lock: '-exclusive-' },
@@ -100,10 +204,10 @@ test(
 		async function previewStyle() {
 			const response = await request.get('/');
 			expect(response.ok()).toBe(true);
-			const html = load(await response.text());
-			const image = html(`img[alt="${project.title}"]`);
+			const { document } = new JSDOM(await response.text()).window;
+			const image = document.querySelectorAll(`img[alt="${project.title}"]`);
 			expect(image).toHaveLength(1);
-			return image.attr('style') ?? '';
+			return image[0]?.getAttribute('style') ?? '';
 		}
 
 		expect((await request.post(`${endpoint}?mode=apply`)).status()).toBe(401);

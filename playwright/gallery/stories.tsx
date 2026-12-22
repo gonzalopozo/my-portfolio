@@ -1,12 +1,21 @@
 // cspell:ignore Nextdotjs
 import type { CSSProperties, ReactNode } from 'react';
 import { ColorPickerStory, SkillsMultiSelectStory, SortableTableStory } from './admin-stories';
-import { narrowSkills, project, track } from './fixture-data';
+import {
+	experience,
+	experienceLogoUrl,
+	longExperienceDescription,
+	longSkillName,
+	narrowSkills,
+	project,
+	track,
+} from './fixture-data';
 import { LocationMapStory, MapCardStory } from './map-stories';
 import { AdminHeader } from '@/components/admin/header';
 import { IconPicker } from '@/components/admin/icon-picker';
 import { BB8ThemeSwitcher } from '@/components/public/bb8-theme-switcher';
 import { DynamicIcon } from '@/components/public/dynamic-icon';
+import { ExperienceGridItemContent } from '@/components/public/experience-grid-item-content';
 import { ExperienceOverviewGridItemContent } from '@/components/public/experience-overview-grid-item-content';
 import { GridItem } from '@/components/public/grid-item';
 import { HobbiesGridItemClient } from '@/components/public/hobbies-grid-item-client';
@@ -133,6 +142,57 @@ export const stories: Record<string, ReactNode> = {
 		<PortfolioSectionProvider>
 			<GridItem variant="experience" style={cardSize(260, 260)}>
 				<ExperienceOverviewGridItemContent skills={experienceSkills} />
+			</GridItem>
+		</PortfolioSectionProvider>
+	),
+	'experience-description': (
+		<PortfolioSectionProvider>
+			<GridItem
+				variant="experience"
+				sizing="responsive"
+				style={cardSize(650)}
+				className="md:h-71.75"
+			>
+				<ExperienceGridItemContent experience={experience} />
+			</GridItem>
+			<GridItem
+				variant="experience"
+				sizing="responsive"
+				style={cardSize(650)}
+				className="md:h-71.75"
+			>
+				<ExperienceGridItemContent
+					experience={{
+						...experience,
+						id: 2,
+						role: 'Full-Stack Developer',
+						description: longExperienceDescription,
+						experienceSkills: experienceSkills.map((skill, index) => ({
+							skill: index === 0 ? { ...skill, name: longSkillName } : skill,
+						})),
+					}}
+				/>
+			</GridItem>
+		</PortfolioSectionProvider>
+	),
+	'experience-logo': (
+		<PortfolioSectionProvider>
+			<GridItem
+				variant="experience"
+				sizing="responsive"
+				style={cardSize(420)}
+				className="md:h-71.75"
+			>
+				<ExperienceGridItemContent
+					experience={{
+						...experience,
+						role: 'Senior Engineering Lead for Platform Accessibility',
+						company: 'Example Studio for Distributed Product Engineering',
+						companyLogoBlobUrl: experienceLogoUrl,
+						description: longExperienceDescription,
+						experienceSkills: experienceSkills.map((skill) => ({ skill })),
+					}}
+				/>
 			</GridItem>
 		</PortfolioSectionProvider>
 	),

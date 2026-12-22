@@ -84,3 +84,20 @@ describe('CMS mutation validation', () => {
 		).toBe('<script>test</script>');
 	});
 });
+
+it('accepts Google Maps links with a location and rejects unrelated destinations', () => {
+	const googleMapsUrl = 'https://www.google.com/maps/place/Madrid';
+	expect(
+		experienceSchema.parse({ ...experience, location: 'Madrid', googleMapsUrl }),
+	).toMatchObject({ googleMapsUrl });
+	expect(experienceSchema.safeParse({ ...experience, googleMapsUrl }).success).toBe(false);
+	for (const url of [
+		'https://www.google.com/search?q=Madrid',
+		'https://maps.app.goo.gl.example.test/abc',
+	]) {
+		expect(
+			experienceSchema.safeParse({ ...experience, location: 'Madrid', googleMapsUrl: url })
+				.success,
+		).toBe(false);
+	}
+});
