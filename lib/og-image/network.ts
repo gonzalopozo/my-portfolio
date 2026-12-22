@@ -135,7 +135,7 @@ export async function downloadSource(
 			const reader = response.body?.getReader();
 			try {
 				if (response.status >= 300 && response.status < 400) {
-					throw new OgImageOperationError('request-failed');
+					throw new OgImageOperationError('request-failed', response.status);
 				}
 				if (!response.ok) throw new OgImageOperationError('http-failed', response.status);
 				const type = response.headers
