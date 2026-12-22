@@ -281,7 +281,6 @@ libSQL.
 [![lint-staged](https://img.shields.io/badge/lint--staged-4C4763?style=flat)](https://github.com/lint-staged/lint-staged)
 [![Commitlint](https://img.shields.io/badge/Commitlint-4C4763?style=flat)](https://commitlint.js.org/)
 [![Conventional Commits](https://img.shields.io/badge/Conventional_Commits-4C4763?style=flat)](https://www.conventionalcommits.org/)
-[![OpenSSL](https://img.shields.io/badge/OpenSSL-4C4763?style=flat&logo=openssl&logoColor=white)](https://www.openssl.org/)
 
 ### Delivery and observability
 
@@ -289,9 +288,7 @@ libSQL.
 [![GitHub](https://img.shields.io/badge/GitHub-36465C?style=flat&logo=github&logoColor=white)](https://github.com/)
 [![Dependabot](https://img.shields.io/badge/Dependabot-36465C?style=flat&logo=dependabot&logoColor=white)](https://docs.github.com/en/code-security/dependabot)
 [![CircleCI](https://img.shields.io/badge/CircleCI-36465C?style=flat&logo=circleci&logoColor=white)](https://circleci.com/)
-[![Docker](https://img.shields.io/badge/Docker-36465C?style=flat&logo=docker&logoColor=white)](https://docs.docker.com/)
 [![CodeQL](https://img.shields.io/badge/CodeQL-36465C?style=flat)](https://codeql.github.com/)
-[![Zstandard](https://img.shields.io/badge/Zstandard-36465C?style=flat)](https://facebook.github.io/zstd/)
 [![Gitleaks](https://img.shields.io/badge/Gitleaks-36465C?style=flat)](https://github.com/gitleaks/gitleaks)
 [![Vercel](https://img.shields.io/badge/Vercel-36465C?style=flat&logo=vercel&logoColor=white)](https://vercel.com/)
 [![Vercel Cron Jobs](https://img.shields.io/badge/Vercel_Cron_Jobs-36465C?style=flat&logo=vercel&logoColor=white)](https://vercel.com/docs/cron-jobs)
