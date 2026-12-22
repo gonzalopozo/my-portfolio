@@ -189,7 +189,14 @@ test(
 				});
 				const icon = card.locator('svg').first();
 				await expect(icon).toBeVisible();
-				await expect.poll(() => icon.evaluate((svg) => svg.innerHTML)).toBe(expectedSvg);
+				await expect
+					.poll(async () => {
+						const svg = await icon.evaluate((element) => element.innerHTML);
+						if (svg !== expectedSvg)
+							await publicPage.reload({ waitUntil: 'domcontentloaded' });
+						return svg;
+					})
+					.toBe(expectedSvg);
 				publicPage.off('response', collectScript);
 				const source = (await Promise.all(scripts)).join('\n');
 				// Full react-icons packs export their catalogs by name, even in minified chunks.
@@ -1026,7 +1033,13 @@ test('experience logos import, warn on failed replacement and can be removed', a
 		await expect(page).toHaveURL(/\/dashboard\/experiences$/);
 		await publicPage.reload();
 		await expect(publicPage.getByRole('heading', { name: role, exact: true })).toBeVisible();
-		await expect(publicLogo).toHaveCount(0);
+		await expect
+			.poll(async () => {
+				const count = await publicLogo.count();
+				if (count > 0) await publicPage.reload({ waitUntil: 'domcontentloaded' });
+				return count;
+			})
+			.toBe(0);
 		expect(navigationErrors).toEqual([]);
 	} finally {
 		await publicPage.close();

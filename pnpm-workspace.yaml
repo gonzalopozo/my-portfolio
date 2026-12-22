@@ -52,6 +52,8 @@ overrides:
     lodash@>=4.0.0 <=4.17.22: '>=4.17.23'
     hono@<4.11.7: '>=4.11.7'
     hono@<4.11.10: '>=4.11.10'
+    # GHSA-rfgr-cjwv-66j6. Remove when dependency-cruiser ships with a compatible patched semver.
+    'dependency-cruiser>semver': '7.8.6'
 audit:
     ignore:
         # All locked picomatch versions carry local patches. See patches/README.md.

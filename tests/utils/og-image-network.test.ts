@@ -114,9 +114,12 @@ describe('public destination policy and pinned connections', () => {
 		await expect(pending).rejects.toMatchObject({ code: 'timeout' });
 		expect(mocks.cancel).toHaveBeenCalled();
 	});
-	it.each([302, 307])('rejects redirect %s without following it', async (status) => {
-		respond([], status);
-		await expect(download()).rejects.toMatchObject({ code: 'request-failed' });
+	it.each([302, 307, 308])('rejects redirect %s without following it', async (status) => {
+		respond([], status, { location: 'https://example.org/redirected.png' });
+		await expect(download()).rejects.toMatchObject({
+			code: 'request-failed',
+			httpStatus: status,
+		});
 		expect(mocks.request).toHaveBeenCalledTimes(1);
 	});
 	it('classifies HTTP errors without exposing response bodies', async () => {

@@ -1,6 +1,6 @@
 import 'server-only';
-import * as cheerio from 'cheerio';
 import { requireAdmin } from '@/lib/admin';
+import { htmlElements } from '@/lib/html-elements';
 import { entityIdSchema } from '@/lib/schemas/common';
 import { reportOgImageError } from '@/lib/og-image-errors';
 import type { OgImageStage, OgImageUploadResult } from '@/lib/og-image-feedback';
@@ -10,6 +10,24 @@ import { generateBlurDataUrl } from '@/lib/og-image/raster';
 import { downloadRasterImage, parseSourceUrl } from '@/lib/og-image/direct-image';
 import { uploadImmutableImage } from '@/lib/og-image/blob-image';
 import { prepareImageUpload } from '@/lib/og-image/store';
+
+function findOgImage(html: string): string | undefined {
+	let namedImage: string | null = null;
+	for (const { tagName, attrs } of htmlElements(html)) {
+		if (tagName !== 'meta') continue;
+		const content = attrs.find(({ name }) => name === 'content')?.value.trim();
+		if (attrs.some(({ name, value }) => name === 'property' && value === 'og:image')) {
+			return content;
+		}
+		if (
+			namedImage === null &&
+			attrs.some(({ name, value }) => name === 'name' && value === 'og:image')
+		) {
+			namedImage = content ?? '';
+		}
+	}
+	return namedImage ?? undefined;
+}
 
 /** Upload intent is durable before Blob is contacted, including ambiguous upload failures. */
 export async function saveImageInVercelBlob(
@@ -33,11 +51,7 @@ export async function saveImageInVercelBlob(
 			stage = 'page-body';
 		});
 		stage = 'metadata';
-		const page = cheerio.load(html.toString('utf8'));
-		const meta = page('meta[property="og:image"]').length
-			? page('meta[property="og:image"]')
-			: page('meta[name="og:image"]');
-		const imageUrl = meta.attr('content')?.trim();
+		const imageUrl = findOgImage(html.toString('utf8'));
 		if (!imageUrl) throw new OgImageOperationError('missing-image');
 		const { bytes: image, format } = await downloadRasterImage(imageUrl, budget, {
 			base: webUrl,

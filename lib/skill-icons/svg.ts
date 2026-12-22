@@ -1,5 +1,5 @@
 import 'server-only';
-import { load } from 'cheerio';
+import { DomUtils, parseDocument } from 'htmlparser2';
 import { MAX_SKILL_ICON_BYTES } from '@/lib/schemas/skill-icon';
 
 export interface SkillIconSvgNode {
@@ -64,7 +64,7 @@ function stripXmlMetadata(source: string): string {
 	return parts.join('');
 }
 
-/** Cheerio repairs malformed XML, so validate balanced, quoted tags first. */
+/** The XML parser repairs malformed input, so validate balanced, quoted tags first. */
 function assertSvgStructure(source: string) {
 	const stack: string[] = [];
 	const tokens = source.match(/<[^<>]*>|[^<>]+/g) ?? [];
@@ -179,7 +179,7 @@ function normalizeAttribute(name: string, value: string): string {
 	return value;
 }
 
-type XmlNode = ReturnType<ReturnType<typeof load>['root']>[number]['children'][number];
+type XmlNode = ReturnType<typeof parseDocument>['children'][number];
 
 function normalizeNode(element: XmlNode): SkillIconSvgNode | null {
 	if (element.type === 'text') {
@@ -216,20 +216,19 @@ export function normalizeSkillIconSvg(source: string): SkillIconSvgNode {
 		throw new SkillIconValidationError('El icono no puede superar los 256 KiB.');
 	const cleanSource = stripXmlMetadata(source.trim());
 	assertSvgStructure(cleanSource);
-	const $ = load(cleanSource, { xml: true });
-	const root = $('svg').first();
-	const icon = normalizeNode(root[0]);
-	if (!icon || root.find('path,rect,circle,ellipse,line,polyline,polygon').length === 0)
+	const document = parseDocument(cleanSource, { xmlMode: true });
+	const root = document.children.find((node) => node.type === 'tag' && node.name === 'svg');
+	if (root?.type !== 'tag') throw new SkillIconValidationError();
+	const icon = normalizeNode(root);
+	if (!icon || !DomUtils.existsOne((element) => SHAPES.has(element.name), root.children))
 		throw new SkillIconValidationError();
-	const viewBox = root.attr('viewBox');
+	const { viewBox, width = '', height = '' } = root.attribs;
 	if (viewBox !== undefined) {
 		const values = numericList(viewBox);
 		if (values.length !== 4 || values[2] <= 0 || values[3] <= 0)
 			throw new SkillIconValidationError('El SVG necesita un viewBox válido.');
 		icon.attributes.viewBox = values.join(' ');
 	} else {
-		const width = root.attr('width') ?? '';
-		const height = root.attr('height') ?? '';
 		if (
 			!isSvgNumber(width) ||
 			!isSvgNumber(height) ||
