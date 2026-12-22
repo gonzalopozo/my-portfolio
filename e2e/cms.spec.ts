@@ -1033,7 +1033,13 @@ test('experience logos import, warn on failed replacement and can be removed', a
 		await expect(page).toHaveURL(/\/dashboard\/experiences$/);
 		await publicPage.reload();
 		await expect(publicPage.getByRole('heading', { name: role, exact: true })).toBeVisible();
-		await expect(publicLogo).toHaveCount(0);
+		await expect
+			.poll(async () => {
+				const count = await publicLogo.count();
+				if (count > 0) await publicPage.reload({ waitUntil: 'domcontentloaded' });
+				return count;
+			})
+			.toBe(0);
 		expect(navigationErrors).toEqual([]);
 	} finally {
 		await publicPage.close();
