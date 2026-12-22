@@ -103,6 +103,14 @@ test('portfolio and CMS share icons while social previews belong to the homepage
 	}
 
 	const { html: home, iconUrls } = await readDocument('/');
+	const canonicalHomepage = new URL('https://www.gonzalopozo.dev/');
+	const canonical = home('head link[rel="canonical"]');
+	const openGraphUrl = home('head meta[property="og:url"]');
+	expect(canonical).toHaveLength(1);
+	expect(openGraphUrl).toHaveLength(1);
+	expect(new URL(canonical.attr('href') ?? '').href).toBe(canonicalHomepage.href);
+	expect(new URL(openGraphUrl.attr('content') ?? '').href).toBe(canonicalHomepage.href);
+
 	expect(iconUrls).toHaveLength(3);
 	expect(home('head link[rel="icon"][href^="/favicon.ico"]')).toHaveLength(1);
 	expect(home('head link[rel="icon"][type="image/png"][sizes="96x96"]')).toHaveLength(1);
@@ -123,7 +131,8 @@ test('portfolio and CMS share icons while social previews belong to the homepage
 	const openGraphImage = home('head meta[property="og:image"]');
 	expect(openGraphImage).toHaveLength(1);
 	const image = new URL(openGraphImage.attr('content') ?? '');
-	expect(image.origin).toBe('https://gonzalopozo.dev');
+	// This project uses a production build without a Vercel deployment hostname.
+	expect(image.origin).toBe(canonicalHomepage.origin);
 	expect(home('head meta[property="og:image:type"]').attr('content')).toBe('image/png');
 	expect(home('head meta[property="og:image:width"]').attr('content')).toBe('1672');
 	expect(home('head meta[property="og:image:height"]').attr('content')).toBe('941');
@@ -131,7 +140,9 @@ test('portfolio and CMS share icons while social previews belong to the homepage
 		'Gonzalo Pozo’s full-stack developer portfolio, with a preview of its project, experience, and skills cards.',
 	);
 	expect(home('head meta[name="twitter:card"]').attr('content')).toBe('summary_large_image');
-	expect(home('head meta[name="twitter:image"]').attr('content')).toBe(image.href);
+	const twitterImage = home('head meta[name="twitter:image"]');
+	expect(twitterImage).toHaveLength(1);
+	expect(twitterImage.attr('content')).toBe(image.href);
 	// Follow the deployed metadata path on the isolated server.
 	const imageResponse = await request.get(`${origin}${image.pathname}${image.search}`, {
 		maxRedirects: 0,

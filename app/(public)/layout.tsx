@@ -5,7 +5,7 @@ import { PortfolioAnalytics } from './portfolio-analytics';
 import '../globals.css';
 
 export const metadata: Metadata = {
-	metadataBase: new URL('https://gonzalopozo.dev'),
+	metadataBase: new URL('https://www.gonzalopozo.dev'),
 	title: 'Gonzalo Pozo - Full Stack Developer',
 	description: 'Portfolio of Gonzalo Pozo, a full stack developer.',
 	openGraph: {

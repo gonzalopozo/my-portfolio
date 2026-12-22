@@ -28,7 +28,7 @@ export const metadata: Metadata = {
 	description:
 		'Portfolio of Gonzalo Pozo, a full stack developer building Next.js, React, TypeScript, and Tailwind CSS web experiences.',
 	alternates: {
-		canonical: 'https://gonzalopozo.dev',
+		canonical: '/',
 	},
 };
 
