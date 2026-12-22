@@ -189,7 +189,14 @@ test(
 				});
 				const icon = card.locator('svg').first();
 				await expect(icon).toBeVisible();
-				await expect.poll(() => icon.evaluate((svg) => svg.innerHTML)).toBe(expectedSvg);
+				await expect
+					.poll(async () => {
+						const svg = await icon.evaluate((element) => element.innerHTML);
+						if (svg !== expectedSvg)
+							await publicPage.reload({ waitUntil: 'domcontentloaded' });
+						return svg;
+					})
+					.toBe(expectedSvg);
 				publicPage.off('response', collectScript);
 				const source = (await Promise.all(scripts)).join('\n');
 				// Full react-icons packs export their catalogs by name, even in minified chunks.

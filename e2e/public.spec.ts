@@ -21,7 +21,7 @@ test('login page has no automated WCAG A/AA violations', async ({ page }) => {
 test('navigation errors remain recoverable', async ({ page }) => {
 	const response = await page.goto('/this-route-does-not-exist');
 	expect(response?.status()).toBe(404);
-	await page.goto('/');
+	await page.goto('/', { waitUntil: 'domcontentloaded' });
 	await expect(page.getByRole('main')).toBeVisible();
 });
 
