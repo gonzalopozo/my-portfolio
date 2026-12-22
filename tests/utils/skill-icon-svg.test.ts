@@ -1,3 +1,4 @@
+// cspell:ignore viewbox
 // @vitest-environment node
 import { execFileSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
@@ -36,6 +37,17 @@ describe('custom skill SVG normalization', () => {
 			fill: 'none',
 			stroke: 'currentColor',
 			'stroke-width': '2',
+		});
+	});
+
+	it('preserves case-sensitive SVG attributes on nested shapes', () => {
+		const icon = normalizeSkillIconSvg(
+			'<svg viewBox="-1,-2,32,16"><g><rect width="8" height="4" pathLength="24"/></g></svg>',
+		);
+		expect(icon.attributes.viewBox).toBe('-1 -2 32 16');
+		expect(icon.children[0].children[0]).toMatchObject({
+			tag: 'rect',
+			attributes: { width: '8', height: '4', pathLength: '24' },
 		});
 	});
 
@@ -211,6 +223,7 @@ describe('custom skill SVG normalization', () => {
 		'<svg viewBox="0 0 24 24"/><svg viewBox="0 0 24 24"/>',
 		'<svg viewBox="0 0 -1 24"><path d="M0 0"/></svg>',
 		'<svg width="100%" height="24"><path d="M0 0"/></svg>',
+		'<svg viewbox="0 0 24 24"><path d="M0 0"/></svg>',
 		'<svg viewBox="0 0 24 24"><circle r="invalid"/></svg>',
 		'<svg viewBox="0 0 24 24"/>',
 	])('rejects unsafe, unsupported or invalid SVG: %s', (svg) => {

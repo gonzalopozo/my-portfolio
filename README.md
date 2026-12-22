@@ -245,7 +245,6 @@ libSQL.
 
 [![Vercel Blob](https://img.shields.io/badge/Vercel_Blob-6C4225?style=flat&logo=vercel&logoColor=white)](https://vercel.com/docs/vercel-blob)
 [![Open Graph](https://img.shields.io/badge/Open_Graph-6C4225?style=flat)](https://ogp.me/)
-[![Cheerio](https://img.shields.io/badge/Cheerio-6C4225?style=flat&logo=cheerio&logoColor=white)](https://cheerio.js.org/)
 [![Sharp](https://img.shields.io/badge/Sharp-6C4225?style=flat&logo=sharp&logoColor=white)](https://sharp.pixelplumbing.com/)
 [![mapcn](https://img.shields.io/badge/mapcn-6C4225?style=flat)](https://mapcn.vercel.app/)
 [![MapLibre GL JS](https://img.shields.io/badge/MapLibre_GL_JS-6C4225?style=flat&logo=maplibre&logoColor=white)](https://maplibre.org/maplibre-gl-js/docs/)

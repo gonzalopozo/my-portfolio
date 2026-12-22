@@ -88,6 +88,25 @@ describe('OG acquisition and durable uploads', () => {
 		);
 	});
 	it.each([
+		[
+			'uses the first property even when a name appears earlier',
+			'<meta name="og:image" content="/named.png"><meta property="og:image" content="/first.png"><meta property="og:image" content="/second.png">',
+			'https://example.com/first.png',
+		],
+		[
+			'falls back to name and resolves a relative path from malformed HTML',
+			'<head><META NAME=og:image CONTENT=" assets/image.png?x=1&amp;y=2 "><body><p>',
+			'https://example.com/assets/image.png?x=1&y=2',
+		],
+	])('%s', async (_description, html, expected) => {
+		mocks.download
+			.mockReset()
+			.mockResolvedValueOnce(Buffer.from(html))
+			.mockResolvedValueOnce(await validPng());
+		expect(await saveImageInVercelBlob(url, 7)).toMatchObject({ ok: true });
+		expect(mocks.resolve.mock.calls[1][0].href).toBe(expected);
+	});
+	it.each([
 		['not a url', 'invalid-url'],
 		['http://example.com', 'blocked-url'],
 		['https://user:secret@example.com', 'blocked-url'],
@@ -110,12 +129,17 @@ describe('OG acquisition and durable uploads', () => {
 		await expect(saveImageInVercelBlob(url, 7)).rejects.toThrow('NEXT_REDIRECT');
 		expect(mocks.download).not.toHaveBeenCalled();
 	});
-	it('reports missing metadata without upload intent', async () => {
-		mocks.download.mockReset().mockResolvedValue(Buffer.from('<title>No image</title>'));
+	it.each([
+		'<title>No image</title>',
+		'<meta property="og:image"><meta name="og:image" content="/named.png">',
+		'<meta property="og:image" content=" "><meta property="og:image" content="/later.png">',
+	])('reports missing image content in %s without upload intent', async (html) => {
+		mocks.download.mockReset().mockResolvedValueOnce(Buffer.from(html));
 		expect(await saveImageInVercelBlob(url, 7)).toMatchObject({
 			ok: false,
 			error: { code: 'missing-image' },
 		});
+		expect(mocks.download).toHaveBeenCalledTimes(1);
 		expect(mocks.prepare).not.toHaveBeenCalled();
 	});
 	it('does not upload when recording upload intent fails', async () => {

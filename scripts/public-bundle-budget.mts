@@ -1,8 +1,8 @@
 import { realpath, stat } from 'node:fs/promises';
 import { resolve, sep } from 'node:path';
-import { load } from 'cheerio';
 import sizeLimit from 'size-limit';
 import filePlugin from '@size-limit/file';
+import { htmlElements } from '../lib/html-elements';
 import { z } from '../lib/zod';
 
 const STATIC_PREFIX = '/_next/static/';
@@ -11,7 +11,6 @@ const CODE_LIMIT_BYTES = 320_000;
 /** Use the route's actual entry files so unrelated and deferred chunks stay out. */
 export function publicEntryFiles(html: string, links: string | null, origin: string) {
 	const root = new URL(origin);
-	const $ = load(html);
 	const files = new Set<string>();
 
 	function add(reference: string | undefined, extension: RegExp) {
@@ -31,16 +30,19 @@ export function publicEntryFiles(html: string, links: string | null, origin: str
 
 	const script = /\.(?:js|mjs)$/;
 	const style = /\.css$/;
-	$('script[src]:not([nomodule])').each((_index, tag) => add($(tag).attr('src'), script));
-	$('link[href]').each((_index, tag) => {
-		const link = $(tag);
-		const rel = link.attr('rel');
-		const as = link.attr('as');
-		if (rel === 'stylesheet' || (rel === 'preload' && as === 'style'))
-			add(link.attr('href'), style);
-		if (rel === 'modulepreload' || (rel === 'preload' && as === 'script'))
-			add(link.attr('href'), script);
-	});
+	for (const { tagName, attrs } of htmlElements(html)) {
+		if (tagName === 'script' && !attrs.some(({ name }) => name === 'nomodule')) {
+			add(attrs.find(({ name }) => name === 'src')?.value, script);
+		}
+		if (tagName === 'link') {
+			const href = attrs.find(({ name }) => name === 'href')?.value;
+			const rel = attrs.find(({ name }) => name === 'rel')?.value;
+			const as = attrs.find(({ name }) => name === 'as')?.value;
+			if (rel === 'stylesheet' || (rel === 'preload' && as === 'style')) add(href, style);
+			if (rel === 'modulepreload' || (rel === 'preload' && as === 'script'))
+				add(href, script);
+		}
+	}
 
 	for (const match of (links ?? '').matchAll(/<([^>]+)>([^<]*)/g)) {
 		const [, reference, attributes] = match;

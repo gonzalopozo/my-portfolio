@@ -9,6 +9,9 @@ describe('public JavaScript and CSS budget inputs', () => {
 			'<script src="/_next/static/immutable/chunks/app.js"></script>',
 			'<script src="/_next/static/immutable/chunks/legacy.js" nomodule></script>',
 			'<link rel="preload" as="script" href="/_next/static/immutable/chunks/app.js?draft=1">',
+			'<link rel="preload" as="script" href="/_next/static/immutable/chunks/preloaded.js">',
+			'<link rel="preload" as="style" href="/_next/static/immutable/chunks/preloaded.css">',
+			'<link rel="modulepreload" href="/_next/static/immutable/chunks/module.mjs">',
 			'<link rel="stylesheet" href="/_next/static/immutable/chunks/public.css">',
 			'<link rel="preload" as="font" href="/_next/static/media/face.woff2">',
 			'<link rel="prefetch" href="/_next/static/immutable/chunks/admin.js">',
@@ -19,7 +22,10 @@ describe('public JavaScript and CSS budget inputs', () => {
 			'</_next/static/immutable/chunks/other.css>; rel=preload; as=style';
 		expect(publicEntryFiles(html, headers, origin)).toEqual([
 			'immutable/chunks/app.js',
+			'immutable/chunks/module.mjs',
 			'immutable/chunks/other.css',
+			'immutable/chunks/preloaded.css',
+			'immutable/chunks/preloaded.js',
 			'immutable/chunks/public.css',
 			'immutable/chunks/shared.js',
 		]);
