@@ -201,7 +201,6 @@ libSQL.
 
 [![Next.js](https://img.shields.io/badge/Next.js-78382B?style=flat&logo=nextdotjs&logoColor=white)](https://nextjs.org/)
 [![React](https://img.shields.io/badge/React-78382B?style=flat&logo=react&logoColor=white)](https://react.dev/)
-[![React Compiler](https://img.shields.io/badge/React_Compiler-78382B?style=flat&logo=react&logoColor=white)](https://react.dev/learn/react-compiler)
 [![TypeScript](https://img.shields.io/badge/TypeScript-78382B?style=flat&logo=typescript&logoColor=white)](https://www.typescriptlang.org/)
 [![Node.js](https://img.shields.io/badge/Node.js-78382B?style=flat&logo=nodedotjs&logoColor=white)](https://nodejs.org/)
 [![pnpm](https://img.shields.io/badge/pnpm-78382B?style=flat&logo=pnpm&logoColor=white)](https://pnpm.io/)
