@@ -1,7 +1,9 @@
 import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import type { AdminFormAction } from '@/components/admin/admin-action-form';
 import { SkillForm } from '@/components/admin/skill-form';
+import { resolveSkillIconColors } from '@/lib/skill-icon-color';
 
 const toasts = vi.hoisted(() => ({ error: vi.fn(), dismiss: vi.fn() }));
 vi.mock('sonner', () => ({ toast: toasts }));
@@ -180,6 +182,53 @@ afterEach(() => {
 const action = async () => ({});
 
 describe('SkillForm color control', () => {
+	it('updates both theme previews from the hex input and picker and submits the selected color', async () => {
+		const save = vi.fn<AdminFormAction>().mockResolvedValue({});
+		render(
+			<SkillForm
+				action={save}
+				initialValues={{
+					name: 'React',
+					type: 'frontend',
+					icon: 'SiReact|si',
+					url: null,
+					useColor: true,
+					customColor: '#61dafb',
+				}}
+			/>,
+		);
+		const light = screen.getByRole('img', {
+			name: 'Vista previa del color en tema claro #000000',
+		});
+		const dark = screen.getByRole('img', {
+			name: 'Vista previa del color en tema oscuro #61dafb',
+		});
+		expect(light.style.backgroundColor).toBe('rgb(0, 0, 0)');
+		expect(dark.style.backgroundColor).toBe('rgb(97, 218, 251)');
+		const user = userEvent.setup();
+		await user.click(screen.getByRole('button', { name: /Seleccionar color del icono/ }));
+		const hex = screen.getByRole<HTMLInputElement>('textbox', { name: 'Hex' });
+		fireEvent.change(hex, { target: { value: '#ff0000' } });
+		expect(light.style.backgroundColor).toBe('rgb(255, 0, 0)');
+		expect(dark.style.backgroundColor).toBe('rgb(255, 0, 0)');
+		expect(light).toHaveAccessibleName('Vista previa del color en tema claro #ff0000');
+		expect(dark).toHaveAccessibleName('Vista previa del color en tema oscuro #ff0000');
+
+		fireEvent.keyDown(screen.getByRole('slider', { name: 'Matiz' }), { key: 'ArrowRight' });
+		expect(hex.value).not.toBe('#ff0000');
+		const colors = resolveSkillIconColors(hex.value);
+		expect(light).toHaveAccessibleName(`Vista previa del color en tema claro ${colors.light}`);
+		expect(dark).toHaveAccessibleName(`Vista previa del color en tema oscuro ${colors.dark}`);
+
+		fireEvent.change(hex, { target: { value: '#fffdd0' } });
+		expect(light.style.backgroundColor).toBe('rgb(0, 0, 0)');
+		expect(dark.style.backgroundColor).toBe('rgb(255, 253, 208)');
+		await user.keyboard('{Escape}');
+		await user.click(screen.getByRole('button', { name: 'Guardar cambios' }));
+		await waitFor(() => expect(save).toHaveBeenCalledOnce());
+		expect(save.mock.calls[0]?.[0].get('customColor')).toBe('#fffdd0');
+	});
+
 	it('reveals the picker with its default HEX when switched on', () => {
 		const { container } = render(<SkillForm action={action} />);
 		expect(container.querySelector('[name="customColor"]')).toBeNull();
@@ -191,9 +240,13 @@ describe('SkillForm color control', () => {
 		const enabledData = new FormData(container.querySelector('form')!);
 		expect(enabledData.get('useColor')).toBe('on');
 		expect(enabledData.get('customColor')).toBe('#66696d');
+		expect(screen.getAllByRole('img', { name: /Vista previa del color en tema/ })).toHaveLength(
+			2,
+		);
 
 		fireEvent.click(screen.getByRole('switch', { name: 'Usar color personalizado' }));
 		expect(container.querySelector('[name="customColor"]')).toBeNull();
+		expect(screen.queryByRole('img', { name: /Vista previa del color en tema/ })).toBeNull();
 		expect(new FormData(container.querySelector('form')!).get('useColor')).toBeNull();
 	});
 

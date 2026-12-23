@@ -2,6 +2,7 @@
 
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
+import { SKILL_ICON_CARD_LUMINANCE } from '@/lib/skill-icon-color';
 
 const css = readFileSync(new URL('./globals.css', import.meta.url), 'utf8');
 
@@ -42,6 +43,11 @@ describe.each([':root', '.dark'])('%s theme contrast', (selector) => {
 		]),
 	);
 	const surfaces = ['background', 'card', 'popover', 'secondary', 'muted', 'accent'];
+
+	it('matches the card luminance used for custom skill icons', () => {
+		const theme = selector === ':root' ? 'light' : 'dark';
+		expect(SKILL_ICON_CARD_LUMINANCE[theme]).toBeCloseTo(luminance(tokens.card), 6);
+	});
 
 	it.each(surfaces)('keeps reading text accessible on %s', (surface) => {
 		expect(contrast(tokens.foreground, tokens[surface])).toBeGreaterThanOrEqual(7);
