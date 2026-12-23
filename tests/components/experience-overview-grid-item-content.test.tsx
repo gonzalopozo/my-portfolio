@@ -3,8 +3,21 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { ExperienceOverviewGridItemContent } from '@/components/public/experience-overview-grid-item-content';
 
 vi.mock('@/components/public/dynamic-icon', () => ({
-	DynamicIcon: ({ iconFullName, className }: { iconFullName: string; className: string }) => (
-		<span data-icon-name={iconFullName} className={className} />
+	DynamicIcon: ({
+		iconFullName,
+		className,
+		colors,
+	}: {
+		iconFullName: string;
+		className: string;
+		colors?: { light: string; dark: string };
+	}) => (
+		<span
+			data-icon-name={iconFullName}
+			className={className}
+			data-light-color={colors?.light}
+			data-dark-color={colors?.dark}
+		/>
 	),
 }));
 vi.mock('@/components/public/grid-item-show-more-button', () => ({
@@ -39,6 +52,8 @@ describe('experience overview marquee', () => {
 		);
 		const icons = container.querySelectorAll('[data-icon-name]');
 		expect(icons).toHaveLength(20);
+		expect(icons[0]).toHaveAttribute('data-light-color', '#000000');
+		expect(icons[0]).toHaveAttribute('data-dark-color', '#61dafb');
 		const link = screen.getByRole('link', {
 			name: 'Explore React',
 		});
@@ -51,7 +66,7 @@ describe('experience overview marquee', () => {
 		expect(screen.getByRole('tooltip').textContent).toContain('Explore React');
 	});
 
-	it('keeps disabled colors muted across the repeated sequence', () => {
+	it('keeps invalid and disabled colors muted across the repeated sequence', () => {
 		const skills = [
 			{
 				id: 1,
@@ -60,7 +75,7 @@ describe('experience overview marquee', () => {
 				customIconUrl: null,
 				url: 'javascript:alert(1)',
 				useColor: true,
-				customColor: '#61dafb',
+				customColor: 'invalid',
 				usageCount: 2,
 			},
 			{
@@ -77,7 +92,19 @@ describe('experience overview marquee', () => {
 		const { container } = render(<ExperienceOverviewGridItemContent skills={skills} />);
 		const icons = container.querySelectorAll('[data-icon-name]');
 		expect(icons).toHaveLength(20);
-		expect(icons[1].className).toBe('size-7.5');
+		const invalid = container.querySelectorAll('[data-icon-name="SiReact|si"]');
+		const disabled = container.querySelectorAll('[data-icon-name="SiTypescript|si"]');
+		expect(invalid).toHaveLength(10);
+		expect(disabled).toHaveLength(10);
+		for (const icon of invalid) {
+			expect(icon).toHaveAttribute('data-light-color', 'var(--muted-foreground)');
+			expect(icon).toHaveAttribute('data-dark-color', 'var(--muted-foreground)');
+		}
+		for (const icon of disabled) {
+			expect(icon).not.toHaveAttribute('data-light-color');
+			expect(icon).not.toHaveAttribute('data-dark-color');
+			expect(icon.parentElement).toHaveClass('text-muted-foreground');
+		}
 		expect(container.querySelector('[data-tech-marquee-track]')).toBeTruthy();
 		expect(container.querySelectorAll('[data-tech-marquee-item]')).toHaveLength(20);
 		expect(container.querySelectorAll('a')).toHaveLength(0);
