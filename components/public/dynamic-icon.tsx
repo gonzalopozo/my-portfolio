@@ -2,6 +2,7 @@ import 'server-only';
 import { createElement, type CSSProperties, type ReactNode } from 'react';
 import type { IconType } from 'react-icons';
 import { cacheLife, cacheTag } from 'next/cache';
+import type { resolveSkillIconColors } from '@/lib/skill-icon-color';
 import { loadSkillIcon } from '@/lib/skill-icons/storage';
 import type { SkillIconSvgNode } from '@/lib/skill-icons/svg';
 
@@ -23,8 +24,7 @@ interface DynamicIconProps {
 	customIconUrl?: string | null;
 	className?: string;
 	fallback?: ReactNode;
-	useColor?: boolean;
-	customColor?: string | null;
+	colors?: ReturnType<typeof resolveSkillIconColors>;
 }
 
 function renderSvgNode(node: SkillIconSvgNode, key: number): ReactNode {
@@ -42,16 +42,17 @@ export async function DynamicIcon({
 	customIconUrl,
 	className,
 	fallback = null,
-	useColor = false,
-	customColor,
+	colors,
 }: DynamicIconProps) {
 	'use cache';
 	cacheLife('max');
 	cacheTag('dynamic-icons');
-	const colorStyle: CSSProperties | undefined =
-		useColor && customColor && /^#[0-9a-f]{6}$/i.test(customColor)
-			? ({ '--icon-color': customColor } as CSSProperties)
-			: undefined;
+	const colorStyle = colors
+		? ({
+				'--icon-color-light': colors.light,
+				'--icon-color-dark': colors.dark,
+			} as CSSProperties)
+		: undefined;
 	if (customIconUrl) {
 		const svg = await loadSkillIcon(customIconUrl);
 		if (svg) {

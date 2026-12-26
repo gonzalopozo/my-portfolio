@@ -4,15 +4,20 @@ import { DynamicIcon } from '@/components/public/dynamic-icon';
 import { GridItemShowMoreButton } from '@/components/public/grid-item-show-more-button';
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
 import type { getPublicUsedSkills } from '@/lib/queries/skills';
+import { resolveSkillIconColors } from '@/lib/skill-icon-color';
 import { cn } from '@/lib/utils';
 
 type UsedSkill = Awaited<ReturnType<typeof getPublicUsedSkills>>[number];
 
 function TechMarquee({ skills }: { skills: UsedSkill[] }) {
 	if (skills.length === 0) return null;
+	const coloredSkills = skills.map((skill) => ({
+		skill,
+		colors: skill.useColor ? resolveSkillIconColors(skill.customColor) : undefined,
+	}));
 	const visibleLoop = Array.from(
 		{ length: Math.max(1, Math.ceil(10 / skills.length)) },
-		() => skills,
+		() => coloredSkills,
 	).flat();
 
 	return (
@@ -26,11 +31,9 @@ function TechMarquee({ skills }: { skills: UsedSkill[] }) {
 					className="flex w-max animate-tech-marquee items-center gap-2 motion-reduce:animate-none"
 					style={{ animationDuration: `${Math.max(8, visibleLoop.length * 0.8)}s` }}
 				>
-					{[...visibleLoop, ...visibleLoop].map((skill, index) => {
+					{[...visibleLoop, ...visibleLoop].map(({ skill, colors }, index) => {
 						const copy = Math.floor(index / skills.length);
 						const itemKey = `${skill.id}-${copy}`;
-						const hasColor =
-							skill.useColor && /^#[0-9a-f]{6}$/i.test(skill.customColor ?? '');
 						const url = safeWebUrl(skill.url);
 						const linkLabel = `Explore ${skill.name}`;
 						const isRepeatedCopy = copy > 0;
@@ -40,13 +43,12 @@ function TechMarquee({ skills }: { skills: UsedSkill[] }) {
 							<DynamicIcon
 								iconFullName={skill.icon}
 								customIconUrl={skill.customIconUrl}
-								useColor={skill.useColor}
-								customColor={skill.customColor}
-								className={
-									hasColor
-										? 'size-7.5 text-(--icon-color) md:text-muted-foreground md:group-hover/grid-item:text-(--icon-color)'
-										: 'size-7.5'
-								}
+								colors={colors}
+								className={cn(
+									'size-7.5',
+									colors &&
+										'text-(--icon-color) [--icon-color:var(--icon-color-light)] md:group-focus-within/grid-item:text-(--icon-color) md:group-hover/grid-item:text-(--icon-color) dark:[--icon-color:var(--icon-color-dark)] md:[@media(hover:hover)_and_(pointer:fine)]:text-muted-foreground',
+								)}
 							/>
 						);
 						const style = {

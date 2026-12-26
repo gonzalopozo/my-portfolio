@@ -5,6 +5,7 @@ import dynamic from 'next/dynamic';
 import Link from 'next/link';
 import { Plus, Save } from 'lucide-react';
 import { ColorPickerField } from '@/components/admin/color-picker';
+import { ColorVariantPreview } from '@/components/admin/color-variant-preview';
 import { IconPickerSkeleton } from '@/components/admin/icon-picker';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -13,6 +14,7 @@ import { Switch } from '@/components/ui/switch';
 import { AdminActionForm, type AdminFormAction } from '@/components/admin/admin-action-form';
 import { DEFAULT_SKILL_COLOR } from '@/lib/schemas/skills';
 import { getSkillIconFileError, SKILL_ICON_ACCEPT } from '@/lib/schemas/skill-icon';
+import { resolveSkillIconColors } from '@/lib/skill-icon-color';
 import type { SkillType } from '@/lib/types';
 
 const IconPicker = dynamic(
@@ -105,6 +107,7 @@ export function SkillForm({ action, initialValues, customIconPreview }: SkillFor
 			? initialColor.toLowerCase()
 			: DEFAULT_SKILL_COLOR;
 	});
+	const { light, dark } = resolveSkillIconColors(color);
 	const editing = Boolean(initialValues);
 
 	return (
@@ -211,8 +214,8 @@ export function SkillForm({ action, initialValues, customIconPreview }: SkillFor
 			<div className="flex items-center justify-between gap-4">
 				<div className="flex flex-col gap-1">
 					<Label htmlFor="useColor">Usar color personalizado</Label>
-					<p className="text-xs text-muted-foreground">
-						Colorea el icono en la tarjeta de experiencia al pasar el cursor.
+					<p id="skillColorDescription" className="text-xs text-muted-foreground">
+						Aplica un color personalizado al icono en la tarjeta de experiencia.
 					</p>
 				</div>
 				<Switch
@@ -220,6 +223,7 @@ export function SkillForm({ action, initialValues, customIconPreview }: SkillFor
 					name="useColor"
 					checked={useColor}
 					onCheckedChange={setUseColor}
+					aria-describedby="skillColorDescription"
 				/>
 			</div>
 
@@ -231,6 +235,24 @@ export function SkillForm({ action, initialValues, customIconPreview }: SkillFor
 						label="Seleccionar color del icono"
 						value={color}
 						onChange={setColor}
+					/>
+					<p className="text-xs text-muted-foreground">
+						El color se ajustará automáticamente para mantener un contraste mínimo de
+						3:1 en cada tema.
+					</p>
+					<ColorVariantPreview
+						swatches={[
+							{
+								label: 'Tema claro',
+								color: light,
+								ariaLabel: `Vista previa del color en tema claro ${light}`,
+							},
+							{
+								label: 'Tema oscuro',
+								color: dark,
+								ariaLabel: `Vista previa del color en tema oscuro ${dark}`,
+							},
+						]}
 					/>
 				</div>
 			) : null}

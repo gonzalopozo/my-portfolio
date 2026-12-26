@@ -46,8 +46,8 @@ const experienceSkills = [
 	icon: `${icon} | si`,
 	customIconUrl: null,
 	url: `https://skills.example.test/${index + 1}`,
-	useColor: false,
-	customColor: null,
+	useColor: index === 0 || index === 2,
+	customColor: index === 0 ? '#61dafb' : index === 2 ? 'invalid' : null,
 	usageCount: 1,
 }));
 
@@ -142,6 +142,9 @@ export const stories: Record<string, ReactNode> = {
 		<PortfolioSectionProvider>
 			<GridItem variant="experience" style={cardSize(260, 260)}>
 				<ExperienceOverviewGridItemContent skills={experienceSkills} />
+			</GridItem>
+			<GridItem variant="about" style={cardSize(280, 270)}>
+				<BB8ThemeSwitcher />
 			</GridItem>
 		</PortfolioSectionProvider>
 	),
