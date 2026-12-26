@@ -8,6 +8,7 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { ColorPickerField } from '@/components/admin/color-picker';
+import { ColorVariantPreview } from '@/components/admin/color-variant-preview';
 import { Skeleton } from '@/components/ui/skeleton';
 import { AdminActionForm, type AdminFormAction } from '@/components/admin/admin-action-form';
 import { getColorVariants } from '@/lib/social-link-colors';
@@ -96,30 +97,20 @@ export function SocialLinkForm({ action, initialValues, defaultColor }: SocialLi
 					onChange={setColor}
 				/>
 				<p className="text-xs text-muted-foreground">Color de la tarjeta en el portfolio</p>
-				<div className="grid grid-cols-2 gap-3">
-					<div className="flex min-w-0 flex-col gap-2">
-						<span className="text-xs font-medium text-muted-foreground">
-							Color más claro
-						</span>
-						<div
-							role="img"
-							aria-label={`Vista previa del color más claro ${lighter}`}
-							className="h-9 w-full rounded-md border border-border"
-							style={{ backgroundColor: lighter }}
-						/>
-					</div>
-					<div className="flex min-w-0 flex-col gap-2">
-						<span className="text-xs font-medium text-muted-foreground">
-							Color más oscuro
-						</span>
-						<div
-							role="img"
-							aria-label={`Vista previa del color más oscuro ${darker}`}
-							className="h-9 w-full rounded-md border border-border"
-							style={{ backgroundColor: darker }}
-						/>
-					</div>
-				</div>
+				<ColorVariantPreview
+					swatches={[
+						{
+							label: 'Color más claro',
+							color: lighter,
+							ariaLabel: `Vista previa del color más claro ${lighter}`,
+						},
+						{
+							label: 'Color más oscuro',
+							color: darker,
+							ariaLabel: `Vista previa del color más oscuro ${darker}`,
+						},
+					]}
+				/>
 			</div>
 		</AdminActionForm>
 	);

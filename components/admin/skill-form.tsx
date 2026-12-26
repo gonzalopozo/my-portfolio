@@ -5,6 +5,7 @@ import dynamic from 'next/dynamic';
 import Link from 'next/link';
 import { Plus, Save } from 'lucide-react';
 import { ColorPickerField } from '@/components/admin/color-picker';
+import { ColorVariantPreview } from '@/components/admin/color-variant-preview';
 import { IconPickerSkeleton } from '@/components/admin/icon-picker';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -239,30 +240,20 @@ export function SkillForm({ action, initialValues, customIconPreview }: SkillFor
 						El color se ajustará automáticamente para mantener un contraste mínimo de
 						3:1 en cada tema.
 					</p>
-					<div className="grid grid-cols-2 gap-3">
-						<div className="flex min-w-0 flex-col gap-2">
-							<span className="text-xs font-medium text-muted-foreground">
-								Tema claro
-							</span>
-							<div
-								role="img"
-								aria-label={`Vista previa del color en tema claro ${light}`}
-								className="h-9 w-full rounded-md border border-border"
-								style={{ backgroundColor: light }}
-							/>
-						</div>
-						<div className="flex min-w-0 flex-col gap-2">
-							<span className="text-xs font-medium text-muted-foreground">
-								Tema oscuro
-							</span>
-							<div
-								role="img"
-								aria-label={`Vista previa del color en tema oscuro ${dark}`}
-								className="h-9 w-full rounded-md border border-border"
-								style={{ backgroundColor: dark }}
-							/>
-						</div>
-					</div>
+					<ColorVariantPreview
+						swatches={[
+							{
+								label: 'Tema claro',
+								color: light,
+								ariaLabel: `Vista previa del color en tema claro ${light}`,
+							},
+							{
+								label: 'Tema oscuro',
+								color: dark,
+								ariaLabel: `Vista previa del color en tema oscuro ${dark}`,
+							},
+						]}
+					/>
 				</div>
 			) : null}
 		</AdminActionForm>
